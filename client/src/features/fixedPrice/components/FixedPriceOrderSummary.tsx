@@ -1,4 +1,4 @@
-import { CarFront, PenLine } from 'lucide-react'
+import { Briefcase, CarFront, Luggage, PenLine, Users, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { getFileUrl } from '../../../shared/api/apiUrl'
 import { PriceBreakdown } from '../../booking/components/PriceBreakdown'
@@ -6,6 +6,23 @@ import type { FixedPriceDraft } from '../types/fixedPrice'
 
 type FixedPriceOrderSummaryProps = {
   draft: FixedPriceDraft
+}
+
+type CapacityItemProps = {
+  icon: LucideIcon
+  value: number
+  label: string
+}
+
+// One capacity: a round icon, the number, and a small label underneath
+function CapacityItem({ icon: Icon, value, label }: CapacityItemProps) {
+  return (
+    <li className="flex flex-col items-center gap-1 rounded-2xl bg-surface-muted px-2 py-3 text-center">
+      <Icon aria-hidden="true" className="size-5 text-accent-ink" strokeWidth={1.75} />
+      <span className="text-lg font-semibold leading-none tabular-nums">{value}</span>
+      <span className="text-[11px] text-muted">{label}</span>
+    </li>
+  )
 }
 
 // The right-hand column of the fixed price booking page: the chosen vehicle and its fixed price
@@ -44,10 +61,13 @@ export function FixedPriceOrderSummary({ draft }: FixedPriceOrderSummaryProps) {
           )}
         </div>
         {vehicle.description && <p className="mt-3 text-sm leading-relaxed text-muted">{vehicle.description}</p>}
-        <p className="mt-3 text-xs font-medium text-muted">
-          Up to {vehicle.passengerCapacity} passengers, {vehicle.luggageCapacity} large bags and{' '}
-          {vehicle.handLuggageCapacity} hand bags
-        </p>
+
+        {/* Capacity: one icon, number and label for each of passengers, large bags and hand bags */}
+        <ul className="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-4">
+          <CapacityItem icon={Users} value={vehicle.passengerCapacity} label="Passengers" />
+          <CapacityItem icon={Luggage} value={vehicle.luggageCapacity} label="Large bags" />
+          <CapacityItem icon={Briefcase} value={vehicle.handLuggageCapacity} label="Hand bags" />
+        </ul>
       </div>
 
       <div className="rounded-3xl bg-surface p-5 text-ink sm:p-6">
