@@ -1,11 +1,11 @@
 import { CarFront, Tag } from 'lucide-react'
-import type { UseFormRegister } from 'react-hook-form'
-import type { TourFormValues } from '../types/tour'
+import type { TourPricingType } from '../types/tour'
 
 type TourPricingTypePickerProps = {
-  register: UseFormRegister<TourFormValues>
-  // The option that is selected right now (used for the tick style)
-  selectedType: string
+  // The option that is selected right now
+  selectedType: TourPricingType
+  // Called with the new type when the admin clicks a card
+  onChange: (newType: TourPricingType) => void
 }
 
 // The two ways a tour can be priced
@@ -25,7 +25,7 @@ const options = [
 ] as const
 
 // Two cards to choose how the tour is priced. The form shows the matching price section below.
-export function TourPricingTypePicker({ register, selectedType }: TourPricingTypePickerProps) {
+export function TourPricingTypePicker({ selectedType, onChange }: TourPricingTypePickerProps) {
   return (
     <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Pricing type">
       {options.map((option) => {
@@ -40,11 +40,14 @@ export function TourPricingTypePicker({ register, selectedType }: TourPricingTyp
         }
 
         return (
-          <label
+          <button
             key={option.value}
-            className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition has-focus-visible:ring-4 has-focus-visible:ring-accent/10 ${cardClasses}`}
+            type="button"
+            role="radio"
+            aria-checked={isSelected}
+            onClick={() => onChange(option.value)}
+            className={`flex items-center gap-3 rounded-xl border p-3.5 text-left transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/10 ${cardClasses}`}
           >
-            <input type="radio" value={option.value} className="sr-only" {...register('pricingType')} />
             <span className={`grid size-9 shrink-0 place-items-center rounded-lg ${iconClasses}`}>
               <Icon className="size-4.5" strokeWidth={1.75} />
             </span>
@@ -52,7 +55,7 @@ export function TourPricingTypePicker({ register, selectedType }: TourPricingTyp
               <span className="block text-sm font-semibold text-ink">{option.title}</span>
               <span className="block text-xs text-muted">{option.description}</span>
             </span>
-          </label>
+          </button>
         )
       })}
     </div>

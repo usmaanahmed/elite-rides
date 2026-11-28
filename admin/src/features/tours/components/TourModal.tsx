@@ -363,7 +363,10 @@ export function TourModal({ isOpen, onClose, tourToEdit, onSaved }: TourModalPro
 
         <FormField label="Pricing" htmlFor="tourPricingType">
           <div id="tourPricingType">
-            <TourPricingTypePicker register={register} selectedType={pricingType} />
+            <TourPricingTypePicker
+              selectedType={pricingType}
+              onChange={(newType) => setValue('pricingType', newType, { shouldDirty: true })}
+            />
           </div>
         </FormField>
 
