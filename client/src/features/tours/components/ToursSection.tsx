@@ -1,7 +1,10 @@
 import { MapPinned } from 'lucide-react'
 import { SectionNotice } from '../../../shared/components/feedback/SectionNotice'
 import { usePublicTours } from '../hooks/usePublicTours'
-import { TourCard } from './TourCard'
+import { ToursCarousel } from './ToursCarousel'
+
+// Page-width box with the page's side padding (the slider itself runs the full screen width)
+const containerClasses = 'mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8'
 
 // "Tours" section on the home page (the menu's "Tours" link jumps here with /#tours).
 // The tours come from the server: the ones the office manages on the admin panel's "Tours" page.
@@ -20,12 +23,14 @@ export function ToursSection() {
   if (toursQuery.isError) {
     return (
       <ToursFrame>
-        <SectionNotice
-          icon={MapPinned}
-          title="We couldn't load our tours just now"
-          message="Please try again in a moment, or give us a call and we'll arrange your tour."
-          onRetry={retryLoading}
-        />
+        <div className={containerClasses}>
+          <SectionNotice
+            icon={MapPinned}
+            title="We couldn't load our tours just now"
+            message="Please try again in a moment, or give us a call and we'll arrange your tour."
+            onRetry={retryLoading}
+          />
+        </div>
       </ToursFrame>
     )
   }
@@ -36,13 +41,7 @@ export function ToursSection() {
 
   return (
     <ToursFrame>
-      <ul aria-label="Our tours" className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-        {toursQuery.data.map((tour) => (
-          <li key={tour.id}>
-            <TourCard tour={tour} />
-          </li>
-        ))}
-      </ul>
+      <ToursCarousel tours={toursQuery.data} />
     </ToursFrame>
   )
 }
@@ -65,7 +64,7 @@ function ToursFrame({ children }: ToursFrameProps) {
         <div className="absolute -right-40 bottom-0 size-[520px] rounded-full bg-accent/10 blur-[150px]" />
       </div>
 
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+      <div className={containerClasses}>
         <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-16">
           <div>
             <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-accent-bright">
@@ -84,9 +83,10 @@ function ToursFrame({ children }: ToursFrameProps) {
             Choose a tour, pick your vehicle and the day. One fixed price covers your Elite for the whole tour.
           </p>
         </div>
-
-        <div className="mt-14 lg:mt-16">{children}</div>
       </div>
+
+      {/* Full width, so the slider can run to the screen edges */}
+      <div className="mt-14 lg:mt-16">{children}</div>
     </section>
   )
 }
