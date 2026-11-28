@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { getFileUrl } from '../../../shared/api/apiUrl'
 import type { PublicVehicle } from '../../booking/types/publicApi'
+import { useTrimmedImage } from '../hooks/useTrimmedImage'
 import { FleetCardSpecs } from './FleetCardSpecs'
 
 type FleetCardProps = {
@@ -12,10 +13,27 @@ type FleetCardProps = {
 // like it is breaking out of the card. Under it: name, description, capacity and "Get a quote".
 // On hover the vehicle rises further out of the card, the card lifts a little and glows orange.
 export function FleetCard({ vehicle }: FleetCardProps) {
+  const originalImageUrl = getFileUrl(vehicle.imageUrl)
+  const trimmedImage = useTrimmedImage(originalImageUrl)
+
+  // Use the trimmed photo when it is ready. If trimming failed, use the original photo.
+  let imageUrl = originalImageUrl
+  if (trimmedImage.data) {
+    imageUrl = trimmedImage.data
+  }
+
+  // Keep the photo hidden while it is being trimmed, so it doesn't jump into place afterwards
+  let imageVisibility = 'opacity-100'
+  if (trimmedImage.isPending) {
+    imageVisibility = 'opacity-0'
+  }
+
   return (
     <article className="group relative flex h-full flex-col">
       {/*
         Vehicle photo, on top of the panel (z-10). 4:3 box, the vehicle sits on its bottom edge.
+        The photo is trimmed first (no empty space around the vehicle), so every vehicle stands on
+        the same line and is about the same size. px / pb give it a little room from the card edges.
         The image is `absolute` so its own size can't stretch the box: every card's box is exactly
         the same height, so all the panels line up.
         Shadow: drop-shadow follows the vehicle's own shape (not a box). It is moved down more than it
@@ -23,14 +41,15 @@ export function FleetCard({ vehicle }: FleetCardProps) {
         shadow on the ground. On hover that shadow gets a very faint brand-orange tint (#fc6203).
         `transition` animates the change smoothly.
       */}
-      <div className="relative z-10 aspect-4/3 transition-transform duration-700 ease-out group-hover:-translate-y-2">
-        <img
-          src={getFileUrl(vehicle.imageUrl)}
-          alt={vehicle.name}
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-contain object-bottom drop-shadow-[0_12px_8px_rgba(0,0,0,0.55)] transition duration-700 ease-out group-hover:scale-[1.04] group-hover:drop-shadow-[0_10px_6px_rgba(252,98,3,0.18)]"
-        />
+      <div className="relative z-10 aspect-4/3 px-[5%] pb-[9%] transition-transform duration-700 ease-out group-hover:-translate-y-2">
+        <div className="relative h-full w-full">
+          <img
+            src={imageUrl}
+            alt={vehicle.name}
+            decoding="async"
+            className={`absolute inset-0 h-full w-full object-contain object-bottom drop-shadow-[0_12px_8px_rgba(0,0,0,0.55)] transition duration-700 ease-out group-hover:scale-[1.04] group-hover:drop-shadow-[0_10px_6px_rgba(252,98,3,0.18)] ${imageVisibility}`}
+          />
+        </div>
       </div>
 
       {/*
