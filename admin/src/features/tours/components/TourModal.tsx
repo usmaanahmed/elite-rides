@@ -25,6 +25,7 @@ import type {
 import { TourImagesInput } from './TourImagesInput'
 import { TourItineraryInput } from './TourItineraryInput'
 import { TourPricesInput } from './TourPricesInput'
+import { TourPricingTypePicker } from './TourPricingTypePicker'
 
 type TourModalProps = {
   isOpen: boolean
@@ -46,6 +47,8 @@ const emptyFormValues: TourFormValues = {
   endDate: '',
   durationDays: '1',
   itinerary: [],
+  pricingType: 'per_vehicle',
+  fixedPrice: '',
   prices: [],
   existingImages: [],
   newImages: [],
@@ -146,6 +149,7 @@ export function TourModal({ isOpen, onClose, tourToEdit, onSaved }: TourModalPro
   // Read the description and the price rows as they are typed
   const watchedDescription = useWatch({ control, name: 'description' })
   const priceRows = useWatch({ control, name: 'prices' })
+  const pricingType = useWatch({ control, name: 'pricingType' })
   let descriptionLength = 0
   if (watchedDescription) {
     descriptionLength = watchedDescription.length
@@ -163,6 +167,8 @@ export function TourModal({ isOpen, onClose, tourToEdit, onSaved }: TourModalPro
         endDate: tourToEdit.endDate,
         durationDays: String(tourToEdit.durationDays),
         itinerary: buildItineraryFormValues(tourToEdit.itinerary),
+        pricingType: tourToEdit.pricingType,
+        fixedPrice: tourToEdit.fixedPrice > 0 ? String(tourToEdit.fixedPrice) : '',
         prices: buildPriceRows(vehicles, tourToEdit.prices),
         existingImages: tourToEdit.images,
         newImages: [],
@@ -194,6 +200,15 @@ export function TourModal({ isOpen, onClose, tourToEdit, onSaved }: TourModalPro
 
   // Only runs once every field has passed validation (the schema has already trimmed the text)
   async function saveTour(values: TourFormValues) {
+    // Only the chosen pricing type is saved, the other one is cleared
+    let fixedPrice = 0
+    let prices: TourPrice[] = []
+    if (values.pricingType === 'fixed') {
+      fixedPrice = Number(values.fixedPrice)
+    } else {
+      prices = buildPricesToSave(values.prices)
+    }
+
     const tourData: NewTour = {
       title: values.title,
       description: values.description,
@@ -201,7 +216,9 @@ export function TourModal({ isOpen, onClose, tourToEdit, onSaved }: TourModalPro
       endDate: values.endDate,
       durationDays: Number(values.durationDays),
       itinerary: buildItineraryToSave(values.itinerary),
-      prices: buildPricesToSave(values.prices),
+      pricingType: values.pricingType,
+      fixedPrice: fixedPrice,
+      prices: prices,
       newImages: values.newImages,
       removedImages: getRemovedImageNames(values),
     }
@@ -244,7 +261,7 @@ export function TourModal({ isOpen, onClose, tourToEdit, onSaved }: TourModalPro
       isOpen={isOpen}
       onClose={handleClose}
       title={isEditing ? 'Edit tour' : 'Add tour'}
-      description="Tour title, photos and the price for each vehicle."
+      description="Tour title, photos and the price (per vehicle or one fixed price)."
       footer={
         <FormModalFooter
           formId={FORM_ID}
@@ -344,14 +361,37 @@ export function TourModal({ isOpen, onClose, tourToEdit, onSaved }: TourModalPro
           />
         </FormField>
 
-        <FormField
-          label="Price per vehicle"
-          htmlFor="tourPrices"
-          error={typeof errors.prices?.message === 'string' ? errors.prices.message : undefined}
-        >
-          <div id="tourPrices">{renderPrices()}</div>
-          <p className="mt-2 text-xs text-muted">Leave a vehicle empty if it is not offered for this tour.</p>
+        <FormField label="Pricing" htmlFor="tourPricingType">
+          <div id="tourPricingType">
+            <TourPricingTypePicker register={register} selectedType={pricingType} />
+          </div>
         </FormField>
+
+        {pricingType === 'per_vehicle' && (
+          <FormField
+            label="Price per vehicle"
+            htmlFor="tourPrices"
+            error={typeof errors.prices?.message === 'string' ? errors.prices.message : undefined}
+          >
+            <div id="tourPrices">{renderPrices()}</div>
+            <p className="mt-2 text-xs text-muted">Leave a vehicle empty if it is not offered for this tour.</p>
+          </FormField>
+        )}
+
+        {pricingType === 'fixed' && (
+          <FormField label="Fixed price" htmlFor="tourFixedPrice" error={errors.fixedPrice?.message}>
+            <TextInput
+              id="tourFixedPrice"
+              prefix="£"
+              inputMode="decimal"
+              placeholder="e.g. 250"
+              autoComplete="off"
+              {...register('fixedPrice')}
+              hasError={!!errors.fixedPrice}
+            />
+            <p className="mt-2 text-xs text-muted">Customers pay this one price whichever vehicle they choose.</p>
+          </FormField>
+        )}
       </form>
     </Modal>
   )

@@ -11,6 +11,9 @@ type ToursTableProps = {
 
 // The lowest price of a tour, e.g. "From £120.00" ("—" if no vehicle has a price)
 function getStartingPriceText(tour: TourItem): string {
+  if (tour.pricingType === 'fixed') {
+    return `£${tour.fixedPrice.toFixed(2)}`
+  }
   if (tour.prices.length === 0) {
     return '—'
   }
@@ -58,9 +61,14 @@ export function ToursTable({ tours, onEdit, onDelete }: ToursTableProps) {
     },
     {
       key: 'vehicles',
-      header: 'Vehicles',
-      getValue: (row) => row.prices.length,
-      render: (row) => <span className="text-muted">{row.prices.length} priced</span>,
+      header: 'Pricing',
+      getValue: (row) => row.pricingType,
+      render: (row) => {
+        if (row.pricingType === 'fixed') {
+          return <span className="text-muted">Fixed price</span>
+        }
+        return <span className="text-muted">{row.prices.length} vehicles priced</span>
+      },
     },
     {
       key: 'price',

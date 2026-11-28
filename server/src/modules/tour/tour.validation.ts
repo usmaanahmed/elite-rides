@@ -46,17 +46,28 @@ const tourFields = {
   endDate: optionalDateSchema,
   durationDays: z.coerce.number().int("Duration must be a whole number").min(1, "Duration must be at least 1 day").max(365, "Duration is too long"),
   itinerary: z.preprocess(readJsonText, z.array(itineraryDaySchema).max(365, "Too many days")).default([]),
-  prices: z.preprocess(readJsonText, z.array(priceSchema).min(1, "Set a price for at least one vehicle")),
+  pricingType: z.enum(["per_vehicle", "fixed"]).default("per_vehicle"),
+  fixedPrice: z.coerce.number().min(0).max(100000, "Price is too high").default(0),
+  prices: z.preprocess(readJsonText, z.array(priceSchema)).default([]),
 };
 
-// End date, start date se pehle nahi ho sakti
-function checkDates(values: { startDate: string; endDate: string }, context: z.RefinementCtx): void {
+// End date, start date se pehle nahi ho sakti. Price tarika ke hisab se price zaroori hai.
+function checkTour(
+  values: { startDate: string; endDate: string; pricingType: string; fixedPrice: number; prices: unknown[] },
+  context: z.RefinementCtx
+): void {
   if (values.startDate !== "" && values.endDate !== "" && values.endDate < values.startDate) {
     context.addIssue({ code: "custom", path: ["endDate"], message: "End date can't be before the start date" });
   }
+  if (values.pricingType === "fixed" && values.fixedPrice <= 0) {
+    context.addIssue({ code: "custom", path: ["fixedPrice"], message: "Price must be more than 0" });
+  }
+  if (values.pricingType === "per_vehicle" && values.prices.length === 0) {
+    context.addIssue({ code: "custom", path: ["prices"], message: "Set a price for at least one vehicle" });
+  }
 }
 
-export const createTourSchema = z.object(tourFields).superRefine(checkDates);
+export const createTourSchema = z.object(tourFields).superRefine(checkTour);
 
 // Edit me purani images ke file names bhi aa sakte hain jo hatani hain ("removedImages[]" field)
 export const updateTourSchema = z
@@ -64,4 +75,4 @@ export const updateTourSchema = z
     ...tourFields,
     removedImages: z.array(z.string()).default([]),
   })
-  .superRefine(checkDates);
+  .superRefine(checkTour);

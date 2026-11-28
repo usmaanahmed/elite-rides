@@ -23,6 +23,9 @@ export interface TourItineraryDay {
   places: TourPlace[];
 }
 
+// Tour ki price ka tarika: har vehicle ki alag price, ya sab ke liye ek fixed price
+export type TourPricingType = "per_vehicle" | "fixed";
+
 // Form se aane wali values (validation ke baad)
 export interface TourInput {
   title: string;
@@ -32,6 +35,10 @@ export interface TourInput {
   endDate: string;
   durationDays: number;
   itinerary: TourItineraryDay[];
+  pricingType: TourPricingType;
+  // Sirf "fixed" tour me use hota hai (baaqi me 0)
+  fixedPrice: number;
+  // Sirf "per_vehicle" tour me use hoti hai (fixed me khali list)
   prices: TourPrice[];
 }
 

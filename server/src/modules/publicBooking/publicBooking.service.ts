@@ -29,7 +29,7 @@ import { createQuote } from "../quote/quote.service.js";
 import { QuoteInput, QuoteResponse } from "../quote/quote.types.js";
 import { getSettings } from "../setting/setting.service.js";
 import { SettingsResponse } from "../setting/setting.types.js";
-import { getAllTours, getTourById } from "../tour/tour.service.js";
+import { getAllTours, getTourById, getTourPriceForVehicle } from "../tour/tour.service.js";
 import { TourResponse } from "../tour/tour.types.js";
 import { getAllVehicles } from "../vehicle/vehicle.service.js";
 import { VehicleResponse } from "../vehicle/vehicle.types.js";
@@ -302,8 +302,8 @@ function toPublicTour(tour: TourResponse, vehicles: VehicleResponse[]): PublicTo
   // Vehicles ki apni tarteeb me, sirf wohi jin ki is tour ke liye price set hai
   const tourVehicles: PublicTourVehicleResponse[] = [];
   for (const vehicle of vehicles) {
-    const priceItem = tour.prices.find((item) => item.vehicleId === vehicle.id);
-    if (priceItem) {
+    const vehiclePrice = getTourPriceForVehicle(tour, vehicle.id);
+    if (vehiclePrice !== null) {
       tourVehicles.push({
         vehicleId: vehicle.id,
         vehicleName: vehicle.name,
@@ -312,7 +312,7 @@ function toPublicTour(tour: TourResponse, vehicles: VehicleResponse[]): PublicTo
         luggageCapacity: vehicle.luggageCapacity,
         handLuggageCapacity: vehicle.handLuggageCapacity,
         imageUrl: vehicle.imageUrl,
-        price: priceItem.price,
+        price: vehiclePrice,
       });
     }
   }
@@ -329,6 +329,7 @@ function toPublicTour(tour: TourResponse, vehicles: VehicleResponse[]): PublicTo
     title: tour.title,
     description: tour.description,
     imageUrls: imageUrls,
+    pricingType: tour.pricingType,
     vehicles: tourVehicles,
     startingPrice: startingPrice,
     startDate: tour.startDate,

@@ -11,6 +11,8 @@ function buildFormData(tour: NewTour): FormData {
   formData.append('startDate', tour.startDate)
   formData.append('endDate', tour.endDate)
   formData.append('durationDays', String(tour.durationDays))
+  formData.append('pricingType', tour.pricingType)
+  formData.append('fixedPrice', String(tour.fixedPrice))
   // The prices and the itinerary go as one piece of JSON text, the server reads them back into lists
   formData.append('prices', JSON.stringify(tour.prices))
   formData.append('itinerary', JSON.stringify(tour.itinerary))

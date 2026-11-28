@@ -28,6 +28,9 @@ function toTourResponse(tour: TourRecord): TourResponse {
     endDate: tour.endDate ?? "",
     durationDays: tour.durationDays ?? 1,
     itinerary: toItineraryResponse(tour),
+    // Purane tours me yeh fields nahi hote, wo "per_vehicle" maane jaate hain
+    pricingType: tour.pricingType ?? "per_vehicle",
+    fixedPrice: tour.fixedPrice ?? 0,
     prices: tour.prices.map((item) => ({ vehicleId: item.vehicleId, price: item.price })),
     images: images,
   };
@@ -71,6 +74,18 @@ async function checkPrices(input: TourInput): Promise<void> {
     }
     usedVehicleIds.push(item.vehicleId);
   }
+}
+
+// Is tour me is vehicle ki price (na mile to null). Fixed tour me har vehicle ki wohi ek price hoti hai.
+export function getTourPriceForVehicle(tour: TourResponse, vehicleId: string): number | null {
+  if (tour.pricingType === "fixed") {
+    return tour.fixedPrice;
+  }
+  const priceItem = tour.prices.find((item) => item.vehicleId === vehicleId);
+  if (!priceItem) {
+    return null;
+  }
+  return priceItem.price;
 }
 
 export async function getAllTours(): Promise<TourResponse[]> {
@@ -147,6 +162,8 @@ export async function updateTour(id: string, input: TourUpdateInput, newImageFil
     endDate: input.endDate,
     durationDays: input.durationDays,
     itinerary: input.itinerary,
+    pricingType: input.pricingType,
+    fixedPrice: input.fixedPrice,
     prices: input.prices,
     imageFileNames: allFileNames,
   });

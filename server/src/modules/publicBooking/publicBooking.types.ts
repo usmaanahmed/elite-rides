@@ -103,7 +103,9 @@ export interface PublicTourResponse {
   description: string;
   // Photos ke links, e.g. ["/uploads/tours/1700000000-123.jpg"] (pehli photo card par dikhti hai)
   imageUrls: string[];
-  // Sirf wohi vehicles jin ki is tour ke liye price set hai
+  // "per_vehicle" ya "fixed" (fixed me har vehicle ki price ek hi hoti hai)
+  pricingType: "per_vehicle" | "fixed";
+  // Sirf wohi vehicles jin ki is tour ke liye price set hai (fixed tour me sab vehicles)
   vehicles: PublicTourVehicleResponse[];
   // Sab se kam price (card par "From £...")
   startingPrice: number;

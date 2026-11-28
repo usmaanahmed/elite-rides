@@ -14,13 +14,17 @@ const TOUR_CARD_WIDTH =
 
 type ToursCarouselProps = {
   tours: PublicTour[]
+  // Unique id of the slider, so two sliders on the same page don't clash
+  trackId: string
+  // Name read out by screen readers, e.g. "Our tours"
+  label: string
 }
 
 // Sideways-scrolling slider of tour cards (same behaviour as the fleet carousel).
 // It slowly drifts to the left by itself and stops while the visitor uses it (mouse over,
 // swipe, keyboard). Visitors can also swipe it or use the arrow buttons.
 // The arrows and progress bar only show when the cards don't all fit on screen.
-export function ToursCarousel({ tours }: ToursCarouselProps) {
+export function ToursCarousel({ tours, trackId, label }: ToursCarouselProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const { trackRef, position, handleScroll, showPreviousCards, showNextCards } = useCarouselScroll(tours.length)
   useAutoScroll(trackRef, rootRef)
@@ -34,10 +38,10 @@ export function ToursCarousel({ tours }: ToursCarouselProps) {
         without adding space on the page.
       */}
       <ul
-        id="tours-track"
+        id={trackId}
         ref={trackRef}
         onScroll={handleScroll}
-        aria-label="Our tours"
+        aria-label={label}
         className="fleet-track relative -my-14 flex gap-4 overflow-x-auto py-14 scrollbar-none sm:gap-5"
       >
         {tours.map((tour) => (
@@ -51,7 +55,7 @@ export function ToursCarousel({ tours }: ToursCarouselProps) {
         <FleetCarouselControls
           itemCount={tours.length}
           itemName="tours"
-          trackId="tours-track"
+          trackId={trackId}
           position={position}
           onPrevious={showPreviousCards}
           onNext={showNextCards}

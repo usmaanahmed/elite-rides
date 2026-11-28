@@ -8,7 +8,7 @@ import { FleetSection } from '../../fleet/components/FleetSection'
 import { PaymentsSection } from '../../payments/components/PaymentsSection'
 import { PortsSection } from '../../ports/components/PortsSection'
 import { StationsSection } from '../../stations/components/StationsSection'
-import { ToursSection } from '../../tours/components/ToursSection'
+import { FixedPriceToursSection, ToursSection } from '../../tours/components/ToursSection'
 import { HeroSection } from '../components/HeroSection'
 
 // Home page of the website: hero, the fleet, the airports, then the stations, the ports, and the footer at the end.
@@ -36,6 +36,7 @@ export function HomePage() {
         <StationsSection />
         <PortsSection />
         <ToursSection />
+        <FixedPriceToursSection />
         <BlogsSection />
         <FaqSection />
         <PaymentsSection />

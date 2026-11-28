@@ -41,6 +41,9 @@ const tourSchema = new Schema(
     durationDays: { type: Number, default: 1 },
     itinerary: { type: [tourItineraryDaySchema], default: [] },
     imageFileNames: { type: [String], default: [] },
+    // "per_vehicle" = har vehicle ki apni price, "fixed" = sab vehicles ke liye ek hi price
+    pricingType: { type: String, enum: ["per_vehicle", "fixed"], default: "per_vehicle" },
+    fixedPrice: { type: Number, default: 0 },
     prices: { type: [tourPriceSchema], default: [] },
   },
   { timestamps: true }

@@ -70,6 +70,9 @@ export const tourFormSchema = z
 
     itinerary: z.array(itineraryDaySchema),
 
+    pricingType: z.enum(['per_vehicle', 'fixed']),
+    fixedPrice: z.string().trim(),
+
     prices: z.array(priceRowSchema),
 
     existingImages: z.array(savedImageSchema),
@@ -89,8 +92,23 @@ export const tourFormSchema = z
     path: ['endDate'],
     message: "End date can't be before the start date",
   })
-  // A price box can stay empty (the vehicle is not offered), but a filled one must be a real price
+  // Fixed pricing: one price for every vehicle
   .superRefine((values, context) => {
+    if (values.pricingType !== 'fixed') {
+      return
+    }
+    const price = Number(values.fixedPrice)
+    if (values.fixedPrice === '' || Number.isNaN(price) || price <= 0) {
+      context.addIssue({ code: 'custom', path: ['fixedPrice'], message: 'Enter a price more than 0' })
+    } else if (price > MAX_PRICE) {
+      context.addIssue({ code: 'custom', path: ['fixedPrice'], message: 'Price is too high' })
+    }
+  })
+  // Price per vehicle: a price box can stay empty (the vehicle is not offered), but a filled one must be a real price
+  .superRefine((values, context) => {
+    if (values.pricingType !== 'per_vehicle') {
+      return
+    }
     let pricedVehicles = 0
 
     values.prices.forEach((row, index) => {

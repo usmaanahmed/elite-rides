@@ -27,6 +27,9 @@ export type TourItineraryDay = {
   places: TourPlace[]
 }
 
+// How a tour is priced: a separate price for each vehicle, or one fixed price for every vehicle
+export type TourPricingType = 'per_vehicle' | 'fixed'
+
 // A tour as saved on the server
 export type TourItem = {
   id: string
@@ -37,6 +40,10 @@ export type TourItem = {
   endDate: string
   durationDays: number
   itinerary: TourItineraryDay[]
+  pricingType: TourPricingType
+  // Used when pricingType is "fixed"
+  fixedPrice: number
+  // Used when pricingType is "per_vehicle"
   prices: TourPrice[]
   images: TourImage[]
 }
@@ -49,7 +56,9 @@ export type NewTour = {
   endDate: string
   durationDays: number
   itinerary: TourItineraryDay[]
-  // Only the vehicles that have a price
+  pricingType: TourPricingType
+  fixedPrice: number
+  // Only the vehicles that have a price (empty for a fixed price tour)
   prices: TourPrice[]
   // Images picked from the computer (new files only)
   newImages: File[]
@@ -88,6 +97,9 @@ export type TourFormValues = {
   // Kept as text while the admin types
   durationDays: string
   itinerary: TourItineraryDayFormValue[]
+  pricingType: TourPricingType
+  // Kept as text while the admin types (used when pricingType is "fixed")
+  fixedPrice: string
   // One row for every vehicle that exists
   prices: TourPriceFormValue[]
   // Saved images that are kept (the admin can remove some of them)

@@ -47,6 +47,8 @@ export type PublicTour = {
   description: string
   // e.g. ["/uploads/tours/1700000000-123.jpg"] (use getFileUrl). Can be empty.
   imageUrls: string[]
+  // "per_vehicle" = each vehicle has its own price, "fixed" = one price for every vehicle
+  pricingType: 'per_vehicle' | 'fixed'
   // Only the vehicles that have a price for this tour
   vehicles: PublicTourVehicle[]
   // The lowest price of all the vehicles ("From £...")

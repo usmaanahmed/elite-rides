@@ -50,7 +50,7 @@ export function TourCard({ tour }: TourCardProps) {
       {/* Top of the card: the starting price */}
       <div className="flex justify-end p-4 sm:p-5">
         <span className="inline-flex items-center rounded-full bg-night/45 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/15 backdrop-blur-md">
-          From {formatMoney(tour.startingPrice)}
+          {tour.pricingType === 'fixed' ? formatMoney(tour.startingPrice) : `From ${formatMoney(tour.startingPrice)}`}
         </span>
       </div>
 

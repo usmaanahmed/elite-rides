@@ -9,7 +9,7 @@ import { createQuote } from "../quote/quote.service.js";
 import { getSettings } from "../setting/setting.service.js";
 import { getPortById } from "../port/port.service.js";
 import { getStationById } from "../station/station.service.js";
-import { getTourById } from "../tour/tour.service.js";
+import { getTourById, getTourPriceForVehicle } from "../tour/tour.service.js";
 import { getAllVehicles } from "../vehicle/vehicle.service.js";
 import {
   countBookings,
@@ -169,10 +169,10 @@ async function saveNewBooking(newBooking: NewBookingData): Promise<BookingRespon
 export async function createTourBooking(input: CreateTourBookingInput): Promise<BookingResponse> {
   const tour = await getTourById(input.tourId);
 
-  const tourPrice = tour.prices.find((item) => item.vehicleId === input.vehicleId);
+  const tourPrice = getTourPriceForVehicle(tour, input.vehicleId);
   const vehicles = await getAllVehicles();
   const vehicle = vehicles.find((item) => item.id === input.vehicleId);
-  if (!tourPrice || !vehicle) {
+  if (tourPrice === null || !vehicle) {
     throw new AppError("This vehicle is not available for this tour", 400);
   }
 
@@ -214,8 +214,8 @@ export async function createTourBooking(input: CreateTourBookingInput): Promise<
     flightNo: "",
     arrivalFrom: "",
     distanceMiles: 0,
-    priceLines: [{ label: tour.title + " (" + vehicle.name + ")", amount: tourPrice.price }],
-    total: tourPrice.price,
+    priceLines: [{ label: tour.title + " (" + vehicle.name + ")", amount: tourPrice }],
+    total: tourPrice,
     couponCode: "",
     couponDiscount: 0,
     couponUsageRecorded: false,
