@@ -7,11 +7,14 @@ import { FormModalFooter } from '../../../shared/components/forms/FormModalFoote
 import { TextArea } from '../../../shared/components/inputs/TextArea'
 import { TextInput } from '../../../shared/components/inputs/TextInput'
 import { Modal } from '../../../shared/components/modals/Modal'
+import { useVehicles } from '../../vehicles/hooks/useVehicles'
+import type { Vehicle } from '../../vehicles/types/vehicle'
 import { useAddAirport, useEditAirport } from '../hooks/useAirports'
 import { airportFormSchema, DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH } from '../schemas/airportFormSchema'
-import type { Airport, AirportFormValues, NewAirport } from '../types/airport'
+import type { Airport, AirportFormValues, AirportPrice, AirportPriceFormValue, NewAirport } from '../types/airport'
 import { AirportAddressInput } from './AirportAddressInput'
 import { AirportImagesInput } from './AirportImagesInput'
+import { AirportPricesInput } from './AirportPricesInput'
 
 type AirportModalProps = {
   isOpen: boolean
@@ -29,8 +32,34 @@ const emptyFormValues: AirportFormValues = {
   name: '',
   description: '',
   address: '',
+  prices: [],
   existingImages: [],
   newImages: [],
+}
+
+// One price row for every vehicle. A saved airport fills in the prices it already has, the rest stay empty.
+function buildPriceRows(vehicles: Vehicle[], savedPrices: AirportPrice[]): AirportPriceFormValue[] {
+  const rows: AirportPriceFormValue[] = []
+  for (const vehicle of vehicles) {
+    const savedPrice = savedPrices.find((item) => item.vehicleId === vehicle.id)
+    let priceText = ''
+    if (savedPrice) {
+      priceText = String(savedPrice.price)
+    }
+    rows.push({ vehicleId: vehicle.id, vehicleName: vehicle.name, price: priceText })
+  }
+  return rows
+}
+
+// Turns the price rows of the form into the list the server wants (only the vehicles that have a price)
+function buildPricesToSave(rows: AirportPriceFormValue[]): AirportPrice[] {
+  const prices: AirportPrice[] = []
+  for (const row of rows) {
+    if (row.price !== '') {
+      prices.push({ vehicleId: row.vehicleId, price: Number(row.price) })
+    }
+  }
+  return prices
 }
 
 // One modal for both adding a new airport and editing an existing one
@@ -54,11 +83,14 @@ export function AirportModal({ isOpen, onClose, airportToEdit, onSaved }: Airpor
 
   const addMutation = useAddAirport()
   const editMutation = useEditAirport()
+  const vehiclesQuery = useVehicles()
+  const vehicles = vehiclesQuery.data
 
   const isEditing = airportToEdit !== null
 
-  // Read the description as it is typed, for the character counter
+  // Read the description (for the character counter) and the price rows as they are typed
   const watchedDescription = useWatch({ control, name: 'description' })
+  const priceRows = useWatch({ control, name: 'prices' })
   let descriptionLength = 0
   if (watchedDescription) {
     descriptionLength = watchedDescription.length
@@ -66,19 +98,20 @@ export function AirportModal({ isOpen, onClose, airportToEdit, onSaved }: Airpor
 
   // Every time the modal opens, fill the form with the airport being edited (or empty for a new one)
   useEffect(() => {
-    if (!isOpen) return
+    if (!isOpen || !vehicles) return
     if (airportToEdit) {
       reset({
         name: airportToEdit.name,
         description: airportToEdit.description,
         address: airportToEdit.address,
+        prices: buildPriceRows(vehicles, airportToEdit.prices),
         existingImages: airportToEdit.images,
         newImages: [],
       })
     } else {
-      reset(emptyFormValues)
+      reset({ ...emptyFormValues, prices: buildPriceRows(vehicles, []) })
     }
-  }, [isOpen, airportToEdit, reset])
+  }, [isOpen, airportToEdit, vehicles, reset])
 
   function handleClose() {
     // Don't allow closing halfway through saving
@@ -106,6 +139,7 @@ export function AirportModal({ isOpen, onClose, airportToEdit, onSaved }: Airpor
       name: values.name,
       description: values.description,
       address: values.address,
+      prices: buildPricesToSave(values.prices),
       newImages: values.newImages,
       removedImages: getRemovedImageNames(values),
     }
@@ -129,12 +163,26 @@ export function AirportModal({ isOpen, onClose, airportToEdit, onSaved }: Airpor
     }
   }
 
+  // Works out what the "Price per vehicle" part of the form should show
+  function renderPrices() {
+    if (vehiclesQuery.isPending) {
+      return <div className="h-24 animate-pulse rounded-xl bg-surface-muted" />
+    }
+    if (vehiclesQuery.isError) {
+      return <Alert variant="error" title="Vehicles could not be loaded" description={vehiclesQuery.error.message} />
+    }
+    if (vehiclesQuery.data.length === 0) {
+      return <Alert variant="error" title="Add a vehicle first" description="Airport prices are set per vehicle." />
+    }
+    return <AirportPricesInput rows={priceRows ?? []} register={register} errors={errors} />
+  }
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
       title={isEditing ? 'Edit airport' : 'Add airport'}
-      description="Airport details, photos and its location on Google Maps."
+      description="Airport details, photos, its location on Google Maps and the price for each vehicle."
       footer={
         <FormModalFooter
           formId={FORM_ID}
@@ -220,6 +268,11 @@ export function AirportModal({ isOpen, onClose, airportToEdit, onSaved }: Airpor
               />
             )}
           />
+        </FormField>
+
+        <FormField label="Price per vehicle" htmlFor="airportPrices" isOptional>
+          <div id="airportPrices">{renderPrices()}</div>
+          <p className="mt-2 text-xs text-muted">Leave a vehicle empty if it is not offered at this airport.</p>
         </FormField>
       </form>
     </Modal>

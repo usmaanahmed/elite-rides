@@ -6,11 +6,11 @@ import { Alert } from '../../../shared/components/feedback/Alert'
 import { ConfirmDeleteModal } from '../../../shared/components/modals/ConfirmDeleteModal'
 import { PageHeader } from '../../../shared/components/PageHeader'
 import { FaqModal } from '../components/FaqModal'
-import { FaqsTable } from '../components/FaqsTable'
+import { FaqGroupCard } from '../components/FaqGroupCard'
 import { useDeleteFaq, useFaqs } from '../hooks/useFaqs'
 import type { Faq } from '../types/faq'
 
-// The FAQs page: a table of all questions and answers with add, edit and delete
+// The FAQs page: every heading as a collapsible card with its questions inside, plus add, edit and delete
 export function FaqsPage() {
   // The FAQs from the server (React Query keeps it cached and up to date)
   const faqsQuery = useFaqs()
@@ -38,9 +38,9 @@ export function FaqsPage() {
 
   function handleFaqSaved(_savedFaq: Faq, wasEdit: boolean) {
     if (wasEdit) {
-      setSuccessMessage('The FAQ was updated')
+      setSuccessMessage('The FAQ heading was updated')
     } else {
-      setSuccessMessage('The FAQ was added')
+      setSuccessMessage('The FAQ heading was added')
     }
   }
 
@@ -60,7 +60,7 @@ export function FaqsPage() {
 
     try {
       await deleteMutation.mutateAsync(faqToDelete.id)
-      setSuccessMessage('The FAQ was deleted')
+      setSuccessMessage('The FAQ heading was deleted')
       setFaqToDelete(null)
     } catch {
       // The error is shown inside the dialog
@@ -89,10 +89,10 @@ export function FaqsPage() {
         <EmptyStateCard
           icon={CircleHelp}
           title="No FAQs yet"
-          description="Add a question with its answer. It will show on the website."
+          description="Add a heading with an icon, then the questions under it. It will show on the website."
           action={
             <Button variant="secondary" icon={Plus} onClick={openAddModal}>
-              Add FAQ
+              Add heading
             </Button>
           }
           className="mt-8"
@@ -101,8 +101,10 @@ export function FaqsPage() {
     }
 
     return (
-      <div className="mt-8">
-        <FaqsTable faqs={faqsQuery.data} onEdit={openEditModal} onDelete={openDeleteDialog} />
+      <div className="mt-8 space-y-3">
+        {faqsQuery.data.map((faq) => (
+          <FaqGroupCard key={faq.id} faq={faq} onEdit={openEditModal} onDelete={openDeleteDialog} />
+        ))}
       </div>
     )
   }
@@ -111,10 +113,10 @@ export function FaqsPage() {
     <>
       <PageHeader
         title="FAQs"
-        description="Questions and answers shown in the FAQ section of the website."
+        description="Headings with their questions and answers, shown in the FAQ section of the website."
         actions={
           <Button icon={Plus} onClick={openAddModal}>
-            Add FAQ
+            Add heading
           </Button>
         }
       />
@@ -136,12 +138,12 @@ export function FaqsPage() {
         isOpen={faqToDelete !== null}
         onClose={closeDeleteDialog}
         onConfirm={confirmDelete}
-        title="Delete FAQ?"
+        title="Delete FAQ heading?"
         isDeleting={deleteMutation.isPending}
         errorMessage={deleteMutation.isError ? deleteMutation.error.message : null}
       >
         <p>
-          <span className="font-semibold text-ink">{faqToDelete?.question}</span> will be deleted. This cannot be
+          <span className="font-semibold text-ink">{faqToDelete?.heading}</span> and all its questions will be deleted. This cannot be
           undone.
         </p>
       </ConfirmDeleteModal>

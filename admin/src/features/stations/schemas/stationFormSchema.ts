@@ -3,6 +3,7 @@ import { z } from 'zod'
 export const NAME_MAX_LENGTH = 100
 export const DESCRIPTION_MAX_LENGTH = 1000
 export const ADDRESS_MAX_LENGTH = 300
+export const MAX_PRICE = 100000
 // Same limits as the server
 export const MAX_IMAGES = 5
 export const MAX_IMAGE_SIZE_MB = 2
@@ -12,6 +13,12 @@ export const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const savedImageSchema = z.object({
   fileName: z.string(),
   url: z.string(),
+})
+
+const priceRowSchema = z.object({
+  vehicleId: z.string(),
+  vehicleName: z.string(),
+  price: z.string().trim(),
 })
 
 export const stationFormSchema = z
@@ -34,6 +41,8 @@ export const stationFormSchema = z
       .min(1, 'Enter the station address')
       .max(ADDRESS_MAX_LENGTH, `Address must be ${ADDRESS_MAX_LENGTH} characters or fewer`),
 
+    prices: z.array(priceRowSchema),
+
     existingImages: z.array(savedImageSchema),
 
     newImages: z
@@ -45,4 +54,20 @@ export const stationFormSchema = z
   .refine((values) => values.existingImages.length + values.newImages.length <= MAX_IMAGES, {
     path: ['newImages'],
     message: `You can add up to ${MAX_IMAGES} images`,
+  })
+  // A price box can stay empty (the vehicle is not offered here), but a filled one must be a real price
+  .superRefine((values, context) => {
+    values.prices.forEach((row, index) => {
+      if (row.price === '') {
+        return
+      }
+      const price = Number(row.price)
+      if (Number.isNaN(price) || price <= 0) {
+        context.addIssue({ code: 'custom', path: ['prices', index, 'price'], message: 'Enter a price more than 0' })
+        return
+      }
+      if (price > MAX_PRICE) {
+        context.addIssue({ code: 'custom', path: ['prices', index, 'price'], message: 'Price is too high' })
+      }
+    })
   })

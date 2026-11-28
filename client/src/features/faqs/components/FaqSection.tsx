@@ -2,11 +2,11 @@ import { Phone } from 'lucide-react'
 import { useState } from 'react'
 import { COMPANY } from '../../../shared/constants/company'
 import { usePublicFaqs } from '../hooks/usePublicFaqs'
-import { FaqItem } from './FaqItem'
+import { FaqGroup } from './FaqGroup'
 
 // "FAQ" section on the home page (the menu's "FAQs" link jumps here with /#faq).
-// Heading on the left, the list of questions on the right. Clicking a question (plus icon)
-// opens its answer. It stays hidden while loading, on an error and when there are no FAQs.
+// Heading on the left, the FAQ headings (each with an icon and its questions) on the right.
+// Clicking a question (plus icon) opens its answer. It stays hidden while loading, on an error and when there are no FAQs.
 export function FaqSection() {
   const faqsQuery = usePublicFaqs()
   // The id of the question that is open right now (null = all closed). Only one is open at a time.
@@ -65,10 +65,10 @@ export function FaqSection() {
           </a>
         </div>
 
-        {/* Right: the questions */}
-        <div className="space-y-3 sm:space-y-4">
-          {faqsQuery.data.map((faq) => (
-            <FaqItem key={faq.id} faq={faq} isOpen={openFaqId === faq.id} onToggle={() => toggleFaq(faq.id)} />
+        {/* Right: each heading with its questions */}
+        <div className="space-y-12">
+          {faqsQuery.data.map((group) => (
+            <FaqGroup key={group.id} group={group} openFaqId={openFaqId} onToggleFaq={toggleFaq} />
           ))}
         </div>
       </div>

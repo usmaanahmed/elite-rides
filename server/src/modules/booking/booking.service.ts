@@ -2,10 +2,13 @@
 import { randomBytes } from "crypto";
 import { isValidObjectId } from "mongoose";
 import { AppError } from "../../utils/AppError.js";
+import { getAirportById } from "../airport/airport.service.js";
 import { roundMoney } from "../../utils/roundMoney.js";
 import { recordCouponUsage } from "../coupon/coupon.service.js";
 import { createQuote } from "../quote/quote.service.js";
 import { getSettings } from "../setting/setting.service.js";
+import { getPortById } from "../port/port.service.js";
+import { getStationById } from "../station/station.service.js";
 import { getTourById } from "../tour/tour.service.js";
 import { getAllVehicles } from "../vehicle/vehicle.service.js";
 import {
@@ -24,7 +27,9 @@ import {
   BookingResponse,
   BookingStatus,
   CreateBookingInput,
+  CreateFixedPriceBookingInput,
   CreateTourBookingInput,
+  FixedPriceSourceType,
   NewBookingData,
   PaymentMethod,
   PaymentStatus,
@@ -211,6 +216,91 @@ export async function createTourBooking(input: CreateTourBookingInput): Promise<
     distanceMiles: 0,
     priceLines: [{ label: tour.title + " (" + vehicle.name + ")", amount: tourPrice.price }],
     total: tourPrice.price,
+    couponCode: "",
+    couponDiscount: 0,
+    couponUsageRecorded: false,
+    waitingMinutes: 0,
+    waitingCharge: 0,
+    paymentMethod: input.paymentMethod,
+    paymentStatus: "pending",
+    amountPaid: 0,
+    cardPaymentIds: [],
+    notes: input.notes,
+    accessToken: createAccessToken(),
+  };
+
+  return saveNewBooking(newBooking);
+}
+
+// Fixed price ki jagah (airport ya station): uska naam aur har vehicle ki price
+async function getFixedPriceSource(
+  sourceType: FixedPriceSourceType,
+  sourceId: string
+): Promise<{ name: string; prices: { vehicleId: string; price: number }[] }> {
+  if (sourceType === "port") {
+    const port = await getPortById(sourceId);
+    return { name: port.name, prices: port.prices };
+  }
+  if (sourceType === "station") {
+    const station = await getStationById(sourceId);
+    return { name: station.name, prices: station.prices };
+  }
+  const airport = await getAirportById(sourceId);
+  return { name: airport.name, prices: airport.prices };
+}
+
+// Fixed price booking (airport, station ya port). Price us jagah ki chuni hui vehicle ki price hoti hai (frontend se price nahi aati).
+// Trip type "one_way" hai kyunke pickup se drop-off tak ek hi safar hai
+export async function createFixedPriceBooking(input: CreateFixedPriceBookingInput): Promise<BookingResponse> {
+  const source = await getFixedPriceSource(input.sourceType, input.sourceId);
+
+  const sourcePrice = source.prices.find((item) => item.vehicleId === input.vehicleId);
+  const vehicles = await getAllVehicles();
+  const vehicle = vehicles.find((item) => item.id === input.vehicleId);
+  if (!sourcePrice || !vehicle) {
+    throw new AppError("This vehicle is not available at " + source.name, 400);
+  }
+
+  if (input.passengers > vehicle.passengerCapacity) {
+    throw new AppError(`This vehicle takes up to ${vehicle.passengerCapacity} passengers. Please choose a bigger vehicle.`, 400);
+  }
+  if (input.luggage > vehicle.luggageCapacity) {
+    throw new AppError(`This vehicle takes up to ${vehicle.luggageCapacity} large bags. Please choose a bigger vehicle.`, 400);
+  }
+
+  const newBooking: NewBookingData = {
+    bookingNumber: await createNextBookingNumber(),
+    status: await getStartingStatus(input.paymentMethod),
+    customer: input.customer,
+    tripType: "one_way",
+    tourId: "",
+    tourName: "",
+    pickup: input.pickup,
+    via: [],
+    dropoff: input.dropoff,
+    pickupDate: input.date,
+    pickupTime: input.pickupTime,
+    returnDate: "",
+    returnTime: "",
+    hourlyDuration: 0,
+    passengers: input.passengers,
+    luggage: input.luggage,
+    vehicleId: vehicle.id,
+    vehicleName: vehicle.name,
+    extras: {
+      babySeats: 0,
+      boosterSeats: 0,
+      meetAndGreet: false,
+      extraLuggage: 0,
+      specialLuggage: 0,
+      wheelchair: false,
+      pet: false,
+    },
+    flightNo: "",
+    arrivalFrom: "",
+    distanceMiles: 0,
+    priceLines: [{ label: source.name + " fixed price (" + vehicle.name + ")", amount: sourcePrice.price }],
+    total: sourcePrice.price,
     couponCode: "",
     couponDiscount: 0,
     couponUsageRecorded: false,

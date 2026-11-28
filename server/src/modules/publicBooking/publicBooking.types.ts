@@ -43,6 +43,18 @@ export interface PublicVehicleResponse {
   imageUrl: string;
 }
 
+// Ek vehicle ki puri detail aur is jagah (airport / station) ki fixed price
+export interface PublicFixedPriceVehicleResponse {
+  vehicleId: string;
+  vehicleName: string;
+  description: string;
+  passengerCapacity: number;
+  luggageCapacity: number;
+  handLuggageCapacity: number;
+  imageUrl: string;
+  price: number;
+}
+
 // Airport jaisi website ke home page par dikhti hai
 export interface PublicAirportResponse {
   id: string;
@@ -51,6 +63,8 @@ export interface PublicAirportResponse {
   address: string;
   // Photos ke links, e.g. ["/uploads/airports/1700000000-123.jpg"] (pehli photo card par dikhti hai)
   imageUrls: string[];
+  // Sirf wohi vehicles jin ki is airport ke liye price set hai
+  vehicles: PublicFixedPriceVehicleResponse[];
 }
 
 // Train station jaisi website ke home page par dikhti hai
@@ -61,6 +75,8 @@ export interface PublicStationResponse {
   address: string;
   // Photos ke links, e.g. ["/uploads/stations/1700000000-123.jpg"] (pehli photo list me dikhti hai)
   imageUrls: string[];
+  // Sirf wohi vehicles jin ki is station ke liye price set hai
+  vehicles: PublicFixedPriceVehicleResponse[];
 }
 
 export interface PublicDropdownAddressResponse {
@@ -97,6 +113,18 @@ export interface PublicTourResponse {
   durationDays: number;
   // Din-ba-din jagahein (pehla din = Day 1)
   itinerary: TourItineraryDay[];
+}
+
+// Port jaisa website ke home page par dikhta hai
+export interface PublicPortResponse {
+  id: string;
+  name: string;
+  description: string;
+  address: string;
+  // Photos ke links, e.g. ["/uploads/ports/1700000000-123.jpg"] (pehli photo card par dikhti hai)
+  imageUrls: string[];
+  // Sirf wohi vehicles jin ki is port ke liye price set hai
+  vehicles: PublicFixedPriceVehicleResponse[];
 }
 
 // Booking ke baad customer ko wapas jaane wali summary (thank-you page ke liye)

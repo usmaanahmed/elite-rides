@@ -9,6 +9,8 @@ function buildFormData(station: NewStation): FormData {
   formData.append('name', station.name)
   formData.append('description', station.description)
   formData.append('address', station.address)
+  // The prices go as one piece of JSON text, the server reads them back into a list
+  formData.append('prices', JSON.stringify(station.prices))
 
   for (const file of station.newImages) {
     formData.append('images', file)

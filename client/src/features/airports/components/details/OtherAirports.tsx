@@ -61,7 +61,7 @@ export function OtherAirports({ currentAirportId }: OtherAirportsProps) {
         </Link>
       </div>
 
-      <ul className="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+      <ul className="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
         {otherAirports.map((item) => (
           <li key={item.airport.id}>
             <AirportCard airport={item.airport} position={item.position} />

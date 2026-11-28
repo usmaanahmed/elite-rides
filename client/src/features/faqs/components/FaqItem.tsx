@@ -1,19 +1,19 @@
 import { Plus } from 'lucide-react'
-import type { PublicFaq } from '../types/faq'
+import type { PublicFaqItem } from '../types/faq'
 
 type FaqItemProps = {
-  faq: PublicFaq
+  faq: PublicFaqItem
   isOpen: boolean
   // Called when the visitor clicks the question (opens it, or closes it if already open)
   onToggle: () => void
 }
 
-// One question row. The plus icon on the right turns into a cross when the answer is open.
+// One question row inside a heading. The plus icon on the right turns into a cross when the answer is open.
 export function FaqItem({ faq, isOpen, onToggle }: FaqItemProps) {
   const answerId = `faq-answer-${faq.id}`
 
   // Open row gets a soft orange tint so it stands out from the closed ones
-  let rowClasses = 'border-white/10 bg-white/3 hover:border-white/20'
+  let rowClasses = 'border-white/8 bg-white/3 hover:border-white/20'
   if (isOpen) {
     rowClasses = 'border-accent/40 bg-accent/6'
   }
@@ -33,28 +33,28 @@ export function FaqItem({ faq, isOpen, onToggle }: FaqItemProps) {
   }
 
   return (
-    <div className={`rounded-3xl border transition-colors duration-300 ${rowClasses}`}>
-      <h3>
+    <div className={`rounded-2xl border transition-colors duration-300 ${rowClasses}`}>
+      <h4>
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={isOpen}
           aria-controls={answerId}
-          className="flex w-full items-center justify-between gap-5 rounded-3xl px-6 py-5 text-left sm:px-7 sm:py-6"
+          className="flex w-full items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left sm:px-6"
         >
-          <span className="text-base font-semibold leading-snug text-white sm:text-lg">{faq.question}</span>
+          <span className="text-base font-medium leading-snug text-white">{faq.question}</span>
           <span
             aria-hidden="true"
-            className={`grid size-10 shrink-0 place-items-center rounded-full border transition-colors duration-300 ${iconBoxClasses}`}
+            className={`grid size-8 shrink-0 place-items-center rounded-full border transition-colors duration-300 ${iconBoxClasses}`}
           >
-            <Plus className={`size-5 transition-transform duration-300 ${iconRotation}`} strokeWidth={2} />
+            <Plus className={`size-4 transition-transform duration-300 ${iconRotation}`} strokeWidth={2} />
           </span>
         </button>
-      </h3>
+      </h4>
 
       <div id={answerId} className={`grid transition-[grid-template-rows] duration-300 ease-out ${answerRowClasses}`}>
         <div className="overflow-hidden">
-          <p className="whitespace-pre-line px-6 pb-6 pr-20 text-sm leading-relaxed text-white/65 sm:px-7 sm:pb-7 sm:text-base">
+          <p className="whitespace-pre-line px-5 pb-5 pr-16 text-sm leading-relaxed text-white/65 sm:px-6 sm:text-base">
             {faq.answer}
           </p>
         </div>

@@ -18,6 +18,7 @@ import { FaqsPage } from './features/faqs/pages/FaqsPage'
 import { FixedPricePage } from './features/pricing/pages/FixedPricePage'
 import { SettingsPage } from './features/settings/pages/SettingsPage'
 import { ToursPage } from './features/tours/pages/ToursPage'
+import { PortsPage } from './features/ports/pages/PortsPage'
 import { StationsPage } from './features/stations/pages/StationsPage'
 import { SurchargeAddressesPage } from './features/surcharges/pages/SurchargeAddressesPage'
 import { SurchargeNightPage } from './features/surcharges/pages/SurchargeNightPage'
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
           { path: ROUTES.newBooking, element: <NewBookingPage /> },
           { path: ROUTES.airports, element: <AirportsPage /> },
           { path: ROUTES.stations, element: <StationsPage /> },
+          { path: ROUTES.ports, element: <PortsPage /> },
           { path: ROUTES.dropdownAddresses, element: <DropdownAddressesPage /> },
           { path: ROUTES.banAddresses, element: <BanAddressesPage /> },
           { path: ROUTES.congestionAddresses, element: <CongestionAddressesPage /> },

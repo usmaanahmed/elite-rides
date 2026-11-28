@@ -72,7 +72,7 @@ function AirportsContent() {
   }
 
   return (
-    <ul aria-label="Airports we cover" className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+    <ul aria-label="Airports we cover" className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
       {airportsQuery.data.map((airport, index) => (
         <li key={airport.id}>
           <AirportCard airport={airport} position={index + 1} />

@@ -1,47 +1,62 @@
 // FAQ ki business logic
 import { isValidObjectId } from "mongoose";
 import { AppError } from "../../utils/AppError.js";
-import { createFaq as saveFaq, deleteFaqById, findAllFaqs, updateFaqById } from "./faq.repository.js";
-import { FaqInput, FaqRecord, FaqResponse } from "./faq.types.js";
+import { createFaqGroup, deleteFaqGroupById, findAllFaqGroups, updateFaqGroupById } from "./faq.repository.js";
+import { FaqGroupInput, FaqGroupRecord, FaqGroupResponse, FaqItemRecord, FaqItemResponse } from "./faq.types.js";
 
-// Database wali FAQ ko frontend ke format me badalta hai
-function toFaqResponse(faq: FaqRecord): FaqResponse {
+// Ek FAQ ko frontend ke format me badalta hai
+function toFaqItemResponse(item: FaqItemRecord): FaqItemResponse {
   return {
-    id: faq._id.toString(),
-    question: faq.question,
-    answer: faq.answer,
+    id: item._id.toString(),
+    question: item.question,
+    answer: item.answer,
   };
 }
 
-export async function getAllFaqs(): Promise<FaqResponse[]> {
-  const faqs = await findAllFaqs();
-  return faqs.map((faq) => toFaqResponse(faq as unknown as FaqRecord));
+// Database wale group ko frontend ke format me badalta hai
+function toFaqGroupResponse(group: FaqGroupRecord): FaqGroupResponse {
+  const faqs: FaqItemResponse[] = [];
+  for (const item of group.faqs) {
+    faqs.push(toFaqItemResponse(item));
+  }
+
+  return {
+    id: group._id.toString(),
+    heading: group.heading,
+    icon: group.icon,
+    faqs,
+  };
 }
 
-export async function createFaq(input: FaqInput): Promise<FaqResponse> {
-  const faq = await saveFaq(input);
-  return toFaqResponse(faq.toObject() as unknown as FaqRecord);
+export async function getAllFaqs(): Promise<FaqGroupResponse[]> {
+  const groups = await findAllFaqGroups();
+  return groups.map((group) => toFaqGroupResponse(group as unknown as FaqGroupRecord));
 }
 
-export async function updateFaq(id: string, input: FaqInput): Promise<FaqResponse> {
+export async function createFaq(input: FaqGroupInput): Promise<FaqGroupResponse> {
+  const group = await createFaqGroup(input);
+  return toFaqGroupResponse(group.toObject() as unknown as FaqGroupRecord);
+}
+
+export async function updateFaq(id: string, input: FaqGroupInput): Promise<FaqGroupResponse> {
   if (!isValidObjectId(id)) {
-    throw new AppError("FAQ not found", 404);
+    throw new AppError("FAQ group not found", 404);
   }
 
-  const updatedFaq = await updateFaqById(id, input);
-  if (!updatedFaq) {
-    throw new AppError("FAQ not found", 404);
+  const updatedGroup = await updateFaqGroupById(id, input);
+  if (!updatedGroup) {
+    throw new AppError("FAQ group not found", 404);
   }
-  return toFaqResponse(updatedFaq as unknown as FaqRecord);
+  return toFaqGroupResponse(updatedGroup as unknown as FaqGroupRecord);
 }
 
 export async function deleteFaq(id: string): Promise<void> {
   if (!isValidObjectId(id)) {
-    throw new AppError("FAQ not found", 404);
+    throw new AppError("FAQ group not found", 404);
   }
 
-  const deletedFaq = await deleteFaqById(id);
-  if (!deletedFaq) {
-    throw new AppError("FAQ not found", 404);
+  const deletedGroup = await deleteFaqGroupById(id);
+  if (!deletedGroup) {
+    throw new AppError("FAQ group not found", 404);
   }
 }

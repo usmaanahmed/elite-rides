@@ -18,6 +18,7 @@ import {
   Newspaper,
   PartyPopper,
   Plane,
+  Ship,
   Settings,
   Tags,
   Ticket,
@@ -40,6 +41,7 @@ export const mainNavigation: NavSection[] = [
     items: [
       { path: ROUTES.airports, label: 'Airports', icon: Plane },
       { path: ROUTES.stations, label: 'Stations', icon: TrainFront },
+      { path: ROUTES.ports, label: 'Ports', icon: Ship },
       { path: ROUTES.dropdownAddresses, label: 'Drop down Addresses', icon: MapPin },
       { path: ROUTES.banAddresses, label: 'Ban Addresses', icon: MapPinOff },
       { path: ROUTES.congestionAddresses, label: 'Congestion Addresses', icon: TrafficCone },
@@ -99,6 +101,7 @@ export const quickActions: QuickAction[] = [
   { path: ROUTES.newBooking, label: 'New booking', hint: 'Bookings', icon: CalendarPlus },
   { path: ROUTES.airports, label: 'Airport', hint: 'Addresses', icon: Plane },
   { path: ROUTES.stations, label: 'Station', hint: 'Addresses', icon: TrainFront },
+  { path: ROUTES.ports, label: 'Port', hint: 'Addresses', icon: Ship },
   { path: ROUTES.dropdownAddresses, label: 'Dropdown address', hint: 'Addresses', icon: MapPinPlus },
   { path: ROUTES.banAddresses, label: 'Ban address', hint: 'Addresses', icon: MapPinOff },
   { path: ROUTES.congestionAddresses, label: 'Congestion address', hint: 'Addresses', icon: TrafficCone },

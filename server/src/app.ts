@@ -21,6 +21,7 @@ import settingRoutes from "./modules/setting/setting.routes.js";
 import surchargeAddressRoutes from "./modules/surchargeAddress/surchargeAddress.routes.js";
 import surchargeDateRoutes from "./modules/surchargeDate/surchargeDate.routes.js";
 import surchargeNightRoutes from "./modules/surchargeNight/surchargeNight.routes.js";
+import portRoutes from "./modules/port/port.routes.js";
 import stationRoutes from "./modules/station/station.routes.js";
 import tourRoutes from "./modules/tour/tour.routes.js";
 import vehicleRoutes from "./modules/vehicle/vehicle.routes.js";
@@ -55,6 +56,7 @@ app.use("/api/public", publicBookingRoutes);
 // In se niche ke saare routes login ke peeche hain
 app.use("/api/airports", requireAdmin, airportRoutes);
 app.use("/api/stations", requireAdmin, stationRoutes);
+app.use("/api/ports", requireAdmin, portRoutes);
 app.use("/api/settings", requireAdmin, settingRoutes);
 app.use("/api/vehicles", requireAdmin, vehicleRoutes);
 app.use("/api/dropdown-addresses", requireAdmin, dropdownAddressRoutes);

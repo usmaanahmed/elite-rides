@@ -1,12 +1,13 @@
 // Placeholder cards in the same shape as the airport grid, shown while the airports load.
 // Keeping the same size stops the page from jumping when the real cards appear.
-// Shows 1 card on phones, 2 on tablets and 3 on wide screens (one full row of the grid).
+// Shows 1 card on phones, 2 on tablets, 3 on laptops and 4 on wide screens (one full row of the grid).
 export function AirportsSkeleton() {
   return (
-    <div aria-hidden="true" className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+    <div aria-hidden="true" className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
       <AirportCardSkeleton className="" />
       <AirportCardSkeleton className="hidden sm:flex" />
       <AirportCardSkeleton className="hidden lg:flex" />
+      <AirportCardSkeleton className="hidden xl:flex" />
     </div>
   )
 }
@@ -20,7 +21,7 @@ type AirportCardSkeletonProps = {
 function AirportCardSkeleton({ className }: AirportCardSkeletonProps) {
   return (
     <div
-      className={`flex aspect-4/5 flex-col justify-between rounded-[28px] bg-night-raised p-5 ring-1 ring-white/10 sm:p-6 ${className}`}
+      className={`flex aspect-square flex-col justify-between rounded-3xl bg-night-raised p-4 ring-1 ring-white/10 ${className}`}
     >
       <div className="flex items-center justify-between">
         <div className="h-3 w-6 animate-pulse rounded-full bg-white/10" />

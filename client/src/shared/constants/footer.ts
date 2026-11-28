@@ -6,6 +6,7 @@ import type { NavLink } from '../types/navigation'
 export const FOOTER_SERVICE_LINKS: NavLink[] = [
   { label: 'Airport transfers', href: '/#airports' },
   { label: 'Station transfers', href: '/#stations' },
+  { label: 'Port transfers', href: '/#ports' },
   { label: 'Executive travel', href: '/#services' },
   { label: 'Hourly Elite hire', href: '/#services' },
 ]

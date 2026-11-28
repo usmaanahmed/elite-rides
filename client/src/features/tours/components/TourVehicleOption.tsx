@@ -34,6 +34,7 @@ export function TourVehicleOption({ vehicle, field }: TourVehicleOptionProps) {
       {/* Name and capacity */}
       <span className="min-w-0 flex-1">
         <span className="block text-lg font-semibold tracking-tight">{vehicle.vehicleName}</span>
+        {vehicle.description && <span className="mt-1 block text-sm leading-relaxed text-muted">{vehicle.description}</span>}
         <span className="mt-2 flex flex-wrap gap-2 text-xs font-medium text-ink/80">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 ring-1 ring-line">
             <Users className="size-3.5 text-muted" strokeWidth={2} />

@@ -12,6 +12,7 @@ import { AirportDetailsSkeleton } from '../components/details/AirportDetailsSkel
 import { AirportDetailsTitle } from '../components/details/AirportDetailsTitle'
 import { AirportGallery } from '../components/details/AirportGallery'
 import { AirportLocation } from '../components/details/AirportLocation'
+import { AirportVehicles } from '../components/details/AirportVehicles'
 import { OtherAirports } from '../components/details/OtherAirports'
 import { usePublicAirport } from '../hooks/usePublicAirports'
 import type { PublicAirport } from '../types/airport'
@@ -103,10 +104,11 @@ function AirportDetails({ airport }: AirportDetailsProps) {
       <div className="mt-16 grid items-start gap-12 lg:mt-24 lg:grid-cols-[1fr_380px] lg:gap-16 xl:gap-24">
         <div className="min-w-0 space-y-16 lg:space-y-20">
           <AirportAbout airport={airport} />
+          <AirportVehicles airport={airport} />
           <AirportLocation airport={airport} />
         </div>
         <aside className="lg:sticky lg:top-8">
-          <AirportBookingCard airportName={airport.name} airportAddress={airport.address} />
+          <AirportBookingCard airportName={airport.name} />
         </aside>
       </div>
 

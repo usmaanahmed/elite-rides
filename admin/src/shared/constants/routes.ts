@@ -6,6 +6,7 @@ export const ROUTES = {
   newBooking: '/bookings/new',
   airports: '/airports',
   stations: '/stations',
+  ports: '/ports',
   dropdownAddresses: '/dropdown-addresses',
   banAddresses: '/ban-addresses',
   congestionAddresses: '/congestion-addresses',

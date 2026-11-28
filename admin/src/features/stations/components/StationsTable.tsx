@@ -71,6 +71,12 @@ export function StationsTable({ stations, onEdit, onDelete }: StationsTableProps
       ),
     },
     {
+      key: 'prices',
+      header: 'Vehicles priced',
+      getValue: (row) => row.prices.length,
+      render: (row) => <span className="text-muted">{row.prices.length} priced</span>,
+    },
+    {
       key: 'action',
       header: 'Action',
       render: (row) => (

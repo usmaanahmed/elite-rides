@@ -1,11 +1,18 @@
 // Airport module ke TypeScript types
 import { Types } from "mongoose";
 
+// Ek vehicle ki is airport ke liye price, e.g. { vehicleId: "abc", price: 60 }
+export interface AirportPrice {
+  vehicleId: string;
+  price: number;
+}
+
 // Form se aane wali values (validation ke baad)
 export interface AirportInput {
   name: string;
   description: string;
   address: string;
+  prices: AirportPrice[];
 }
 
 // Edit form me purani images me se jo hatani hain, un ke file names

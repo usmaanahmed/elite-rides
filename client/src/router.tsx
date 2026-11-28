@@ -5,7 +5,10 @@ import { BlogsPage } from './features/blogs/pages/BlogsPage'
 import { BookingConfirmationPage } from './features/booking/pages/BookingConfirmationPage'
 import { BookingDetailsPage } from './features/booking/pages/BookingDetailsPage'
 import { ChooseVehiclePage } from './features/booking/pages/ChooseVehiclePage'
+import { FixedPriceBookingPage } from './features/fixedPrice/pages/FixedPriceBookingPage'
 import { HomePage } from './features/home/pages/HomePage'
+import { PortDetailsPage } from './features/ports/pages/PortDetailsPage'
+import { StationDetailsPage } from './features/stations/pages/StationDetailsPage'
 import { TourBookingPage } from './features/tours/pages/TourBookingPage'
 import { TourDetailsPage } from './features/tours/pages/TourDetailsPage'
 import { ROUTES } from './shared/constants/routes'
@@ -17,9 +20,12 @@ export const router = createBrowserRouter([
   { path: ROUTES.bookingDetails, element: <BookingDetailsPage /> },
   { path: ROUTES.bookingConfirmation, element: <BookingConfirmationPage /> },
   { path: ROUTES.airportDetails, element: <AirportDetailsPage /> },
+  { path: ROUTES.stationDetails, element: <StationDetailsPage /> },
+  { path: ROUTES.portDetails, element: <PortDetailsPage /> },
   { path: ROUTES.tourDetails, element: <TourDetailsPage /> },
   { path: ROUTES.blogs, element: <BlogsPage /> },
   { path: ROUTES.blogDetails, element: <BlogDetailsPage /> },
   { path: ROUTES.tourBooking, element: <TourBookingPage /> },
+  { path: ROUTES.fixedPriceBooking, element: <FixedPriceBookingPage /> },
   { path: '*', element: <HomePage /> },
 ])

@@ -1,10 +1,11 @@
 // Website (customer) ke public URLs. In par login nahi chahiye
 import { Router } from "express";
 import { validate } from "../../middlewares/validate.js";
-import { createBookingSchema, createTourBookingSchema } from "../booking/booking.validation.js";
+import { createBookingSchema, createFixedPriceBookingSchema, createTourBookingSchema } from "../booking/booking.validation.js";
 import { quoteSchema } from "../quote/quote.validation.js";
 import {
   addPublicBooking,
+  addPublicFixedPriceBooking,
   addPublicTourBooking,
   getPublicQuotePrices,
   payPublicBookingByCard,
@@ -15,7 +16,10 @@ import {
   readPublicBooking,
   readPublicDropdownAddresses,
   readPublicFaqs,
+  readPublicPort,
+  readPublicPorts,
   readPublicSettings,
+  readPublicStation,
   readPublicStations,
   readPublicTour,
   readPublicTours,
@@ -29,12 +33,16 @@ router.get("/vehicles", readPublicVehicles);
 router.get("/airports", readPublicAirports);
 router.get("/airports/:id", readPublicAirport);
 router.get("/stations", readPublicStations);
+router.get("/stations/:id", readPublicStation);
+router.get("/ports", readPublicPorts);
+router.get("/ports/:id", readPublicPort);
 router.get("/faqs", readPublicFaqs);
 router.get("/blogs", readPublicBlogs);
 router.get("/blogs/:slug", readPublicBlog);
 router.get("/tours", readPublicTours);
 router.get("/tours/:id", readPublicTour);
 router.post("/tour-bookings", validate(createTourBookingSchema), addPublicTourBooking);
+router.post("/fixed-price-bookings", validate(createFixedPriceBookingSchema), addPublicFixedPriceBooking);
 router.get("/dropdown-addresses", readPublicDropdownAddresses);
 router.post("/quotes", validate(quoteSchema), getPublicQuotePrices);
 router.post("/bookings", validate(createBookingSchema), addPublicBooking);

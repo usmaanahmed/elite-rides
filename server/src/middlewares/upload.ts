@@ -1,4 +1,4 @@
-// Multer ki setting: car, airport, station, event aur blog images ko disk par save karta hai
+// Multer ki setting: car, airport, station, port, event aur blog images ko disk par save karta hai
 import fs from "fs";
 import multer from "multer";
 import path from "path";
@@ -10,6 +10,8 @@ export const MAX_IMAGE_SIZE_MB = 2;
 export const MAX_AIRPORT_IMAGES = 5;
 // Ek station ki zyada se zyada itni images
 export const MAX_STATION_IMAGES = 5;
+// Ek port ki zyada se zyada itni images
+export const MAX_PORT_IMAGES = 5;
 // Ek event ki zyada se zyada itni images
 export const MAX_EVENT_IMAGES = 5;
 // Ek tour ki zyada se zyada itni images
@@ -27,6 +29,10 @@ fs.mkdirSync(airportImagesFolder, { recursive: true });
 // Station images is folder me jaengi: uploads/stations
 export const stationImagesFolder = path.join(env.uploadsFolder, "stations");
 fs.mkdirSync(stationImagesFolder, { recursive: true });
+
+// Port images is folder me jaengi: uploads/ports
+export const portImagesFolder = path.join(env.uploadsFolder, "ports");
+fs.mkdirSync(portImagesFolder, { recursive: true });
 
 // Event images is folder me jaengi: uploads/events
 export const eventImagesFolder = path.join(env.uploadsFolder, "events");
@@ -82,6 +88,12 @@ export const uploadStationImages = multer({
   storage: createStorage(stationImagesFolder),
   fileFilter: checkImageType,
   limits: { fileSize: MAX_IMAGE_SIZE_MB * 1024 * 1024, files: MAX_STATION_IMAGES },
+});
+
+export const uploadPortImages = multer({
+  storage: createStorage(portImagesFolder),
+  fileFilter: checkImageType,
+  limits: { fileSize: MAX_IMAGE_SIZE_MB * 1024 * 1024, files: MAX_PORT_IMAGES },
 });
 
 export const uploadEventImages = multer({

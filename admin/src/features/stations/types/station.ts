@@ -6,6 +6,19 @@ export type StationImage = {
   url: string
 }
 
+// The price of one vehicle at a station, as saved on the server
+export type StationPrice = {
+  vehicleId: string
+  price: number
+}
+
+// One vehicle row in the station form. The price is kept as text while the admin types ("" = not offered here).
+export type StationPriceFormValue = {
+  vehicleId: string
+  vehicleName: string
+  price: string
+}
+
 // A station as saved on the server
 export type Station = {
   id: string
@@ -13,6 +26,7 @@ export type Station = {
   description: string
   // Address chosen from Google suggestions
   address: string
+  prices: StationPrice[]
   images: StationImage[]
 }
 
@@ -21,6 +35,8 @@ export type NewStation = {
   name: string
   description: string
   address: string
+  // Only the vehicles that have a price
+  prices: StationPrice[]
   // Images picked from the computer (new files only)
   newImages: File[]
   // File names of saved images to delete (only used when editing)
@@ -32,6 +48,7 @@ export type StationFormValues = {
   name: string
   description: string
   address: string
+  prices: StationPriceFormValue[]
   // Saved images that are kept (the admin can remove some of them)
   existingImages: StationImage[]
   // Newly picked images that are not uploaded yet

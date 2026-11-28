@@ -2,6 +2,7 @@
 import { Request, Response } from "express";
 import {
   createPublicBooking,
+  createPublicFixedPriceBooking,
   createPublicTourBooking,
   getPublicAirport,
   getPublicAirports,
@@ -12,6 +13,9 @@ import {
   getPublicFaqs,
   getPublicQuote,
   getPublicSettings,
+  getPublicPort,
+  getPublicPorts,
+  getPublicStation,
   getPublicStations,
   getPublicTour,
   getPublicTours,
@@ -49,6 +53,24 @@ export async function readPublicStations(req: Request, res: Response) {
   res.json(stations);
 }
 
+// GET /api/public/stations/:id
+export async function readPublicStation(req: Request<{ id: string }>, res: Response) {
+  const station = await getPublicStation(req.params.id);
+  res.json(station);
+}
+
+// GET /api/public/ports
+export async function readPublicPorts(req: Request, res: Response) {
+  const ports = await getPublicPorts();
+  res.json(ports);
+}
+
+// GET /api/public/ports/:id
+export async function readPublicPort(req: Request<{ id: string }>, res: Response) {
+  const port = await getPublicPort(req.params.id);
+  res.json(port);
+}
+
 // GET /api/public/faqs
 export async function readPublicFaqs(req: Request, res: Response) {
   const faqs = await getPublicFaqs();
@@ -70,6 +92,12 @@ export async function readPublicTour(req: Request<{ id: string }>, res: Response
 // POST /api/public/tour-bookings
 export async function addPublicTourBooking(req: Request, res: Response) {
   const result = await createPublicTourBooking(req.body);
+  res.status(201).json(result);
+}
+
+// POST /api/public/fixed-price-bookings
+export async function addPublicFixedPriceBooking(req: Request, res: Response) {
+  const result = await createPublicFixedPriceBooking(req.body);
   res.status(201).json(result);
 }
 

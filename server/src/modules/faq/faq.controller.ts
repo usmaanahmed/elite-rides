@@ -23,5 +23,5 @@ export async function editFaq(req: Request<{ id: string }>, res: Response) {
 // DELETE /api/faqs/:id
 export async function removeFaq(req: Request<{ id: string }>, res: Response) {
   await deleteFaq(req.params.id);
-  res.json({ message: "FAQ deleted" });
+  res.json({ message: "FAQ group deleted" });
 }

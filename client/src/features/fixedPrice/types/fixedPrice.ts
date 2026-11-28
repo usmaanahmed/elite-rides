@@ -1,0 +1,49 @@
+// One vehicle with its full details and its fixed price (e.g. at an airport).
+// It comes from the server together with the airport (GET /api/public/airports/:id).
+export type FixedPriceVehicle = {
+  vehicleId: string
+  vehicleName: string
+  description: string
+  passengerCapacity: number
+  luggageCapacity: number
+  handLuggageCapacity: number
+  // e.g. "/uploads/vehicles/car.jpg" (use getFileUrl)
+  imageUrl: string
+  // The fixed price of this vehicle
+  price: number
+}
+
+// Where the fixed price comes from. Add more here when other pages need it (the server needs the same type).
+export type FixedPriceSourceType = 'airport' | 'station' | 'port'
+
+// What the customer chose on the airport / station page, kept in the browser until the booking is made
+export type FixedPriceDraft = {
+  sourceType: FixedPriceSourceType
+  // Id of the airport or station
+  sourceId: string
+  // Name of the airport or station, shown on the booking page
+  sourceName: string
+  // The page to go back to when the customer wants to change the vehicle, e.g. "/airports/abc"
+  backLink: string
+  // The chosen vehicle with its price (the server checks the price again when booking)
+  vehicle: FixedPriceVehicle
+}
+
+export type FixedPricePaymentMethod = 'pay_card' | 'pay_cash'
+
+// What is sent to POST /api/public/fixed-price-bookings. The server works out the price itself.
+export type NewFixedPriceBookingRequest = {
+  sourceType: FixedPriceSourceType
+  sourceId: string
+  vehicleId: string
+  // "YYYY-MM-DD" and "HH:mm"
+  date: string
+  pickupTime: string
+  pickup: string
+  dropoff: string
+  passengers: number
+  luggage: number
+  customer: { name: string; email: string; phone: string; customerId: string }
+  paymentMethod: FixedPricePaymentMethod
+  notes: string
+}

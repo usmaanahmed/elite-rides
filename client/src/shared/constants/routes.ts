@@ -9,6 +9,10 @@ export const ROUTES = {
   bookingConfirmation: '/booking/confirmation',
   // One airport: photos, description and address (build the link with buildAirportLink)
   airportDetails: '/airports/:airportId',
+  // One station: photos, description, vehicles with prices (build the link with buildStationLink)
+  stationDetails: '/stations/:stationId',
+  // One port: photos, description, vehicles with prices (build the link with buildPortLink)
+  portDetails: '/ports/:portId',
   // One tour: photos, description, vehicles with prices, date and time (build the link with buildTourLink)
   tourDetails: '/tours/:tourId',
   // All published blogs
@@ -17,4 +21,6 @@ export const ROUTES = {
   blogDetails: '/blogs/:slug',
   // Tour booking step 2: passenger details and payment
   tourBooking: '/tour-booking',
+  // Booking page for anything with a fixed price (airport vehicles now, more later)
+  fixedPriceBooking: '/fixed-price-booking',
 }

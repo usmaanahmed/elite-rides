@@ -48,6 +48,27 @@ export interface CreateTourBookingInput {
   notes: string;
 }
 
+// Fixed price kahan se aati hai. Nayi jagah (e.g. port) yahan aur booking.service ke getFixedPriceSource me jud sakti hai
+export type FixedPriceSourceType = "airport" | "station" | "port";
+
+// Fixed price booking banane ki request (validation ke baad). Price frontend se nahi aati, server khud nikalta hai
+export interface CreateFixedPriceBookingInput {
+  sourceType: FixedPriceSourceType;
+  // Airport ya station ki id (sourceType ke hisaab se)
+  sourceId: string;
+  vehicleId: string;
+  // "YYYY-MM-DD" aur "HH:mm"
+  date: string;
+  pickupTime: string;
+  pickup: string;
+  dropoff: string;
+  passengers: number;
+  luggage: number;
+  customer: BookingCustomer;
+  paymentMethod: PaymentMethod;
+  notes: string;
+}
+
 // Booking jaisi database me save hoti hai
 export interface BookingRecord {
   _id: Types.ObjectId;

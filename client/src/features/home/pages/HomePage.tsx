@@ -6,11 +6,12 @@ import { BlogsSection } from '../../blogs/components/BlogsSection'
 import { FaqSection } from '../../faqs/components/FaqSection'
 import { FleetSection } from '../../fleet/components/FleetSection'
 import { PaymentsSection } from '../../payments/components/PaymentsSection'
+import { PortsSection } from '../../ports/components/PortsSection'
 import { StationsSection } from '../../stations/components/StationsSection'
 import { ToursSection } from '../../tours/components/ToursSection'
 import { HeroSection } from '../components/HeroSection'
 
-// Home page of the website: hero, the fleet, the airports, then the stations, and the footer at the end.
+// Home page of the website: hero, the fleet, the airports, then the stations, the ports, and the footer at the end.
 // More sections (services…) will go above the footer.
 export function HomePage() {
   const location = useLocation()
@@ -33,6 +34,7 @@ export function HomePage() {
         <FleetSection />
         <AirportsSection />
         <StationsSection />
+        <PortsSection />
         <ToursSection />
         <BlogsSection />
         <FaqSection />

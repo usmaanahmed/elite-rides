@@ -7,3 +7,9 @@ export async function getPublicStations(): Promise<PublicStation[]> {
   const response = await fetch(`${API_URL}/public/stations`)
   return (await readJsonResponse(response)) as PublicStation[]
 }
+
+// Loads one station for its detail page
+export async function getPublicStationById(stationId: string): Promise<PublicStation> {
+  const response = await fetch(`${API_URL}/public/stations/${encodeURIComponent(stationId)}`)
+  return (await readJsonResponse(response)) as PublicStation
+}

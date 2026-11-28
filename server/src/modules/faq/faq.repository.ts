@@ -1,20 +1,20 @@
-// FAQ ke database queries (sirf queries, koi business logic nahi)
-import { Faq } from "./faq.model.js";
-import { FaqInput } from "./faq.types.js";
+// FAQ group ke database queries (sirf queries, koi business logic nahi)
+import { FaqGroup } from "./faq.model.js";
+import { FaqGroupInput } from "./faq.types.js";
 
-// Purani FAQ upar, nayi neeche (jis tarah add ki gayi)
-export function findAllFaqs() {
-  return Faq.find().sort({ createdAt: 1 }).lean();
+// Purana group upar, naya neeche (jis tarah add kiya gaya)
+export function findAllFaqGroups() {
+  return FaqGroup.find().sort({ createdAt: 1 }).lean();
 }
 
-export function createFaq(data: FaqInput) {
-  return Faq.create(data);
+export function createFaqGroup(data: FaqGroupInput) {
+  return FaqGroup.create(data);
 }
 
-export function updateFaqById(id: string, data: FaqInput) {
-  return Faq.findByIdAndUpdate(id, data, { returnDocument: "after" }).lean();
+export function updateFaqGroupById(id: string, data: FaqGroupInput) {
+  return FaqGroup.findByIdAndUpdate(id, data, { returnDocument: "after" }).lean();
 }
 
-export function deleteFaqById(id: string) {
-  return Faq.findByIdAndDelete(id).lean();
+export function deleteFaqGroupById(id: string) {
+  return FaqGroup.findByIdAndDelete(id).lean();
 }

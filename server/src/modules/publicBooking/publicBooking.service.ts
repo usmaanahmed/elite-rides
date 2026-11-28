@@ -4,13 +4,26 @@ import { getAirportById, getAllAirports } from "../airport/airport.service.js";
 import { AirportResponse } from "../airport/airport.types.js";
 import { getPublishedBlogBySlug, getPublishedBlogs } from "../blog/blog.service.js";
 import { BlogListItemResponse, BlogResponse } from "../blog/blog.types.js";
-import { createBooking, createTourBooking, getBookingByAccessToken } from "../booking/booking.service.js";
-import { BookingResponse, CreateBookingInput, CreateTourBookingInput, PaymentMethod } from "../booking/booking.types.js";
+import {
+  createBooking,
+  createFixedPriceBooking,
+  createTourBooking,
+  getBookingByAccessToken,
+} from "../booking/booking.service.js";
+import {
+  BookingResponse,
+  CreateBookingInput,
+  CreateFixedPriceBookingInput,
+  CreateTourBookingInput,
+  PaymentMethod,
+} from "../booking/booking.types.js";
 import { getAllDropdownAddresses } from "../dropdownAddress/dropdownAddress.service.js";
 import { createCheckoutSession, isCardPaymentReady } from "../payment/payment.service.js";
 import { getAllFaqs } from "../faq/faq.service.js";
-import { FaqResponse } from "../faq/faq.types.js";
-import { getAllStations } from "../station/station.service.js";
+import { FaqGroupResponse } from "../faq/faq.types.js";
+import { getAllPorts, getPortById } from "../port/port.service.js";
+import { PortResponse } from "../port/port.types.js";
+import { getAllStations, getStationById } from "../station/station.service.js";
 import { StationResponse } from "../station/station.types.js";
 import { createQuote } from "../quote/quote.service.js";
 import { QuoteInput, QuoteResponse } from "../quote/quote.types.js";
@@ -26,6 +39,8 @@ import {
   PublicAirportResponse,
   PublicBookingResponse,
   PublicDropdownAddressResponse,
+  PublicFixedPriceVehicleResponse,
+  PublicPortResponse,
   PublicSettingsResponse,
   PublicStationResponse,
   PublicTourResponse,
@@ -156,34 +171,64 @@ export async function getPublicVehicles(): Promise<PublicVehicleResponse[]> {
 }
 
 // Airport ka woh hissa jo website ko chahiye (photos ke sirf links, file names nahi)
-function toPublicAirport(airport: AirportResponse): PublicAirportResponse {
+// Vehicles ki apni tarteeb me, sirf wohi jin ki is jagah (airport / station) ke liye price set hai
+function buildFixedPriceVehicles(
+  prices: { vehicleId: string; price: number }[],
+  vehicles: VehicleResponse[]
+): PublicFixedPriceVehicleResponse[] {
+  const pricedVehicles: PublicFixedPriceVehicleResponse[] = [];
+  for (const vehicle of vehicles) {
+    const priceItem = prices.find((item) => item.vehicleId === vehicle.id);
+    if (priceItem) {
+      pricedVehicles.push({
+        vehicleId: vehicle.id,
+        vehicleName: vehicle.name,
+        description: vehicle.description,
+        passengerCapacity: vehicle.passengerCapacity,
+        luggageCapacity: vehicle.luggageCapacity,
+        handLuggageCapacity: vehicle.handLuggageCapacity,
+        imageUrl: vehicle.imageUrl,
+        price: priceItem.price,
+      });
+    }
+  }
+  return pricedVehicles;
+}
+
+function toPublicAirport(airport: AirportResponse, vehicles: VehicleResponse[]): PublicAirportResponse {
   const imageUrls: string[] = [];
   for (const image of airport.images) {
     imageUrls.push(image.url);
   }
+
+  const airportVehicles = buildFixedPriceVehicles(airport.prices, vehicles);
+
   return {
     id: airport.id,
     name: airport.name,
     description: airport.description,
     address: airport.address,
     imageUrls: imageUrls,
+    vehicles: airportVehicles,
   };
 }
 
-// Home page ke "Airports" section ke liye airports (naam, description, address aur photos ke links)
+// Home page ke "Airports" section ke liye airports (naam, address, photos aur vehicles ki prices)
 export async function getPublicAirports(): Promise<PublicAirportResponse[]> {
   const airports = await getAllAirports();
-  return airports.map((airport) => toPublicAirport(airport));
+  const vehicles = await getAllVehicles();
+  return airports.map((airport) => toPublicAirport(airport, vehicles));
 }
 
 // Airport ke detail page ke liye ek airport (na mile to 404)
 export async function getPublicAirport(id: string): Promise<PublicAirportResponse> {
   const airport = await getAirportById(id);
-  return toPublicAirport(airport);
+  const vehicles = await getAllVehicles();
+  return toPublicAirport(airport, vehicles);
 }
 
 // Station ka woh hissa jo website ko chahiye (photos ke sirf links, file names nahi)
-function toPublicStation(station: StationResponse): PublicStationResponse {
+function toPublicStation(station: StationResponse, vehicles: VehicleResponse[]): PublicStationResponse {
   const imageUrls: string[] = [];
   for (const image of station.images) {
     imageUrls.push(image.url);
@@ -194,17 +239,56 @@ function toPublicStation(station: StationResponse): PublicStationResponse {
     description: station.description,
     address: station.address,
     imageUrls: imageUrls,
+    vehicles: buildFixedPriceVehicles(station.prices, vehicles),
   };
 }
 
-// Home page ke "Stations" section ke liye train stations (naam, description, address aur photos ke links)
+// Port ka woh hissa jo website ko chahiye (photos ke sirf links, file names nahi)
+function toPublicPort(port: PortResponse, vehicles: VehicleResponse[]): PublicPortResponse {
+  const imageUrls: string[] = [];
+  for (const image of port.images) {
+    imageUrls.push(image.url);
+  }
+  return {
+    id: port.id,
+    name: port.name,
+    description: port.description,
+    address: port.address,
+    imageUrls: imageUrls,
+    vehicles: buildFixedPriceVehicles(port.prices, vehicles),
+  };
+}
+
+// Home page ke "Ports" section ke liye ports (naam, address, photos aur vehicles ki prices)
+export async function getPublicPorts(): Promise<PublicPortResponse[]> {
+  const ports = await getAllPorts();
+  const vehicles = await getAllVehicles();
+  return ports.map((port) => toPublicPort(port, vehicles));
+}
+
+// Port ke detail page ke liye ek port (na mile to 404)
+export async function getPublicPort(id: string): Promise<PublicPortResponse> {
+  const port = await getPortById(id);
+  const vehicles = await getAllVehicles();
+  return toPublicPort(port, vehicles);
+}
+
+// Home page ke "Stations" section ke liye train stations (naam, address, photos aur vehicles ki prices)
 export async function getPublicStations(): Promise<PublicStationResponse[]> {
   const stations = await getAllStations();
-  return stations.map((station) => toPublicStation(station));
+  const vehicles = await getAllVehicles();
+  return stations.map((station) => toPublicStation(station, vehicles));
+}
+
+// Station ke detail page ke liye ek station (na mile to 404)
+export async function getPublicStation(id: string): Promise<PublicStationResponse> {
+  const station = await getStationById(id);
+  const vehicles = await getAllVehicles();
+  return toPublicStation(station, vehicles);
 }
 
 // Home page ke "FAQ" section ke liye sawal aur jawab
-export async function getPublicFaqs(): Promise<FaqResponse[]> {
+export async function getPublicFaqs(): Promise<FaqGroupResponse[]> {
   return getAllFaqs();
 }
 
@@ -365,6 +449,29 @@ export async function createPublicTourBooking(input: CreateTourBookingInput): Pr
   checkPickupIsInFuture(input.tourDate, input.pickupTime);
 
   const booking = await createTourBooking({
+    ...input,
+    customer: { ...input.customer, customerId: "" },
+  });
+
+  const checkoutUrl = await startCheckoutIfNeeded(booking, input.paymentMethod);
+
+  return {
+    booking: toPublicBooking(booking, settings),
+    checkoutUrl: checkoutUrl,
+  };
+}
+
+// Customer ki fixed price booking (airport, station ya port). Price server khud nikalta hai (createFixedPriceBooking ke andar)
+export async function createPublicFixedPriceBooking(input: CreateFixedPriceBookingInput): Promise<CreatePublicBookingResponse> {
+  const settings = await getSettings();
+
+  if (!settings.general.guestLogin) {
+    throw new AppError("Please log in to make a booking", 403);
+  }
+  checkPaymentMethodIsOn(input.paymentMethod, settings);
+  checkPickupIsInFuture(input.date, input.pickupTime);
+
+  const booking = await createFixedPriceBooking({
     ...input,
     customer: { ...input.customer, customerId: "" },
   });

@@ -8,6 +8,7 @@ export const NAV_LINKS: NavLink[] = [
   { label: 'Fleet', href: '/#fleet' },
   { label: 'Airports', href: '/#airports' },
   { label: 'Stations', href: '/#stations' },
+  { label: 'Ports', href: '/#ports' },
   { label: 'Cities', href: '/#cities' },
   { label: 'Tours', href: '/#tours' },
   { label: 'Blogs', href: '/blogs' },

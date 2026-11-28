@@ -1,8 +1,10 @@
 import { ArrowRight, MapPin, TrainFront } from 'lucide-react'
 import { Link } from 'react-router'
 import { getFileUrl } from '../../../shared/api/apiUrl'
+import { formatMoney } from '../../../shared/utils/formatMoney'
 import { formatTwoDigits } from '../../fleet/utils/formatTwoDigits'
 import type { PublicStation } from '../types/station'
+import { buildStationLink } from '../utils/buildStationLink'
 
 type StationCardProps = {
   station: PublicStation
@@ -11,10 +13,17 @@ type StationCardProps = {
 }
 
 // One station card in the carousel: photo on top, then number, name, address and description,
-// and a round arrow. The whole card is one link to the booking form, which opens with this
-// station's address already filled in as the pickup (the link stretches over the card with
-// `after:absolute after:inset-0`). If the office hasn't added a photo yet, a dark box with a train is shown.
+// and a "Book" row with the starting price and a round arrow. The whole card is one link to the
+// station's detail page (the link stretches over the card with `after:absolute after:inset-0`). If the office hasn't added a photo yet, a dark box with a train is shown.
 export function StationCard({ station, position }: StationCardProps) {
+  // Lowest fixed price of the station's vehicles (0 when no vehicle has a price yet)
+  let startingPrice = 0
+  for (const vehicle of station.vehicles) {
+    if (startingPrice === 0 || vehicle.price < startingPrice) {
+      startingPrice = vehicle.price
+    }
+  }
+
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-[28px] bg-night-raised ring-1 ring-white/10 transition duration-500 hover:ring-white/25">
       <div className="relative aspect-4/3 overflow-hidden">
@@ -50,12 +59,12 @@ export function StationCard({ station, position }: StationCardProps) {
         )}
 
         <Link
-          to="/#quote"
-          state={{ pickup: station.address }}
+          to={buildStationLink(station.id)}
           className="mt-auto flex items-center justify-between pt-6 text-sm font-semibold after:absolute after:inset-0 focus-visible:outline-none"
         >
           <span className="text-white/60 transition-colors group-hover:text-white" aria-hidden="true">
             Book
+            {startingPrice > 0 && <span className="ml-2 text-white/40">from {formatMoney(startingPrice)}</span>}
           </span>
           <span className="sr-only">Book a transfer to or from {station.name}</span>
           <span className="grid size-10 place-items-center rounded-full bg-white/6 text-white ring-1 ring-white/10 transition duration-500 group-hover:bg-accent group-hover:ring-accent">
