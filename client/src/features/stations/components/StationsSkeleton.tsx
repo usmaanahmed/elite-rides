@@ -1,10 +1,10 @@
-import { FLEET_CARD_WIDTH } from '../../fleet/constants/fleetCarousel'
+import { FLEET_CARD_WIDTH, SKELETON_ROW_CLASSES } from '../../fleet/constants/fleetCarousel'
 
 // Grey placeholder cards in the same shape as the stations carousel, shown while the stations load.
 // Keeping the same size stops the page from jumping when the real cards appear.
 export function StationsSkeleton() {
   return (
-    <div aria-hidden="true" className="fleet-track flex gap-4 overflow-hidden sm:gap-5">
+    <div aria-hidden="true" className={SKELETON_ROW_CLASSES}>
       <StationCardSkeleton />
       <StationCardSkeleton />
       <StationCardSkeleton />

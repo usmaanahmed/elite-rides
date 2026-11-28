@@ -1,10 +1,10 @@
-import { FLEET_CARD_WIDTH } from '../constants/fleetCarousel'
+import { FLEET_CARD_WIDTH, SKELETON_ROW_CLASSES } from '../constants/fleetCarousel'
 
 // Grey placeholder row in the same shape as the fleet carousel, shown while the vehicles load.
 // Keeping the same size stops the page from jumping when the real cards appear.
 export function FleetSkeleton() {
   return (
-    <div aria-hidden="true" className="fleet-track flex gap-4 overflow-hidden sm:gap-5">
+    <div aria-hidden="true" className={SKELETON_ROW_CLASSES}>
       <FleetCardSkeleton />
       <FleetCardSkeleton />
       <FleetCardSkeleton />
