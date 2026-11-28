@@ -17,7 +17,7 @@ export function FixedPriceOrderSummary({ draft }: FixedPriceOrderSummaryProps) {
     <div className="space-y-4">
       <div className="rounded-3xl bg-surface p-5 text-ink shadow-[0_24px_60px_-32px_rgba(0,0,0,0.7)] ring-1 ring-black/5 sm:p-6">
         <div className="flex items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-ink">Your vehicle</p>
             <p className="mt-1 text-base font-semibold">{vehicle.vehicleName}</p>
             <p className="text-sm text-muted">{draft.sourceName}</p>
@@ -31,12 +31,13 @@ export function FixedPriceOrderSummary({ draft }: FixedPriceOrderSummaryProps) {
           </Link>
         </div>
 
-        <div className="mt-4 grid h-32 place-items-center rounded-2xl bg-linear-to-br from-surface-muted to-[#eceef2] p-3">
+        {/* overflow-hidden + max-h/max-w keep a big car photo inside the grey box */}
+        <div className="mt-4 flex h-32 items-center justify-center overflow-hidden rounded-2xl bg-linear-to-br from-surface-muted to-[#eceef2] p-3">
           {vehicle.imageUrl ? (
             <img
               src={getFileUrl(vehicle.imageUrl)}
               alt=""
-              className="h-full w-full object-contain drop-shadow-[0_10px_14px_rgba(13,16,23,0.18)]"
+              className="max-h-full max-w-full object-contain drop-shadow-[0_10px_14px_rgba(13,16,23,0.18)]"
             />
           ) : (
             <CarFront className="size-10 text-muted/60" strokeWidth={1.25} />
