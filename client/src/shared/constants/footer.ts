@@ -11,11 +11,14 @@ export const FOOTER_SERVICE_LINKS: NavLink[] = [
   { label: 'Hourly Elite hire', href: '/#services' },
 ]
 
-// Footer "Company" column
+// Footer "Company" column. Also holds the pages that were moved out of the header menu.
 export const FOOTER_COMPANY_LINKS: NavLink[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Services', href: '/#services' },
+  { label: 'Blogs', href: '/blogs' },
+  { label: 'FAQs', href: '/#faq' },
   { label: 'About us', href: '/#about' },
-  { label: 'Our fleet', href: '/#fleet' },
-  { label: 'Contact', href: '/#contact' },
+  { label: 'Contact us', href: '/#contact' },
   { label: 'Get a quote', href: '/#quote' },
 ]
 

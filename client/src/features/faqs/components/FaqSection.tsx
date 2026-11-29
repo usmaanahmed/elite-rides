@@ -1,6 +1,8 @@
-import { Phone } from 'lucide-react'
+import { ArrowRight, Phone } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { COMPANY } from '../../../shared/constants/company'
+import { ROUTES } from '../../../shared/constants/routes'
 import { usePublicFaqs } from '../hooks/usePublicFaqs'
 import { FaqGroup } from './FaqGroup'
 
@@ -15,6 +17,9 @@ export function FaqSection() {
   if (faqsQuery.isPending || faqsQuery.isError || faqsQuery.data.length === 0) {
     return null
   }
+
+  // Only the first heading is shown on the home page
+  const firstGroups = faqsQuery.data.slice(0, 1)
 
   function toggleFaq(faqId: string): void {
     if (openFaqId === faqId) {
@@ -67,9 +72,18 @@ export function FaqSection() {
 
         {/* Right: each heading with its questions */}
         <div className="space-y-12">
-          {faqsQuery.data.map((group) => (
-            <FaqGroup key={group.id} group={group} openFaqId={openFaqId} onToggleFaq={toggleFaq} />
+          {firstGroups.map((group) => (
+            <FaqGroup key={group.id} group={group} openFaqId={openFaqId} onToggleFaq={toggleFaq} maxQuestions={3} />
           ))}
+
+          {/* Only the first heading with 3 questions is shown here, everything else is on the FAQs page */}
+          <Link
+            to={ROUTES.faqs}
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent px-7 text-sm font-semibold text-white transition-colors hover:bg-accent-bright"
+          >
+            Read more
+            <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
+          </Link>
         </div>
       </div>
     </section>

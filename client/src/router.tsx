@@ -5,6 +5,7 @@ import { BlogsPage } from './features/blogs/pages/BlogsPage'
 import { BookingConfirmationPage } from './features/booking/pages/BookingConfirmationPage'
 import { BookingDetailsPage } from './features/booking/pages/BookingDetailsPage'
 import { ChooseVehiclePage } from './features/booking/pages/ChooseVehiclePage'
+import { FaqsPage } from './features/faqs/pages/FaqsPage'
 import { FixedPriceBookingPage } from './features/fixedPrice/pages/FixedPriceBookingPage'
 import { HomePage } from './features/home/pages/HomePage'
 import { PortDetailsPage } from './features/ports/pages/PortDetailsPage'
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
   { path: ROUTES.tourDetails, element: <TourDetailsPage /> },
   { path: ROUTES.blogs, element: <BlogsPage /> },
   { path: ROUTES.blogDetails, element: <BlogDetailsPage /> },
+  { path: ROUTES.faqs, element: <FaqsPage /> },
   { path: ROUTES.tourBooking, element: <TourBookingPage /> },
   { path: ROUTES.fixedPriceBooking, element: <FixedPriceBookingPage /> },
   { path: '*', element: <HomePage /> },

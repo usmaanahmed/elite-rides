@@ -1,13 +1,14 @@
+import { useId } from 'react'
 import { FESTIVE_PROMO_CODE } from '../constants/heroContent'
 
 // Red "10% DISCOUNT" gift tag shown to the left of the booking card in the hero.
 // Top to bottom: gold bow, red tag with "10% DISCOUNT", gold ribbon "on All Bookings",
 // and a small red box with the discount code.
 // All sizes are in `em`, so changing the text size on the outer div makes the whole tag bigger or smaller
-// (it is smaller on short laptop screens so the booking card still fits).
+// (it is smaller on short laptop screens so the booking card still fits, and very small on phones).
 export function DiscountTag() {
   return (
-    <div className="relative mx-auto w-[18em] pt-[2.6em] text-[12px] motion-safe:animate-rise-in short:text-[10px]">
+    <div className="relative mx-auto w-[18em] pt-[2.6em] text-[12px] motion-safe:animate-rise-in max-sm:text-[6px] short:text-[10px]">
       <GoldBow className="absolute left-1/2 top-0 z-10 w-[8em] -translate-x-1/2 drop-shadow-[0_4px_6px_rgba(0,0,0,0.45)]" />
 
       {/* Red tag with "10% DISCOUNT" */}
@@ -44,6 +45,9 @@ export function DiscountTag() {
 // `preserveAspectRatio="none"` lets it stretch to the size of the tag;
 // `vectorEffect="non-scaling-stroke"` keeps the dashed line the same thickness while stretching.
 function TagShape() {
+  // Each tag needs its own gradient id, because the tag is on the page twice (desktop and phone)
+  const redGradientId = useId()
+
   return (
     <svg
       viewBox="0 0 300 240"
@@ -52,14 +56,14 @@ function TagShape() {
       className="absolute inset-0 size-full drop-shadow-[0_14px_24px_rgba(0,0,0,0.6)]"
     >
       <defs>
-        <linearGradient id="discount-tag-red" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={redGradientId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#e3222f" />
           <stop offset="100%" stopColor="#930e15" />
         </linearGradient>
       </defs>
 
       {/* Tag body */}
-      <path d="M60 0 H240 L300 40 V232 Q300 240 292 240 H8 Q0 240 0 232 V40 Z" fill="url(#discount-tag-red)" />
+      <path d="M60 0 H240 L300 40 V232 Q300 240 292 240 H8 Q0 240 0 232 V40 Z" fill={`url(#${redGradientId})`} />
 
       {/* Dashed stitch line inside the edge */}
       <path
@@ -83,17 +87,19 @@ type GoldBowProps = {
 
 // Gold bow on top of the tag: two loops, two ribbon tails and a knot in the middle
 function GoldBow({ className }: GoldBowProps) {
+  const goldGradientId = useId()
+
   return (
     <svg viewBox="0 0 120 74" aria-hidden="true" className={className}>
       <defs>
-        <linearGradient id="discount-tag-gold" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={goldGradientId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#fff3b0" />
           <stop offset="50%" stopColor="#f5c04a" />
           <stop offset="100%" stopColor="#b7801a" />
         </linearGradient>
       </defs>
 
-      <g fill="url(#discount-tag-gold)" stroke="#9a6510" strokeWidth="1">
+      <g fill={`url(#${goldGradientId})`} stroke="#9a6510" strokeWidth="1">
         {/* Ribbon tails hanging down */}
         <path d="M56 40 L38 72 L47 67 L52 74 L62 42 Z" />
         <path d="M64 40 L82 72 L73 67 L68 74 L58 42 Z" />

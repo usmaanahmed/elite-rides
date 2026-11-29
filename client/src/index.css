@@ -54,6 +54,31 @@
   --animate-rise-in: rise-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade-in: fade-in 0.3s ease-out both;
   --animate-route-flow: route-flow 1.6s linear infinite;
+  --animate-menu-in: menu-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-menu-progress: menu-progress 4.5s linear both;
+
+  /* Mega menu slider: the active dot's orange bar fills up; when it is full the next cards slide in.
+     (So 4.5s = how long each set of cards stays on screen.) */
+  @keyframes menu-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Header mega menu / mobile menu: fades in while dropping down a tiny bit */
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
 
   /* Fade in while moving up a little — hero text on page load */
   @keyframes rise-in {

@@ -19,6 +19,8 @@ export const ROUTES = {
   blogs: '/blogs',
   // One blog (build the link with buildBlogLink)
   blogDetails: '/blogs/:slug',
+  // All FAQs (every heading with all its questions)
+  faqs: '/faqs',
   // Tour booking step 2: passenger details and payment
   tourBooking: '/tour-booking',
   // Booking page for anything with a fixed price (airport vehicles now, more later)

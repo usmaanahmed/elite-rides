@@ -94,7 +94,7 @@ export function TransferForm({
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-2 sm:space-y-3">
       <RouteFields
         register={register}
         errors={errors}

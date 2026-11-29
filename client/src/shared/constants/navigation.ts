@@ -1,18 +1,52 @@
-import type { NavLink } from '../types/navigation'
+import { Anchor, CarFront, MapPinned, Plane, TrainFront } from 'lucide-react'
+import type { MegaMenuInfo, MegaMenuItem, NavLink } from '../types/navigation'
 
-// Main menu links. They point to sections of the home page
-// (the sections will be added below the hero later).
-export const NAV_LINKS: NavLink[] = [
-  { label: 'Home', href: '/' },
-  { label: 'Services', href: '/#services' },
-  { label: 'Fleet', href: '/#fleet' },
-  { label: 'Airports', href: '/#airports' },
-  { label: 'Stations', href: '/#stations' },
-  { label: 'Ports', href: '/#ports' },
-  { label: 'Cities', href: '/#cities' },
-  { label: 'Tours', href: '/#tours' },
-  { label: 'Blogs', href: '/blogs' },
-  { label: 'FAQs', href: '/#faq' },
-  { label: 'About Us', href: '/#about' },
-  { label: 'Contact Us', href: '/#contact' },
+// Header buttons that open a mega menu, in the order they are shown
+export const MEGA_MENU_ITEMS: MegaMenuItem[] = [
+  { id: 'airports', label: 'Airports' },
+  { id: 'stations', label: 'Stations' },
+  { id: 'ports', label: 'Ports' },
+  { id: 'tours', label: 'Tours' },
+  { id: 'fleet', label: 'Fleet' },
 ]
+
+// Plain menu links (header), shown after the mega menu buttons. They point to sections of the home page.
+// Home, Services, Blogs, FAQs, About Us and Contact Us are in the footer ("Company" column).
+export const NAV_LINKS: NavLink[] = [{ label: 'Cities', href: '/#cities' }]
+
+// How many cards the slider inside a mega menu shows at once
+export const MENU_CARDS_PER_PAGE = 3
+
+// How many links each section of the mobile menu lists before its "View all" link
+export const MAX_MOBILE_MENU_LINKS = 5
+
+// Big background icon and "View all" link of each mega menu
+export const AIRPORTS_MENU_INFO: MegaMenuInfo = {
+  icon: Plane,
+  viewAllLabel: 'All airports',
+  viewAllHref: '/#airports',
+}
+
+export const STATIONS_MENU_INFO: MegaMenuInfo = {
+  icon: TrainFront,
+  viewAllLabel: 'All stations',
+  viewAllHref: '/#stations',
+}
+
+export const PORTS_MENU_INFO: MegaMenuInfo = {
+  icon: Anchor,
+  viewAllLabel: 'All ports',
+  viewAllHref: '/#ports',
+}
+
+export const TOURS_MENU_INFO: MegaMenuInfo = {
+  icon: MapPinned,
+  viewAllLabel: 'All tours',
+  viewAllHref: '/#tours',
+}
+
+export const FLEET_MENU_INFO: MegaMenuInfo = {
+  icon: CarFront,
+  viewAllLabel: 'View the full fleet',
+  viewAllHref: '/#fleet',
+}
