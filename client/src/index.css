@@ -44,6 +44,9 @@
 
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Instrument Serif', ui-serif, Georgia, serif;
+  /* Festive offer banner: bold serif headline and handwritten "Special Offer" */
+  --font-festive: 'Playfair Display', ui-serif, Georgia, serif;
+  --font-script: 'Great Vibes', cursive;
 }
 
 /* Animations, used as `animate-rise-in`, `animate-fade-in` and `animate-route-flow` */

@@ -1,5 +1,16 @@
-import { BadgePoundSterling, PlaneLanding, ShieldCheck } from 'lucide-react'
-import type { Airport, HeroHighlight } from '../types/hero'
+import { BadgePoundSterling, Car, Gem, Plane, PlaneLanding, ShieldCheck } from 'lucide-react'
+import type { Airport, FestiveFeature, HeroHighlight } from '../types/hero'
+
+// Discount code shown on the "10% Discount" tag in the hero
+export const FESTIVE_PROMO_CODE = 'Christmas1'
+
+// Services shown in the Christmas & New Year offer banner
+export const FESTIVE_FEATURES: FestiveFeature[] = [
+  { title: 'Airport Transfers', icon: Plane },
+  { title: 'Executive Travel', icon: Car },
+  { title: 'Reliable Service', icon: ShieldCheck },
+  { title: 'Luxury Vehicles', icon: Gem },
+]
 
 // Selling points shown under the hero buttons
 export const HERO_HIGHLIGHTS: HeroHighlight[] = [
