@@ -14,7 +14,17 @@ export function FaqHeadingsSidebar({ groups, selectedGroupId, onSelectGroup }: F
     <nav aria-label="FAQ headings" className="lg:sticky lg:top-28 lg:self-start">
       <p className="mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-white/50">Headings</p>
       {/* Fixed height: if there are many headings, this list scrolls on its own */}
-      <ul className="max-h-[60vh] space-y-2 overflow-y-auto pr-2 lg:max-h-[calc(100svh-14rem)]">
+      {/* Slim rounded scrollbar in the orange theme colour (Chrome/Edge/Safari first, Firefox below) */}
+      <ul
+        className="max-h-[60vh] space-y-2 overflow-y-auto pr-3 lg:max-h-[calc(100svh-14rem)]
+          [&::-webkit-scrollbar]:w-1.5
+          [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-white/5
+          [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-linear-to-b
+          [&::-webkit-scrollbar-thumb]:from-accent-bright [&::-webkit-scrollbar-thumb]:to-accent
+          [&::-webkit-scrollbar-thumb:hover]:from-accent-bright [&::-webkit-scrollbar-thumb:hover]:to-accent-bright
+          supports-[(-moz-appearance:none)]:[scrollbar-color:var(--accent)_transparent]
+          supports-[(-moz-appearance:none)]:[scrollbar-width:thin]"
+      >
         {groups.map((group) => {
           const Icon = getFaqIcon(group.icon)
           const isSelected = group.id === selectedGroupId
