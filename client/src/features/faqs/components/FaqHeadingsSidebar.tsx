@@ -13,7 +13,8 @@ export function FaqHeadingsSidebar({ groups, selectedGroupId, onSelectGroup }: F
   return (
     <nav aria-label="FAQ headings" className="lg:sticky lg:top-28 lg:self-start">
       <p className="mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-white/50">Headings</p>
-      <ul className="space-y-2">
+      {/* Fixed height: if there are many headings, this list scrolls on its own */}
+      <ul className="max-h-[60vh] space-y-2 overflow-y-auto pr-2 lg:max-h-[calc(100svh-14rem)]">
         {groups.map((group) => {
           const Icon = getFaqIcon(group.icon)
           const isSelected = group.id === selectedGroupId
