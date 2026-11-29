@@ -1,0 +1,43 @@
+import { getFaqIcon } from '../constants/faqIcons'
+import type { PublicFaq } from '../types/faq'
+
+type FaqHeadingsSidebarProps = {
+  groups: PublicFaq[]
+  // The id of the heading that is selected right now
+  selectedGroupId: string
+  onSelectGroup: (groupId: string) => void
+}
+
+// The list of FAQ headings shown on the right side (fixed while the page scrolls on wide screens)
+export function FaqHeadingsSidebar({ groups, selectedGroupId, onSelectGroup }: FaqHeadingsSidebarProps) {
+  return (
+    <nav aria-label="FAQ headings" className="lg:sticky lg:top-28 lg:self-start">
+      <p className="mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-white/50">Headings</p>
+      <ul className="space-y-2">
+        {groups.map((group) => {
+          const Icon = getFaqIcon(group.icon)
+          const isSelected = group.id === selectedGroupId
+
+          let buttonClasses = 'border-white/10 text-white/70 hover:bg-white/5'
+          if (isSelected) {
+            buttonClasses = 'border-accent/40 bg-accent/10 text-white'
+          }
+
+          return (
+            <li key={group.id}>
+              <button
+                type="button"
+                onClick={() => onSelectGroup(group.id)}
+                aria-current={isSelected ? 'true' : undefined}
+                className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition-colors ${buttonClasses}`}
+              >
+                <Icon aria-hidden="true" className="size-5 shrink-0 text-accent-bright" strokeWidth={1.7} />
+                {group.heading}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+  )
+}
