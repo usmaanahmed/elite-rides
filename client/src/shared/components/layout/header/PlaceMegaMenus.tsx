@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { usePublicAirports } from '../../../../features/airports/hooks/usePublicAirports'
 import { buildAirportLink } from '../../../../features/airports/utils/buildAirportLink'
+import { buildAirportMenuPlaces } from '../../../../features/airports/utils/buildAirportMenuPlaces'
 import { usePublicPorts } from '../../../../features/ports/hooks/usePublicPorts'
 import { buildPortLink } from '../../../../features/ports/utils/buildPortLink'
 import { usePublicStations } from '../../../../features/stations/hooks/usePublicStations'
@@ -78,7 +79,7 @@ export function AirportsMegaMenu({ onLinkClick }: PlaceMenuProps) {
   return (
     <PlaceMegaMenu
       info={AIRPORTS_MENU_INFO}
-      places={airportsQuery.data}
+      places={buildAirportMenuPlaces(airportsQuery.data)}
       isLoading={airportsQuery.isPending}
       isError={airportsQuery.isError}
       itemName="airports"

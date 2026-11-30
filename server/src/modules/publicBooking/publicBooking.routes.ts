@@ -21,6 +21,8 @@ import {
   readPublicSettings,
   readPublicStation,
   readPublicStations,
+  readPublicTerms,
+  readPublicPrivacyPolicy,
   readPublicTour,
   readPublicTours,
   readPublicVehicles,
@@ -37,6 +39,8 @@ router.get("/stations/:id", readPublicStation);
 router.get("/ports", readPublicPorts);
 router.get("/ports/:id", readPublicPort);
 router.get("/faqs", readPublicFaqs);
+router.get("/terms", readPublicTerms);
+router.get("/privacy-policy", readPublicPrivacyPolicy);
 router.get("/blogs", readPublicBlogs);
 router.get("/blogs/:slug", readPublicBlog);
 router.get("/tours", readPublicTours);

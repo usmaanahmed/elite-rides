@@ -7,10 +7,6 @@ import { withFullImageUrls } from '../utils/withFullImageUrls'
 function buildFormData(airport: NewAirport): FormData {
   const formData = new FormData()
   formData.append('name', airport.name)
-  formData.append('description', airport.description)
-  formData.append('address', airport.address)
-  // The prices go as one piece of JSON text, the server reads them back into a list
-  formData.append('prices', JSON.stringify(airport.prices))
 
   for (const file of airport.newImages) {
     formData.append('images', file)

@@ -2,7 +2,7 @@
 import { randomBytes } from "crypto";
 import { isValidObjectId } from "mongoose";
 import { AppError } from "../../utils/AppError.js";
-import { getAirportById } from "../airport/airport.service.js";
+import { getAirportRouteById } from "../airportRoute/airportRoute.service.js";
 import { roundMoney } from "../../utils/roundMoney.js";
 import { recordCouponUsage } from "../coupon/coupon.service.js";
 import { createQuote } from "../quote/quote.service.js";
@@ -232,7 +232,7 @@ export async function createTourBooking(input: CreateTourBookingInput): Promise<
   return saveNewBooking(newBooking);
 }
 
-// Fixed price ki jagah (airport ya station): uska naam aur har vehicle ki price
+// Fixed price ki jagah (airport route, station ya port): uska naam aur har vehicle ki price
 async function getFixedPriceSource(
   sourceType: FixedPriceSourceType,
   sourceId: string
@@ -245,8 +245,8 @@ async function getFixedPriceSource(
     const station = await getStationById(sourceId);
     return { name: station.name, prices: station.prices };
   }
-  const airport = await getAirportById(sourceId);
-  return { name: airport.name, prices: airport.prices };
+  const airportRoute = await getAirportRouteById(sourceId);
+  return { name: airportRoute.name, prices: airportRoute.prices };
 }
 
 // Fixed price booking (airport, station ya port). Price us jagah ki chuni hui vehicle ki price hoti hai (frontend se price nahi aati).

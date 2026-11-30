@@ -14,14 +14,14 @@ export type FixedPriceVehicle = {
 }
 
 // Where the fixed price comes from. Add more here when other pages need it (the server needs the same type).
-export type FixedPriceSourceType = 'airport' | 'station' | 'port'
+export type FixedPriceSourceType = 'airportRoute' | 'station' | 'port'
 
 // What the customer chose on the airport / station page, kept in the browser until the booking is made
 export type FixedPriceDraft = {
   sourceType: FixedPriceSourceType
-  // Id of the airport or station
+  // Id of the airport route, station or port
   sourceId: string
-  // Name of the airport or station, shown on the booking page
+  // Name of the airport route, station or port, shown on the booking page
   sourceName: string
   // The page to go back to when the customer wants to change the vehicle, e.g. "/airports/abc"
   backLink: string

@@ -5,6 +5,7 @@ import {
   Calculator,
   Car,
   CircleHelp,
+  FileText,
   Gauge,
   House,
   LifeBuoy,
@@ -18,8 +19,10 @@ import {
   Newspaper,
   PartyPopper,
   Plane,
+  Route,
   Ship,
   Settings,
+  ShieldCheck,
   Tags,
   Ticket,
   TrafficCone,
@@ -40,6 +43,7 @@ export const mainNavigation: NavSection[] = [
     title: 'Addresses',
     items: [
       { path: ROUTES.airports, label: 'Airports', icon: Plane },
+      { path: ROUTES.airportRoutes, label: 'Airport Routes', icon: Route },
       { path: ROUTES.stations, label: 'Stations', icon: TrainFront },
       { path: ROUTES.ports, label: 'Ports', icon: Ship },
       { path: ROUTES.dropdownAddresses, label: 'Drop down Addresses', icon: MapPin },
@@ -74,6 +78,8 @@ export const mainNavigation: NavSection[] = [
       { path: ROUTES.events, label: 'Events', icon: PartyPopper },
       { path: ROUTES.tours, label: 'Tours', icon: MapPinned },
       { path: ROUTES.faqs, label: 'FAQs', icon: CircleHelp },
+      { path: ROUTES.termsAndConditions, label: 'Terms & Conditions', icon: FileText },
+      { path: ROUTES.privacyPolicy, label: 'Privacy Policy', icon: ShieldCheck },
     ],
   },
 ]
@@ -100,6 +106,7 @@ export const mobileTabs: MobileTab[] = [
 export const quickActions: QuickAction[] = [
   { path: ROUTES.newBooking, label: 'New booking', hint: 'Bookings', icon: CalendarPlus },
   { path: ROUTES.airports, label: 'Airport', hint: 'Addresses', icon: Plane },
+  { path: ROUTES.airportRoutes, label: 'Airport route', hint: 'Addresses', icon: Route },
   { path: ROUTES.stations, label: 'Station', hint: 'Addresses', icon: TrainFront },
   { path: ROUTES.ports, label: 'Port', hint: 'Addresses', icon: Ship },
   { path: ROUTES.dropdownAddresses, label: 'Dropdown address', hint: 'Addresses', icon: MapPinPlus },
@@ -116,6 +123,8 @@ export const quickActions: QuickAction[] = [
   { path: ROUTES.events, label: 'Event', hint: 'Content', icon: PartyPopper },
   { path: ROUTES.tours, label: 'Tour', hint: 'Content', icon: MapPinned },
   { path: ROUTES.faqs, label: 'FAQ', hint: 'Content', icon: CircleHelp },
+  { path: ROUTES.termsAndConditions, label: 'Terms & Conditions', hint: 'Content', icon: FileText },
+  { path: ROUTES.privacyPolicy, label: 'Privacy Policy', hint: 'Content', icon: ShieldCheck },
 ]
 
 // Looks up the label of the page at a URL, e.g. '/bookings' -> 'Bookings'

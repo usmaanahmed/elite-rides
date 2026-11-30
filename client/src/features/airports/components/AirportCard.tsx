@@ -4,6 +4,7 @@ import { formatMoney } from '../../../shared/utils/formatMoney'
 import { formatTwoDigits } from '../../fleet/utils/formatTwoDigits'
 import type { PublicAirport } from '../types/airport'
 import { buildAirportLink } from '../utils/buildAirportLink'
+import { getAirportVehicles } from '../utils/getAirportVehicles'
 import { AirportCardPhoto } from './AirportCardPhoto'
 
 type AirportCardProps = {
@@ -12,10 +13,18 @@ type AirportCardProps = {
   position: number
 }
 
-// Lowest fixed price of the airport's vehicles (0 when no vehicle has a price yet)
+// Text under the airport name, e.g. "3 routes"
+function getRoutesText(routeCount: number): string {
+  if (routeCount === 1) {
+    return '1 route'
+  }
+  return routeCount + ' routes'
+}
+
+// Lowest fixed price of the airport's vehicles on all its routes (0 when no vehicle has a price yet)
 function getStartingPrice(airport: PublicAirport): number {
   let lowestPrice = 0
-  for (const vehicle of airport.vehicles) {
+  for (const vehicle of getAirportVehicles(airport)) {
     if (lowestPrice === 0 || vehicle.price < lowestPrice) {
       lowestPrice = vehicle.price
     }
@@ -62,7 +71,7 @@ export function AirportCard({ airport, position }: AirportCardProps) {
 
         <p className="mt-1.5 flex items-start gap-1.5 text-xs text-white/60">
           <MapPin aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-accent-bright" strokeWidth={1.75} />
-          <span className="line-clamp-1">{airport.address}</span>
+          <span className="line-clamp-1">{getRoutesText(airport.routes.length)}</span>
         </p>
 
         <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/15 pt-3">

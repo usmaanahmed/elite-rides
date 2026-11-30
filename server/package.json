@@ -6,7 +6,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "test": "tsx --test src/modules/quote/quote.calculator.test.ts",
-    "seed:admin": "tsx src/scripts/seedAdmin.ts"
+    "seed:admin": "tsx src/scripts/seedAdmin.ts",
+    "migrate:airport-routes": "tsx src/scripts/moveAirportDataToRoutes.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

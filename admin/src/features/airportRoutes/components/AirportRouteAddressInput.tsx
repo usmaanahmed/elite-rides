@@ -2,9 +2,9 @@ import { MapPin } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { TextInput } from '../../../shared/components/inputs/TextInput'
 import { endPlacesSession, fetchPlaceSuggestions } from '../../../shared/google/googlePlaces'
-import { ADDRESS_MAX_LENGTH } from '../schemas/airportFormSchema'
+import { ADDRESS_MAX_LENGTH } from '../schemas/airportRouteFormSchema'
 
-type AirportAddressInputProps = {
+type AirportRouteAddressInputProps = {
   id: string
   value: string
   hasError?: boolean
@@ -17,7 +17,7 @@ const MIN_LETTERS_FOR_GOOGLE = 3
 const TYPING_DELAY_MS = 250
 
 // An address text box that suggests Google locations while typing
-export function AirportAddressInput({ id, value, hasError = false, onChange, onBlur }: AirportAddressInputProps) {
+export function AirportRouteAddressInput({ id, value, hasError = false, onChange, onBlur }: AirportRouteAddressInputProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [googleAddresses, setGoogleAddresses] = useState<string[]>([])
   // The text the Google list was fetched for, so an old slow answer is never shown
@@ -71,7 +71,7 @@ export function AirportAddressInput({ id, value, hasError = false, onChange, onB
       <TextInput
         id={id}
         value={value}
-        placeholder="Search the airport on Google Maps"
+        placeholder="Search the route address on Google Maps"
         autoComplete="off"
         maxLength={ADDRESS_MAX_LENGTH}
         hasError={hasError}

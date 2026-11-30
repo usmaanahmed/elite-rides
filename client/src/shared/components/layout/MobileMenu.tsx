@@ -2,6 +2,7 @@ import { ArrowRight, ChevronDown, ChevronRight, Phone } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { usePublicAirports } from '../../../features/airports/hooks/usePublicAirports'
 import { buildAirportLink } from '../../../features/airports/utils/buildAirportLink'
+import { buildAirportMenuPlaces } from '../../../features/airports/utils/buildAirportMenuPlaces'
 import { usePublicVehicles } from '../../../features/booking/hooks/usePublicData'
 import { usePublicPorts } from '../../../features/ports/hooks/usePublicPorts'
 import { buildPortLink } from '../../../features/ports/utils/buildPortLink'
@@ -94,7 +95,7 @@ function buildPlaceLinks(places: MenuPlace[] | undefined, buildLink: (placeId: s
 // "Airports" section
 function MobileAirports({ onClose }: MobileMenuProps) {
   const airportsQuery = usePublicAirports()
-  const links = buildPlaceLinks(airportsQuery.data, buildAirportLink)
+  const links = buildPlaceLinks(buildAirportMenuPlaces(airportsQuery.data), buildAirportLink)
   return <MobileLinkList links={links} info={AIRPORTS_MENU_INFO} onClose={onClose} />
 }
 

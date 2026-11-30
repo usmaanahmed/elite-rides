@@ -8,6 +8,8 @@ import { AppError } from "../utils/AppError.js";
 export const MAX_IMAGE_SIZE_MB = 2;
 // Ek airport ki zyada se zyada itni images
 export const MAX_AIRPORT_IMAGES = 5;
+// Ek airport route ki zyada se zyada itni images
+export const MAX_AIRPORT_ROUTE_IMAGES = 5;
 // Ek station ki zyada se zyada itni images
 export const MAX_STATION_IMAGES = 5;
 // Ek port ki zyada se zyada itni images
@@ -25,6 +27,10 @@ fs.mkdirSync(vehicleImagesFolder, { recursive: true });
 // Airport images is folder me jaengi: uploads/airports
 export const airportImagesFolder = path.join(env.uploadsFolder, "airports");
 fs.mkdirSync(airportImagesFolder, { recursive: true });
+
+// Airport route images is folder me jaengi: uploads/airport-routes
+export const airportRouteImagesFolder = path.join(env.uploadsFolder, "airport-routes");
+fs.mkdirSync(airportRouteImagesFolder, { recursive: true });
 
 // Station images is folder me jaengi: uploads/stations
 export const stationImagesFolder = path.join(env.uploadsFolder, "stations");
@@ -82,6 +88,12 @@ export const uploadAirportImages = multer({
   storage: createStorage(airportImagesFolder),
   fileFilter: checkImageType,
   limits: { fileSize: MAX_IMAGE_SIZE_MB * 1024 * 1024, files: MAX_AIRPORT_IMAGES },
+});
+
+export const uploadAirportRouteImages = multer({
+  storage: createStorage(airportRouteImagesFolder),
+  fileFilter: checkImageType,
+  limits: { fileSize: MAX_IMAGE_SIZE_MB * 1024 * 1024, files: MAX_AIRPORT_ROUTE_IMAGES },
 });
 
 export const uploadStationImages = multer({

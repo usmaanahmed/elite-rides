@@ -21,8 +21,11 @@ import settingRoutes from "./modules/setting/setting.routes.js";
 import surchargeAddressRoutes from "./modules/surchargeAddress/surchargeAddress.routes.js";
 import surchargeDateRoutes from "./modules/surchargeDate/surchargeDate.routes.js";
 import surchargeNightRoutes from "./modules/surchargeNight/surchargeNight.routes.js";
+import airportRouteRoutes from "./modules/airportRoute/airportRoute.routes.js";
 import portRoutes from "./modules/port/port.routes.js";
 import stationRoutes from "./modules/station/station.routes.js";
+import termsRoutes from "./modules/terms/terms.routes.js";
+import privacyPolicyRoutes from "./modules/privacyPolicy/privacyPolicy.routes.js";
 import tourRoutes from "./modules/tour/tour.routes.js";
 import vehicleRoutes from "./modules/vehicle/vehicle.routes.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
@@ -55,6 +58,7 @@ app.use("/api/public", publicBookingRoutes);
 
 // In se niche ke saare routes login ke peeche hain
 app.use("/api/airports", requireAdmin, airportRoutes);
+app.use("/api/airport-routes", requireAdmin, airportRouteRoutes);
 app.use("/api/stations", requireAdmin, stationRoutes);
 app.use("/api/ports", requireAdmin, portRoutes);
 app.use("/api/settings", requireAdmin, settingRoutes);
@@ -73,6 +77,8 @@ app.use("/api/blogs", requireAdmin, blogRoutes);
 app.use("/api/events", requireAdmin, eventRoutes);
 app.use("/api/tours", requireAdmin, tourRoutes);
 app.use("/api/faqs", requireAdmin, faqRoutes);
+app.use("/api/terms", requireAdmin, termsRoutes);
+app.use("/api/privacy-policy", requireAdmin, privacyPolicyRoutes);
 
 // Error handler hamesha sab se last me
 app.use(errorHandler);

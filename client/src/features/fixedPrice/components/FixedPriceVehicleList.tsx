@@ -11,12 +11,22 @@ type FixedPriceVehicleListProps = {
   // This page's own link, so the booking page can send the customer back to choose another vehicle
   backLink: string
   vehicles: FixedPriceVehicle[]
+  // id of the section, only needed when one page shows several lists (e.g. the routes of an airport)
+  sectionId?: string
 }
 
 // The "Choose your vehicle" section used by every page with fixed prices (airport, station…).
 // "Select" remembers the place and the vehicle, then opens the generic fixed price booking page.
-export function FixedPriceVehicleList({ sourceType, sourceId, sourceName, backLink, vehicles }: FixedPriceVehicleListProps) {
+export function FixedPriceVehicleList({
+  sourceType,
+  sourceId,
+  sourceName,
+  backLink,
+  vehicles,
+  sectionId = 'fixed-price-vehicles',
+}: FixedPriceVehicleListProps) {
   const navigate = useNavigate()
+  const headingId = sectionId + '-heading'
 
   function selectVehicle(vehicle: FixedPriceVehicle): void {
     saveFixedPriceDraft({
@@ -30,8 +40,8 @@ export function FixedPriceVehicleList({ sourceType, sourceId, sourceName, backLi
   }
 
   return (
-    <section id="fixed-price-vehicles" aria-labelledby="fixed-price-vehicles-heading" className="scroll-mt-8">
-      <h2 id="fixed-price-vehicles-heading" className="text-2xl font-semibold tracking-tight text-white">
+    <section id={sectionId} aria-labelledby={headingId} className="scroll-mt-8">
+      <h2 id={headingId} className="text-2xl font-semibold tracking-tight text-white">
         Choose your vehicle
       </h2>
       <p className="mt-2 text-sm text-white/55">Fixed prices for transfers to and from {sourceName}.</p>

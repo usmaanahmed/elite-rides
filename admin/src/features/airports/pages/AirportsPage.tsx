@@ -12,7 +12,7 @@ import { useAirports, useDeleteAirport } from '../hooks/useAirports'
 import type { Airport, AirportFilterValues } from '../types/airport'
 import { filterAirports } from '../utils/filterAirports'
 
-const emptyFilters: AirportFilterValues = { name: '', address: '', images: 'all' }
+const emptyFilters: AirportFilterValues = { name: '', images: 'all' }
 
 export function AirportsPage() {
   // The airports from the server (React Query keeps it cached and up to date)
@@ -93,7 +93,7 @@ export function AirportsPage() {
         <EmptyStateCard
           icon={Plane}
           title="No airports yet"
-          description="Add an airport with its photos and Google Maps address."
+          description="Add an airport with its name and photos. Then add its routes on the Airport Routes page."
           action={
             <Button variant="secondary" icon={Plus} onClick={openAddModal}>
               Add airport
@@ -120,7 +120,7 @@ export function AirportsPage() {
     <>
       <PageHeader
         title="Airports"
-        description="Airports with their photos and location on Google Maps."
+        description="Airports with their photos. Routes, addresses and prices are set per route."
         actions={
           <Button icon={Plus} onClick={openAddModal}>
             Add airport

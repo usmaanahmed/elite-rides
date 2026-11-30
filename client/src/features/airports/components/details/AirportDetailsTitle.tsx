@@ -1,14 +1,21 @@
-import { ArrowRight, MapPin, Navigation } from 'lucide-react'
+import { ArrowRight, Route } from 'lucide-react'
 import { Link } from 'react-router'
 import type { PublicAirport } from '../../types/airport'
-import { buildGoogleMapsLink } from '../../utils/buildMapLinks'
 
 type AirportDetailsTitleProps = {
   airport: PublicAirport
 }
 
-// Title block of the airport page: label, big airport name, address,
-// and two buttons ("Directions" in Google Maps and "Book a transfer").
+// Text under the airport name, e.g. "3 routes"
+function getRoutesText(routeCount: number): string {
+  if (routeCount === 1) {
+    return '1 route'
+  }
+  return routeCount + ' routes'
+}
+
+// Title block of the airport page: label, big airport name, number of routes,
+// and two buttons ("See routes" and "Book a transfer").
 // Wide screens: buttons on the right of the name. Phones: under it.
 export function AirportDetailsTitle({ airport }: AirportDetailsTitleProps) {
   return (
@@ -22,21 +29,17 @@ export function AirportDetailsTitle({ airport }: AirportDetailsTitleProps) {
           {airport.name}
         </h1>
         <p className="mt-5 flex items-start gap-2 text-base text-white/60">
-          <MapPin aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-accent-bright" strokeWidth={1.75} />
-          {airport.address}
+          <Route aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-accent-bright" strokeWidth={1.75} />
+          {getRoutesText(airport.routes.length)}
         </p>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row lg:pb-1">
         <a
-          href={buildGoogleMapsLink(airport.address)}
-          target="_blank"
-          rel="noreferrer"
+          href="#airport-routes"
           className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 text-sm font-semibold text-white backdrop-blur-md transition hover:border-white/30 hover:bg-white/10"
         >
-          <Navigation aria-hidden="true" className="size-4 text-accent-bright" strokeWidth={2} />
-          Directions
-          <span className="sr-only"> (opens Google Maps in a new tab)</span>
+          See routes
         </a>
         <Link
           to="/#quote"

@@ -1,21 +1,21 @@
 import type { FieldErrors, UseFormRegister } from 'react-hook-form'
 import { TextInput } from '../../../shared/components/inputs/TextInput'
-import type { AirportFormValues, AirportPriceFormValue } from '../types/airport'
+import type { AirportRouteFormValues, AirportRoutePriceFormValue } from '../types/airportRoute'
 
-type AirportPricesInputProps = {
+type AirportRoutePricesInputProps = {
   // One row for every vehicle (from the form)
-  rows: AirportPriceFormValue[]
-  register: UseFormRegister<AirportFormValues>
-  errors: FieldErrors<AirportFormValues>
+  rows: AirportRoutePriceFormValue[]
+  register: UseFormRegister<AirportRouteFormValues>
+  errors: FieldErrors<AirportRouteFormValues>
 }
 
-// One price box for each vehicle. Leave a box empty if that vehicle is not offered at this airport.
-export function AirportPricesInput({ rows, register, errors }: AirportPricesInputProps) {
+// One price box for each vehicle. Leave a box empty if that vehicle is not offered on this route.
+export function AirportRoutePricesInput({ rows, register, errors }: AirportRoutePricesInputProps) {
   return (
     <div className="space-y-3">
       {rows.map((row, index) => {
         const priceError = errors.prices?.[index]?.price?.message
-        const inputId = `airportPrice-${row.vehicleId}`
+        const inputId = `routePrice-${row.vehicleId}`
 
         return (
           <div key={row.vehicleId} className="grid grid-cols-[1fr_9rem] items-start gap-3">

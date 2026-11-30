@@ -1,13 +1,13 @@
 import { Images } from 'lucide-react'
 import { useState } from 'react'
-import type { PublicAirport } from '../../types/airport'
+import type { GalleryPlace } from '../../types/airport'
 import { getGalleryTileClasses } from '../../utils/getGalleryTileClasses'
 import { AirportGalleryEmpty } from './AirportGalleryEmpty'
 import { AirportGalleryTile } from './AirportGalleryTile'
 import { AirportPhotoViewer } from './AirportPhotoViewer'
 
 type AirportGalleryProps = {
-  airport: PublicAirport
+  airport: GalleryPlace
 }
 
 // Photos of the airport.

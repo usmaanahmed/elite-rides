@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router'
 import { AirportsPage } from './features/airports/pages/AirportsPage'
+import { AirportRoutesPage } from './features/airportRoutes/pages/AirportRoutesPage'
 import { BanAddressesPage } from './features/addresses/pages/BanAddressesPage'
 import { BlogsPage } from './features/blogs/pages/BlogsPage'
 import { EditBlogPage } from './features/blogs/pages/EditBlogPage'
@@ -17,6 +18,8 @@ import { EventsPage } from './features/events/pages/EventsPage'
 import { FaqsPage } from './features/faqs/pages/FaqsPage'
 import { FixedPricePage } from './features/pricing/pages/FixedPricePage'
 import { SettingsPage } from './features/settings/pages/SettingsPage'
+import { TermsPage } from './features/terms/pages/TermsPage'
+import { PrivacyPolicyPage } from './features/privacyPolicy/pages/PrivacyPolicyPage'
 import { ToursPage } from './features/tours/pages/ToursPage'
 import { PortsPage } from './features/ports/pages/PortsPage'
 import { StationsPage } from './features/stations/pages/StationsPage'
@@ -46,6 +49,7 @@ export const router = createBrowserRouter([
           { path: ROUTES.bookings, element: <BookingsPage /> },
           { path: ROUTES.newBooking, element: <NewBookingPage /> },
           { path: ROUTES.airports, element: <AirportsPage /> },
+          { path: ROUTES.airportRoutes, element: <AirportRoutesPage /> },
           { path: ROUTES.stations, element: <StationsPage /> },
           { path: ROUTES.ports, element: <PortsPage /> },
           { path: ROUTES.dropdownAddresses, element: <DropdownAddressesPage /> },
@@ -63,6 +67,8 @@ export const router = createBrowserRouter([
           { path: ROUTES.events, element: <EventsPage /> },
           { path: ROUTES.tours, element: <ToursPage /> },
           { path: ROUTES.faqs, element: <FaqsPage /> },
+          { path: ROUTES.termsAndConditions, element: <TermsPage /> },
+          { path: ROUTES.privacyPolicy, element: <PrivacyPolicyPage /> },
           { path: ROUTES.priceChecker, element: <PriceCheckerPage /> },
           { path: ROUTES.settings, element: <SettingsPage /> },
           { path: ROUTES.help, element: <ComingSoonPage title="Help & Support" /> },

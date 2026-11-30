@@ -17,6 +17,8 @@ import {
   getPublicPorts,
   getPublicStation,
   getPublicStations,
+  getPublicTerms,
+  getPublicPrivacyPolicy,
   getPublicTour,
   getPublicTours,
   getPublicVehicles,
@@ -75,6 +77,12 @@ export async function readPublicPort(req: Request<{ id: string }>, res: Response
 export async function readPublicFaqs(req: Request, res: Response) {
   const faqs = await getPublicFaqs();
   res.json(faqs);
+}
+
+// GET /api/public/terms
+export async function readPublicTerms(req: Request, res: Response) {
+  const terms = await getPublicTerms();
+  res.json(terms);
 }
 
 // GET /api/public/tours
@@ -141,4 +149,10 @@ export async function readPublicBlogs(req: Request, res: Response) {
 export async function readPublicBlog(req: Request<{ slug: string }>, res: Response) {
   const blog = await getPublicBlog(req.params.slug);
   res.json(blog);
+}
+
+// GET /api/public/privacy-policy
+export async function readPublicPrivacyPolicy(req: Request, res: Response) {
+  const privacyPolicy = await getPublicPrivacyPolicy();
+  res.json(privacyPolicy);
 }

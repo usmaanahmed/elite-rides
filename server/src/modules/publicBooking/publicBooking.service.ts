@@ -2,6 +2,8 @@
 import { AppError } from "../../utils/AppError.js";
 import { getAirportById, getAllAirports } from "../airport/airport.service.js";
 import { AirportResponse } from "../airport/airport.types.js";
+import { getAllAirportRoutes } from "../airportRoute/airportRoute.service.js";
+import { AirportRouteResponse } from "../airportRoute/airportRoute.types.js";
 import { getPublishedBlogBySlug, getPublishedBlogs } from "../blog/blog.service.js";
 import { BlogListItemResponse, BlogResponse } from "../blog/blog.types.js";
 import {
@@ -29,6 +31,10 @@ import { createQuote } from "../quote/quote.service.js";
 import { QuoteInput, QuoteResponse } from "../quote/quote.types.js";
 import { getSettings } from "../setting/setting.service.js";
 import { SettingsResponse } from "../setting/setting.types.js";
+import { getTerms } from "../terms/terms.service.js";
+import { TermsResponse } from "../terms/terms.types.js";
+import { getPrivacyPolicy } from "../privacyPolicy/privacyPolicy.service.js";
+import { PrivacyPolicyResponse } from "../privacyPolicy/privacyPolicy.types.js";
 import { getAllTours, getTourById, getTourPriceForVehicle } from "../tour/tour.service.js";
 import { TourResponse } from "../tour/tour.types.js";
 import { getAllVehicles } from "../vehicle/vehicle.service.js";
@@ -37,6 +43,7 @@ import {
   CardCheckoutResponse,
   CreatePublicBookingResponse,
   PublicAirportResponse,
+  PublicAirportRouteResponse,
   PublicBookingResponse,
   PublicDropdownAddressResponse,
   PublicFixedPriceVehicleResponse,
@@ -195,36 +202,64 @@ function buildFixedPriceVehicles(
   return pricedVehicles;
 }
 
-function toPublicAirport(airport: AirportResponse, vehicles: VehicleResponse[]): PublicAirportResponse {
+// Route ka woh hissa jo website ko chahiye (address aur vehicles ki prices)
+function toPublicAirportRoute(route: AirportRouteResponse, vehicles: VehicleResponse[]): PublicAirportRouteResponse {
+  const imageUrls: string[] = [];
+  for (const image of route.images) {
+    imageUrls.push(image.url);
+  }
+
+  return {
+    id: route.id,
+    name: route.name,
+    description: route.description,
+    address: route.address,
+    imageUrls: imageUrls,
+    vehicles: buildFixedPriceVehicles(route.prices, vehicles),
+  };
+}
+
+// Airport ko us ki routes ke saath website ke format me badalta hai
+function toPublicAirport(
+  airport: AirportResponse,
+  airportRoutes: AirportRouteResponse[],
+  vehicles: VehicleResponse[]
+): PublicAirportResponse {
   const imageUrls: string[] = [];
   for (const image of airport.images) {
     imageUrls.push(image.url);
   }
 
-  const airportVehicles = buildFixedPriceVehicles(airport.prices, vehicles);
+  // Sirf is airport ki apni routes
+  const routes: PublicAirportRouteResponse[] = [];
+  for (const route of airportRoutes) {
+    if (route.airportId === airport.id) {
+      routes.push(toPublicAirportRoute(route, vehicles));
+    }
+  }
 
   return {
     id: airport.id,
     name: airport.name,
-    description: airport.description,
-    address: airport.address,
     imageUrls: imageUrls,
-    vehicles: airportVehicles,
+    routes: routes,
   };
 }
 
-// Home page ke "Airports" section ke liye airports (naam, address, photos aur vehicles ki prices)
+// Home page ke "Airports" section ke liye airports (naam, photos aur routes)
 export async function getPublicAirports(): Promise<PublicAirportResponse[]> {
   const airports = await getAllAirports();
+  const airportRoutes = await getAllAirportRoutes();
   const vehicles = await getAllVehicles();
-  return airports.map((airport) => toPublicAirport(airport, vehicles));
+  return airports.map((airport) => toPublicAirport(airport, airportRoutes, vehicles));
 }
 
 // Airport ke detail page ke liye ek airport (na mile to 404)
 export async function getPublicAirport(id: string): Promise<PublicAirportResponse> {
   const airport = await getAirportById(id);
+  const airportRoutes = await getAllAirportRoutes();
   const vehicles = await getAllVehicles();
-  return toPublicAirport(airport, vehicles);
+  return toPublicAirport(airport, airportRoutes, vehicles);
 }
 
 // Station ka woh hissa jo website ko chahiye (photos ke sirf links, file names nahi)
@@ -290,6 +325,11 @@ export async function getPublicStation(id: string): Promise<PublicStationRespons
 // Home page ke "FAQ" section ke liye sawal aur jawab
 export async function getPublicFaqs(): Promise<FaqGroupResponse[]> {
   return getAllFaqs();
+}
+
+// Terms & Conditions page ke sections
+export async function getPublicTerms(): Promise<TermsResponse> {
+  return getTerms();
 }
 
 // Tour ka woh hissa jo website ko chahiye: photos ke links aur har vehicle ki price
@@ -503,4 +543,9 @@ export async function startPublicCardPayment(reference: string): Promise<CardChe
 
   const checkoutUrl = await startCheckout(booking);
   return { checkoutUrl: checkoutUrl };
+}
+
+// Privacy Policy page ke sections
+export async function getPublicPrivacyPolicy(): Promise<PrivacyPolicyResponse> {
+  return getPrivacyPolicy();
 }

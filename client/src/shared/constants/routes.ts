@@ -9,6 +9,10 @@ export const ROUTES = {
   bookingConfirmation: '/booking/confirmation',
   // One airport: photos, description and address (build the link with buildAirportLink)
   airportDetails: '/airports/:airportId',
+  // All routes of all airports (the "View all" page)
+  airportRoutes: '/airport-routes',
+  // One airport route: photos, description, map and vehicles with prices (build the link with buildAirportRouteLink)
+  airportRouteDetails: '/airport-routes/:routeId',
   // One station: photos, description, vehicles with prices (build the link with buildStationLink)
   stationDetails: '/stations/:stationId',
   // One port: photos, description, vehicles with prices (build the link with buildPortLink)
@@ -21,6 +25,10 @@ export const ROUTES = {
   blogDetails: '/blogs/:slug',
   // All FAQs (every heading with all its questions)
   faqs: '/faqs',
+  // Terms & Conditions (sections written in the admin panel)
+  termsAndConditions: '/terms-and-conditions',
+  // Privacy Policy (sections written in the admin panel)
+  privacyPolicy: '/privacy-policy',
   // Tour booking step 2: passenger details and payment
   tourBooking: '/tour-booking',
   // Booking page for anything with a fixed price (airport vehicles now, more later)

@@ -4,7 +4,7 @@ import path from "path";
 import { airportImagesFolder, MAX_AIRPORT_IMAGES } from "../../middlewares/upload.js";
 import { AppError } from "../../utils/AppError.js";
 import { deleteFile } from "../../utils/deleteFile.js";
-import { getAllVehicles } from "../vehicle/vehicle.service.js";
+import { deleteRoutesOfAirport } from "../airportRoute/airportRoute.service.js";
 import {
   createAirport as saveAirport,
   deleteAirportById,
@@ -23,29 +23,8 @@ function toAirportResponse(airport: AirportRecord): AirportResponse {
   return {
     id: airport._id.toString(),
     name: airport.name,
-    description: airport.description,
-    address: airport.address,
-    // Purane airports me prices nahi hoti, to khali list
-    prices: (airport.prices ?? []).map((item) => ({ vehicleId: item.vehicleId, price: item.price })),
     images: images,
   };
-}
-
-// Har price ki vehicle mojood honi chahiye, aur ek vehicle ki price do baar nahi
-async function checkPrices(input: AirportInput): Promise<void> {
-  const vehicles = await getAllVehicles();
-  const usedVehicleIds: string[] = [];
-
-  for (const item of input.prices) {
-    const vehicleExists = vehicles.some((vehicle) => vehicle.id === item.vehicleId);
-    if (!vehicleExists) {
-      throw new AppError("prices: One of the vehicles no longer exists. Reload the page and try again.", 400);
-    }
-    if (usedVehicleIds.includes(item.vehicleId)) {
-      throw new AppError("prices: A vehicle can only have one price", 400);
-    }
-    usedVehicleIds.push(item.vehicleId);
-  }
 }
 
 // Disk se images delete karta hai (file names ki list do)
@@ -77,7 +56,6 @@ export async function getAirportById(id: string): Promise<AirportResponse> {
 // Nayi airport banao. newImageFileNames wo images hain jo multer ne save kar di hain
 export async function createAirport(input: AirportInput, newImageFileNames: string[]): Promise<AirportResponse> {
   try {
-    await checkPrices(input);
     const airport = await saveAirport({ ...input, imageFileNames: newImageFileNames });
     return toAirportResponse(airport.toObject() as unknown as AirportRecord);
   } catch (error) {
@@ -104,13 +82,6 @@ export async function updateAirport(
     throw new AppError("Airport not found", 404);
   }
 
-  try {
-    await checkPrices(input);
-  } catch (error) {
-    await deleteImageFiles(newImageFileNames);
-    throw error;
-  }
-
   // Sirf wohi images hatao jo is airport ki apni hain
   const removedFileNames: string[] = [];
   const keptFileNames: string[] = [];
@@ -130,9 +101,6 @@ export async function updateAirport(
 
   const updatedAirport = await updateAirportById(id, {
     name: input.name,
-    description: input.description,
-    address: input.address,
-    prices: input.prices,
     imageFileNames: allFileNames,
   });
   if (!updatedAirport) {
@@ -144,7 +112,7 @@ export async function updateAirport(
   return toAirportResponse(updatedAirport as unknown as AirportRecord);
 }
 
-// Airport aur us ki saari images delete karo
+// Airport, us ki saari images aur saari routes delete karo
 export async function deleteAirport(id: string): Promise<void> {
   if (!isValidObjectId(id)) {
     throw new AppError("Airport not found", 404);
@@ -155,5 +123,6 @@ export async function deleteAirport(id: string): Promise<void> {
     throw new AppError("Airport not found", 404);
   }
 
+  await deleteRoutesOfAirport(id);
   await deleteImageFiles(deletedAirport.imageFileNames);
 }

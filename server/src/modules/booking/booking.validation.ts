@@ -38,9 +38,9 @@ export const createTourBookingSchema = z.object({
   notes: z.string().trim().max(1000).default(""),
 });
 
-// Fixed price booking (e.g. airport): kahan se price aati hai, vehicle, pickup, drop-off, date, time aur customer
+// Fixed price booking (e.g. airport route): kahan se price aati hai, vehicle, pickup, drop-off, date, time aur customer
 export const createFixedPriceBookingSchema = z.object({
-  sourceType: z.enum(["airport", "station", "port"]),
+  sourceType: z.enum(["airportRoute", "station", "port"]),
   sourceId: z.string().trim().min(1, "Choose where the fixed price is from"),
   vehicleId: z.string().trim().min(1, "Choose a vehicle"),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use date like 2026-12-25"),

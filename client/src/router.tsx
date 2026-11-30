@@ -1,5 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import { AirportDetailsPage } from './features/airports/pages/AirportDetailsPage'
+import { AirportRouteDetailsPage } from './features/airports/pages/AirportRouteDetailsPage'
+import { AirportRoutesPage } from './features/airports/pages/AirportRoutesPage'
 import { BlogDetailsPage } from './features/blogs/pages/BlogDetailsPage'
 import { BlogsPage } from './features/blogs/pages/BlogsPage'
 import { BookingConfirmationPage } from './features/booking/pages/BookingConfirmationPage'
@@ -10,6 +12,8 @@ import { FixedPriceBookingPage } from './features/fixedPrice/pages/FixedPriceBoo
 import { HomePage } from './features/home/pages/HomePage'
 import { PortDetailsPage } from './features/ports/pages/PortDetailsPage'
 import { StationDetailsPage } from './features/stations/pages/StationDetailsPage'
+import { TermsPage } from './features/terms/pages/TermsPage'
+import { PrivacyPolicyPage } from './features/privacyPolicy/pages/PrivacyPolicyPage'
 import { TourBookingPage } from './features/tours/pages/TourBookingPage'
 import { TourDetailsPage } from './features/tours/pages/TourDetailsPage'
 import { ROUTES } from './shared/constants/routes'
@@ -21,12 +25,16 @@ export const router = createBrowserRouter([
   { path: ROUTES.bookingDetails, element: <BookingDetailsPage /> },
   { path: ROUTES.bookingConfirmation, element: <BookingConfirmationPage /> },
   { path: ROUTES.airportDetails, element: <AirportDetailsPage /> },
+  { path: ROUTES.airportRoutes, element: <AirportRoutesPage /> },
+  { path: ROUTES.airportRouteDetails, element: <AirportRouteDetailsPage /> },
   { path: ROUTES.stationDetails, element: <StationDetailsPage /> },
   { path: ROUTES.portDetails, element: <PortDetailsPage /> },
   { path: ROUTES.tourDetails, element: <TourDetailsPage /> },
   { path: ROUTES.blogs, element: <BlogsPage /> },
   { path: ROUTES.blogDetails, element: <BlogDetailsPage /> },
   { path: ROUTES.faqs, element: <FaqsPage /> },
+  { path: ROUTES.termsAndConditions, element: <TermsPage /> },
+  { path: ROUTES.privacyPolicy, element: <PrivacyPolicyPage /> },
   { path: ROUTES.tourBooking, element: <TourBookingPage /> },
   { path: ROUTES.fixedPriceBooking, element: <FixedPriceBookingPage /> },
   { path: '*', element: <HomePage /> },

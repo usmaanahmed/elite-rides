@@ -1,7 +1,7 @@
 import { PlaneTakeoff } from 'lucide-react'
 import { SectionNotice } from '../../../shared/components/feedback/SectionNotice'
 import { usePublicAirports } from '../hooks/usePublicAirports'
-import { AirportCard } from './AirportCard'
+import { AirportRoutesBrowser } from './routes/AirportRoutesBrowser'
 import { AirportPerks } from './AirportPerks'
 import { AirportsHeader } from './AirportsHeader'
 import { AirportsSkeleton } from './AirportsSkeleton'
@@ -71,13 +71,5 @@ function AirportsContent() {
     )
   }
 
-  return (
-    <ul aria-label="Airports we cover" className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
-      {airportsQuery.data.map((airport, index) => (
-        <li key={airport.id}>
-          <AirportCard airport={airport} position={index + 1} />
-        </li>
-      ))}
-    </ul>
-  )
+  return <AirportRoutesBrowser airports={airportsQuery.data} initialAirportId="" limitToTwoRows={true} />
 }

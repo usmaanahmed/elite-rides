@@ -55,16 +55,26 @@ export interface PublicFixedPriceVehicleResponse {
   price: number;
 }
 
-// Airport jaisi website ke home page par dikhti hai
-export interface PublicAirportResponse {
+// Airport ki ek route jaisi website par dikhti hai (address aur har vehicle ki fixed price ke saath)
+export interface PublicAirportRouteResponse {
   id: string;
   name: string;
   description: string;
   address: string;
+  // Photos ke links, e.g. ["/uploads/airport-routes/1700000000-123.jpg"] (pehli photo card par dikhti hai)
+  imageUrls: string[];
+  // Sirf wohi vehicles jin ki is route ke liye price set hai
+  vehicles: PublicFixedPriceVehicleResponse[];
+}
+
+// Airport jaisi website ke home page par dikhti hai
+export interface PublicAirportResponse {
+  id: string;
+  name: string;
   // Photos ke links, e.g. ["/uploads/airports/1700000000-123.jpg"] (pehli photo card par dikhti hai)
   imageUrls: string[];
-  // Sirf wohi vehicles jin ki is airport ke liye price set hai
-  vehicles: PublicFixedPriceVehicleResponse[];
+  // Is airport ki saari routes
+  routes: PublicAirportRouteResponse[];
 }
 
 // Train station jaisi website ke home page par dikhti hai
