@@ -63,7 +63,7 @@ export function AirportRouteTile({ route, airportName }: AirportRouteTileProps) 
           )}
           <Link
             to={buildAirportRouteLink(route.id)}
-            className="inline-flex h-9 items-center gap-2 rounded-full bg-white/10 pl-4 pr-3 text-sm font-semibold text-white ring-1 ring-white/15 backdrop-blur-md transition duration-500 after:absolute after:inset-0 after:rounded-3xl group-hover:bg-accent group-hover:ring-accent focus-visible:outline-none"
+            className="inline-flex h-9 items-center gap-2 rounded-full bg-white/10 pl-4 pr-3 text-sm font-semibold text-white ring-1 ring-white/15 transition duration-500 after:absolute after:inset-0 after:rounded-3xl group-hover:bg-accent group-hover:ring-accent focus-visible:outline-none"
           >
             View
             <span className="sr-only"> {route.name}</span>
