@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react'
-import { endPlacesSession, fetchPlaceSuggestions } from '../../../shared/google/googlePlaces'
+import {
+  endPlacesSession,
+  fetchAreaBounds,
+  fetchPlaceSuggestions,
+  type AreaBounds,
+} from '../../../shared/google/googlePlaces'
 import type { DropdownAddress } from '../types/publicApi'
 import { useDropdownAddresses } from './usePublicData'
 
@@ -41,32 +46,57 @@ function findSavedAddresses(allAddresses: DropdownAddress[], text: string): Drop
 
 // Everything the address suggestion list needs: which box is open, what was typed,
 // the matching airports/stations from the admin panel, and Google's suggestions.
-export function useAddressAutocomplete() {
+// Pass limitToArea (e.g. "Central London, UK") to suggest only places inside that area.
+// Then the saved airports / stations are not shown either.
+export function useAddressAutocomplete(limitToArea: string = '') {
   const dropdownAddressesQuery = useDropdownAddresses()
   const [activeField, setActiveField] = useState<ActiveAddressField | null>(null)
   const [text, setText] = useState('')
   const [placeResults, setPlaceResults] = useState<PlaceResults>({ forText: '', addresses: [], problem: '' })
+  // The map rectangle of limitToArea. Stays null until Google has found it (or if it can't)
+  const [areaBounds, setAreaBounds] = useState<AreaBounds | null>(null)
+  // The area text the lookup has finished for
+  const [lookedUpArea, setLookedUpArea] = useState('')
 
   const trimmedText = text.trim()
   const isOpen = activeField !== null
+  const isLimitedToArea = limitToArea !== ''
+  const isAreaLookupDone = lookedUpArea === limitToArea
+
+  // Find the rectangle of the area once
+  useEffect(() => {
+    if (!isLimitedToArea) {
+      return
+    }
+    async function lookUpArea() {
+      const bounds = await fetchAreaBounds(limitToArea)
+      setAreaBounds(bounds)
+      setLookedUpArea(limitToArea)
+    }
+    lookUpArea()
+  }, [limitToArea, isLimitedToArea])
 
   // Ask Google a moment after the customer stops typing
   useEffect(() => {
     if (!isOpen || trimmedText.length < MIN_LETTERS_FOR_GOOGLE) {
       return
     }
+    // Wait for the area rectangle, so no address outside the area is ever suggested
+    if (isLimitedToArea && (!isAreaLookupDone || areaBounds === null)) {
+      return
+    }
 
     const timer = setTimeout(async () => {
-      const result = await fetchPlaceSuggestions(trimmedText)
+      const result = await fetchPlaceSuggestions(trimmedText, areaBounds)
       setPlaceResults({ forText: trimmedText, addresses: result.addresses, problem: result.problem })
     }, TYPING_DELAY_MS)
 
     // Typing again cancels the request that hasn't started yet
     return () => clearTimeout(timer)
-  }, [trimmedText, isOpen])
+  }, [trimmedText, isOpen, isLimitedToArea, isAreaLookupDone, areaBounds])
 
   let savedAddresses: DropdownAddress[] = []
-  if (dropdownAddressesQuery.data) {
+  if (dropdownAddressesQuery.data && !isLimitedToArea) {
     savedAddresses = findSavedAddresses(dropdownAddressesQuery.data, trimmedText)
   }
 
@@ -75,6 +105,9 @@ export function useAddressAutocomplete() {
   if (placeResults.forText === trimmedText && trimmedText.length >= MIN_LETTERS_FOR_GOOGLE) {
     googleAddresses = placeResults.addresses
     googleProblem = placeResults.problem
+  }
+  if (isLimitedToArea && isAreaLookupDone && areaBounds === null) {
+    googleProblem = 'Could not find the drop-off area on Google Maps. Please call us to book.'
   }
 
   // The customer clicked into an address box

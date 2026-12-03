@@ -22,15 +22,69 @@ type SuggestionsResult = {
   suggestions: { placePrediction: PlacePrediction | null }[]
 }
 
+// A rectangle on the map (north/south = latitudes, east/west = longitudes)
+export type AreaBounds = {
+  north: number
+  south: number
+  east: number
+  west: number
+}
+
+type AreaPlace = {
+  viewport?: { toJSON: () => AreaBounds }
+}
+
+type AutocompleteRequest = {
+  input: string
+  sessionToken: object
+  includedRegionCodes: string[]
+  // Only places inside this rectangle are suggested
+  locationRestriction?: AreaBounds
+}
+
 type PlacesLibrary = {
   AutocompleteSuggestion: {
-    fetchAutocompleteSuggestions: (request: {
-      input: string
-      sessionToken: object
-      includedRegionCodes: string[]
-    }) => Promise<SuggestionsResult>
+    fetchAutocompleteSuggestions: (request: AutocompleteRequest) => Promise<SuggestionsResult>
   }
   AutocompleteSessionToken: new () => object
+  Place: {
+    searchByText: (request: { textQuery: string; fields: string[]; maxResultCount: number }) => Promise<{ places: AreaPlace[] }>
+  }
+}
+
+// Areas already looked up (an address -> its rectangle), so Google is asked only once per area
+const boundsByArea = new Map<string, AreaBounds | null>()
+
+// The rectangle Google uses for an area, e.g. "Central London, UK". Gives null if Google can't find it.
+export async function fetchAreaBounds(areaAddress: string): Promise<AreaBounds | null> {
+  if (boundsByArea.has(areaAddress)) {
+    return boundsByArea.get(areaAddress) ?? null
+  }
+
+  try {
+    const isReady = await loadGoogleMaps()
+    const google = getGoogle()
+    if (!isReady || !google) {
+      return null
+    }
+
+    const places = (await google.maps.importLibrary('places')) as PlacesLibrary
+    const result = await places.Place.searchByText({
+      textQuery: areaAddress,
+      fields: ['viewport'],
+      maxResultCount: 1,
+    })
+
+    let bounds: AreaBounds | null = null
+    if (result.places.length > 0 && result.places[0].viewport) {
+      bounds = result.places[0].viewport.toJSON()
+    }
+    boundsByArea.set(areaAddress, bounds)
+    return bounds
+  } catch (error) {
+    console.warn('Could not find the area on Google Maps:', error)
+    return null
+  }
 }
 
 // Google bills one "session" from the first letter typed until an address is chosen
@@ -45,7 +99,8 @@ export type PlaceSuggestionsResult = {
 }
 
 // Google's suggested UK addresses for what the customer has typed, e.g. "heath" -> "Heathrow Airport, …"
-export async function fetchPlaceSuggestions(text: string): Promise<PlaceSuggestionsResult> {
+// Pass areaBounds to suggest only places inside that area.
+export async function fetchPlaceSuggestions(text: string, areaBounds: AreaBounds | null = null): Promise<PlaceSuggestionsResult> {
   try {
     const isReady = await loadGoogleMaps()
     const google = getGoogle()
@@ -58,11 +113,15 @@ export async function fetchPlaceSuggestions(text: string): Promise<PlaceSuggesti
       sessionToken = new places.AutocompleteSessionToken()
     }
 
-    const result = await places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
+    const request: AutocompleteRequest = {
       input: text,
       sessionToken: sessionToken,
       includedRegionCodes: ['gb'],
-    })
+    }
+    if (areaBounds) {
+      request.locationRestriction = areaBounds
+    }
+    const result = await places.AutocompleteSuggestion.fetchAutocompleteSuggestions(request)
 
     const addresses: string[] = []
     for (const suggestion of result.suggestions) {

@@ -36,6 +36,8 @@ export function FixedPriceBookingPage() {
 
   // True while the browser is on its way to Stripe's payment page
   const [isOpeningPayment, setIsOpeningPayment] = useState(false)
+  // The drop-off the customer picked from the list (needed when the drop-off must be inside an area)
+  const [pickedDropoff, setPickedDropoff] = useState('')
 
   // Starting values: a pickup in two hours (the same default as the home page form)
   const defaultTime = getDefaultPickupTime()
@@ -46,12 +48,14 @@ export function FixedPriceBookingPage() {
     control,
     getValues,
     setValue,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<FixedPriceBookingValues>({
     resolver: zodResolver(fixedPriceBookingSchema),
     // No payment method yet: it is picked below once we know which ones the office has switched on
     defaultValues: {
-      pickup: '',
+      // Airport routes start with the airport as the pickup
+      pickup: draft?.fixedPickup ?? '',
       dropoff: '',
       date: defaultTime.date,
       pickupHour: defaultTime.hour,
@@ -109,10 +113,20 @@ export function FixedPriceBookingPage() {
   // The customer picked a suggested address: put it in the box
   function selectAddress(fieldName: 'pickup' | 'dropoff', address: string): void {
     setValue(fieldName, address, { shouldValidate: true, shouldDirty: true })
+    if (fieldName === 'dropoff') {
+      setPickedDropoff(address)
+    }
   }
 
   async function submitBooking(values: FixedPriceBookingValues): Promise<void> {
     if (!draft || !settings || blockingMessage !== '') {
+      return
+    }
+
+    // Inside an area (e.g. Central London) the drop-off must be one of the suggested addresses, not free text
+    const dropoffArea = draft.dropoffArea ?? ''
+    if (dropoffArea !== '' && values.dropoff !== pickedDropoff) {
+      setError('dropoff', { message: 'Choose the drop-off from the list (inside ' + draft.sourceName + ')' })
       return
     }
 
@@ -178,7 +192,13 @@ export function FixedPriceBookingPage() {
         <form onSubmit={handleSubmit(submitBooking)} noValidate className="order-2 space-y-4 lg:order-1">
           <SectionCard title="Your journey" description="Where should we collect you and where are you going?">
             <div className="space-y-3">
-              <FixedPriceRouteFields register={register} errors={errors} onAddressSelect={selectAddress} />
+              <FixedPriceRouteFields
+                register={register}
+                errors={errors}
+                onAddressSelect={selectAddress}
+                fixedPickup={draft.fixedPickup ?? ''}
+                dropoffArea={draft.dropoffArea ?? ''}
+              />
               <div className="grid gap-3 sm:grid-cols-2">
                 <DateField
                   id="fixed-price-date"

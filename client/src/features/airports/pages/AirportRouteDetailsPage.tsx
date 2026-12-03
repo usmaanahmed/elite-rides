@@ -186,6 +186,8 @@ function RouteDetails({ found }: RouteDetailsProps) {
             sourceName={route.name}
             backLink={buildAirportRouteLink(route.id)}
             vehicles={route.vehicles}
+            fixedPickup={airport.name}
+            dropoffArea={route.address}
           />
         </div>
         <aside className="lg:sticky lg:top-8">

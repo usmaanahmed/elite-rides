@@ -272,15 +272,41 @@ export async function importFixedPrices(rows: Record<string, unknown>[]): Promis
   return { addedCount: addedCount, errors: errors };
 }
 
+// Kya drop code address me poore lafz ki tarah maujood hai?
+// e.g. "bn1" "brighton bn1, uk" me milta hai, lekin "bn11 3ab" ya "n1" (jo "bn1" ke andar chhupa hai) me nahi
+function addressContainsDropCode(dropoffAddress: string, dropCode: string): boolean {
+  const escapedCode = dropCode.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp("(^|[^a-z0-9])" + escapedCode + "($|[^a-z0-9])");
+  return pattern.test(dropoffAddress);
+}
+
 // Fare engine (Phase 8) ke liye: ek route + vehicle ka fixed price dhoondo, na mile to null
+// Agar kai routes match hon to sab se lamba (sab se specific) drop code + pickup code jeetta hai
 export async function findFixedPrice(pickupAddress: string, dropoffAddress: string, vehicleId: string): Promise<number | null> {
   const normalizedPickupAddress = normalizePickupPostcode(pickupAddress);
   const normalizedDropoffAddress = dropoffAddress.toLowerCase();
 
   const candidates = await findFixedPricesByVehicle(vehicleId);
-  const match = candidates.find(
-    (candidate) => normalizedPickupAddress.includes(candidate.pickupPostcode) && normalizedDropoffAddress.includes(candidate.dropCode)
-  );
 
-  return match ? match.fare : null;
+  let bestMatch = null;
+  for (const candidate of candidates) {
+    const pickupMatches = normalizedPickupAddress.includes(candidate.pickupPostcode);
+    const dropoffMatches = addressContainsDropCode(normalizedDropoffAddress, candidate.dropCode);
+    if (!pickupMatches || !dropoffMatches) {
+      continue;
+    }
+
+    if (bestMatch === null) {
+      bestMatch = candidate;
+    } else if (candidate.dropCode.length > bestMatch.dropCode.length) {
+      bestMatch = candidate;
+    } else if (candidate.dropCode.length === bestMatch.dropCode.length && candidate.pickupPostcode.length > bestMatch.pickupPostcode.length) {
+      bestMatch = candidate;
+    }
+  }
+
+  if (bestMatch === null) {
+    return null;
+  }
+  return bestMatch.fare;
 }

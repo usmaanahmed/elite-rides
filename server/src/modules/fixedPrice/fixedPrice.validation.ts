@@ -4,7 +4,7 @@ import { z } from "zod";
 const MAX_FARE = 10000;
 
 const fare = z.coerce.number().min(0.01, "Fare must be more than £0").max(MAX_FARE, `Fare cannot be more than £${MAX_FARE}`);
-const pickupPostcode = z.string().trim().min(1, "Enter the pickup postcode").max(10, "Pickup postcode must be 10 characters or fewer");
+const pickupPostcode = z.string().trim().min(1, "Enter the pickup postcode");
 const dropCode = z.string().trim().min(1, "Enter the drop code").max(50, "Drop code must be 50 characters or fewer");
 
 // Edit form: ek hi row

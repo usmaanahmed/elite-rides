@@ -27,6 +27,11 @@ export type FixedPriceDraft = {
   backLink: string
   // The chosen vehicle with its price (the server checks the price again when booking)
   vehicle: FixedPriceVehicle
+  // Airport routes only: the airport name. The booking page fixes the pickup to it ("" = pickup is free)
+  fixedPickup?: string
+  // Airport routes only: the area of the route, e.g. "Central London".
+  // The drop-off can only be chosen inside this area ("" = drop-off is free)
+  dropoffArea?: string
 }
 
 export type FixedPricePaymentMethod = 'pay_card' | 'pay_cash'

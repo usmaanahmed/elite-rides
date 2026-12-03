@@ -13,6 +13,10 @@ type FixedPriceRouteFieldsProps = {
   errors: FieldErrors<FixedPriceBookingValues>
   // Called when the customer picks a suggested address (Google or a saved airport / station)
   onAddressSelect: (fieldName: AddressFieldName, address: string) => void
+  // Airport routes: the pickup is the airport and can't be changed ("" = customer types it)
+  fixedPickup: string
+  // Airport routes: the drop-off can only be chosen inside this area ("" = any address)
+  dropoffArea: string
 }
 
 // Every row in the route box is 60px tall
@@ -20,8 +24,8 @@ const ROW_HEIGHT = 60
 
 // The pickup and drop-off boxes in one card. Typing shows saved airports / stations
 // and Google's address suggestions under the box (same as the home page booking form).
-export function FixedPriceRouteFields({ register, errors, onAddressSelect }: FixedPriceRouteFieldsProps) {
-  const autocomplete = useAddressAutocomplete()
+export function FixedPriceRouteFields({ register, errors, onAddressSelect, fixedPickup, dropoffArea }: FixedPriceRouteFieldsProps) {
+  const autocomplete = useAddressAutocomplete(dropoffArea)
 
   const pickupError = errors.pickup?.message
   const dropoffError = errors.dropoff?.message
@@ -57,6 +61,14 @@ export function FixedPriceRouteFields({ register, errors, onAddressSelect }: Fix
     autocomplete.finishSelection()
   }
 
+  // Airport routes: the pickup is the airport, so it is shown but can't be typed in
+  const isPickupLocked = fixedPickup !== ''
+
+  let dropoffPlaceholder = 'Address or postcode'
+  if (dropoffArea !== '') {
+    dropoffPlaceholder = 'Search a street or postcode in the area'
+  }
+
   return (
     <div className="relative">
       <div className={`relative overflow-hidden rounded-2xl border bg-surface-muted transition focus-within:ring-4 ${borderClasses}`}>
@@ -66,19 +78,31 @@ export function FixedPriceRouteFields({ register, errors, onAddressSelect }: Fix
           className="pointer-events-none absolute bottom-[30px] left-[25px] top-[30px] z-10 border-l-[1.5px] border-dashed border-muted/40"
         />
 
-        <LocationRow
-          id="fixed-price-pickup"
-          label="Pickup"
-          marker="pickup"
-          placeholder="Address or postcode"
-          hasError={Boolean(pickupError)}
-          {...getAddressInputProps('pickup', 0)}
-        />
+        {isPickupLocked && (
+          <LocationRow
+            id="fixed-price-pickup"
+            label="Pickup"
+            marker="pickup"
+            readOnly
+            hasError={Boolean(pickupError)}
+            {...register('pickup')}
+          />
+        )}
+        {!isPickupLocked && (
+          <LocationRow
+            id="fixed-price-pickup"
+            label="Pickup"
+            marker="pickup"
+            placeholder="Address or postcode"
+            hasError={Boolean(pickupError)}
+            {...getAddressInputProps('pickup', 0)}
+          />
+        )}
         <LocationRow
           id="fixed-price-dropoff"
           label="Drop-off"
           marker="dropoff"
-          placeholder="Address or postcode"
+          placeholder={dropoffPlaceholder}
           hasError={Boolean(dropoffError)}
           showDivider
           {...getAddressInputProps('dropoff', 1)}
