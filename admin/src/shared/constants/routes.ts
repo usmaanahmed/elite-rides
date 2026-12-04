@@ -10,6 +10,8 @@ export const ROUTES = {
   stationRoutes: '/station-routes',
   ports: '/ports',
   portRoutes: '/port-routes',
+  cities: '/cities',
+  cityRoutes: '/city-routes',
   dropdownAddresses: '/dropdown-addresses',
   banAddresses: '/ban-addresses',
   congestionAddresses: '/congestion-addresses',

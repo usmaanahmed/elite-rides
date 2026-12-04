@@ -4,6 +4,8 @@ import { Types } from "mongoose";
 // Form se aane wali values (validation ke baad)
 export interface EventInput {
   name: string;
+  // Event ki Google Maps location
+  address: string;
   description: string;
 }
 

@@ -14,7 +14,11 @@ import {
   readPublicBlog,
   readPublicBlogs,
   readPublicBooking,
+  readPublicCities,
+  readPublicCity,
   readPublicDropdownAddresses,
+  readPublicEvent,
+  readPublicEvents,
   readPublicFaqs,
   readPublicPort,
   readPublicPorts,
@@ -38,6 +42,8 @@ router.get("/stations", readPublicStations);
 router.get("/stations/:id", readPublicStation);
 router.get("/ports", readPublicPorts);
 router.get("/ports/:id", readPublicPort);
+router.get("/cities", readPublicCities);
+router.get("/cities/:id", readPublicCity);
 router.get("/faqs", readPublicFaqs);
 router.get("/terms", readPublicTerms);
 router.get("/privacy-policy", readPublicPrivacyPolicy);
@@ -45,6 +51,8 @@ router.get("/blogs", readPublicBlogs);
 router.get("/blogs/:slug", readPublicBlog);
 router.get("/tours", readPublicTours);
 router.get("/tours/:id", readPublicTour);
+router.get("/events", readPublicEvents);
+router.get("/events/:id", readPublicEvent);
 router.post("/tour-bookings", validate(createTourBookingSchema), addPublicTourBooking);
 router.post("/fixed-price-bookings", validate(createFixedPriceBookingSchema), addPublicFixedPriceBooking);
 router.get("/dropdown-addresses", readPublicDropdownAddresses);

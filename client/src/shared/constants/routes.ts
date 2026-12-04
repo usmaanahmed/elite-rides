@@ -27,6 +27,8 @@ export const ROUTES = {
   portRouteDetails: '/port-routes/:routeId',
   // One tour: photos, description, vehicles with prices, date and time (build the link with buildTourLink)
   tourDetails: '/tours/:tourId',
+  // One event: photos, description and a map from the customer's pickup to the event (build the link with buildEventLink)
+  eventDetails: '/events/:eventId',
   // All published blogs
   blogs: '/blogs',
   // One blog (build the link with buildBlogLink)

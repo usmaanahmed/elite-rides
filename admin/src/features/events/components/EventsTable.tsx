@@ -43,6 +43,12 @@ export function EventsTable({ events, onEdit, onDelete }: EventsTableProps) {
       render: (row) => <span className="font-semibold text-ink">{row.name}</span>,
     },
     {
+      key: 'address',
+      header: 'Location',
+      getValue: (row) => row.address,
+      render: (row) => <span className="line-clamp-2 max-w-xs text-muted">{row.address || '—'}</span>,
+    },
+    {
       key: 'description',
       header: 'Description',
       getValue: (row) => row.description,

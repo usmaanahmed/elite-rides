@@ -7,6 +7,7 @@ import { BlogsPage } from './features/blogs/pages/BlogsPage'
 import { BookingConfirmationPage } from './features/booking/pages/BookingConfirmationPage'
 import { BookingDetailsPage } from './features/booking/pages/BookingDetailsPage'
 import { ChooseVehiclePage } from './features/booking/pages/ChooseVehiclePage'
+import { EventDetailsPage } from './features/events/pages/EventDetailsPage'
 import { FaqsPage } from './features/faqs/pages/FaqsPage'
 import { FixedPriceBookingPage } from './features/fixedPrice/pages/FixedPriceBookingPage'
 import { HomePage } from './features/home/pages/HomePage'
@@ -38,6 +39,7 @@ export const router = createBrowserRouter([
   { path: ROUTES.portRoutes, element: <PortRoutesPage /> },
   { path: ROUTES.portRouteDetails, element: <PortRouteDetailsPage /> },
   { path: ROUTES.tourDetails, element: <TourDetailsPage /> },
+  { path: ROUTES.eventDetails, element: <EventDetailsPage /> },
   { path: ROUTES.blogs, element: <BlogsPage /> },
   { path: ROUTES.blogDetails, element: <BlogDetailsPage /> },
   { path: ROUTES.faqs, element: <FaqsPage /> },

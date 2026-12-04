@@ -9,7 +9,11 @@ import {
   getPublicBlog,
   getPublicBlogs,
   getPublicBooking,
+  getPublicCities,
+  getPublicCity,
   getPublicDropdownAddresses,
+  getPublicEvent,
+  getPublicEvents,
   getPublicFaqs,
   getPublicQuote,
   getPublicSettings,
@@ -73,6 +77,18 @@ export async function readPublicPort(req: Request<{ id: string }>, res: Response
   res.json(port);
 }
 
+// GET /api/public/cities
+export async function readPublicCities(req: Request, res: Response) {
+  const cities = await getPublicCities();
+  res.json(cities);
+}
+
+// GET /api/public/cities/:id
+export async function readPublicCity(req: Request<{ id: string }>, res: Response) {
+  const city = await getPublicCity(req.params.id);
+  res.json(city);
+}
+
 // GET /api/public/faqs
 export async function readPublicFaqs(req: Request, res: Response) {
   const faqs = await getPublicFaqs();
@@ -95,6 +111,18 @@ export async function readPublicTours(req: Request, res: Response) {
 export async function readPublicTour(req: Request<{ id: string }>, res: Response) {
   const tour = await getPublicTour(req.params.id);
   res.json(tour);
+}
+
+// GET /api/public/events
+export async function readPublicEvents(req: Request, res: Response) {
+  const events = await getPublicEvents();
+  res.json(events);
+}
+
+// GET /api/public/events/:id
+export async function readPublicEvent(req: Request<{ id: string }>, res: Response) {
+  const event = await getPublicEvent(req.params.id);
+  res.json(event);
 }
 
 // POST /api/public/tour-bookings

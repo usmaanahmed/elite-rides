@@ -32,6 +32,7 @@ export type AreaBounds = {
 
 type AreaPlace = {
   viewport?: { toJSON: () => AreaBounds }
+  location?: { toJSON: () => { lat: number; lng: number } }
   displayName?: string | null
   formattedAddress?: string | null
 }
@@ -332,4 +333,45 @@ export async function addPostcodeToAddress(address: string): Promise<string> {
 // Call after the customer picks an address, so the next search starts a new Google session
 export function endPlacesSession(): void {
   sessionToken = null
+}
+
+// A point on the map
+export type MapPoint = {
+  lat: number
+  lng: number
+}
+
+// Addresses already looked up (an address -> its point), so Google is asked only once per address
+const pointByAddress = new Map<string, MapPoint | null>()
+
+// The map point of an address, e.g. "Wembley Stadium, London". Gives null if Google can't find it.
+export async function fetchAddressPoint(address: string): Promise<MapPoint | null> {
+  if (pointByAddress.has(address)) {
+    return pointByAddress.get(address) ?? null
+  }
+
+  try {
+    const isReady = await loadGoogleMaps()
+    const google = getGoogle()
+    if (!isReady || !google) {
+      return null
+    }
+
+    const places = (await google.maps.importLibrary('places')) as PlacesLibrary
+    const result = await places.Place.searchByText({
+      textQuery: address,
+      fields: ['location'],
+      maxResultCount: 1,
+    })
+
+    let point: MapPoint | null = null
+    if (result.places.length > 0 && result.places[0].location) {
+      point = result.places[0].location.toJSON()
+    }
+    pointByAddress.set(address, point)
+    return point
+  } catch (error) {
+    console.warn('Could not find the address on Google Maps:', error)
+    return null
+  }
 }

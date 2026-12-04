@@ -19,6 +19,8 @@ type FixedPriceRouteFieldsProps = {
   pickupArea: string
   // Airport routes: the drop-off can only be chosen inside this area ("" = any address)
   dropoffArea: string
+  // City routes: the drop-off is fixed and can't be changed ("" = customer chooses it)
+  fixedDropoff: string
 }
 
 // Every row in the route box is 60px tall
@@ -26,7 +28,7 @@ const ROW_HEIGHT = 60
 
 // The pickup and drop-off boxes in one card. Typing shows saved airports / stations
 // and Google's address suggestions under the box (same as the home page booking form).
-export function FixedPriceRouteFields({ register, errors, onAddressSelect, fixedPickup, pickupArea, dropoffArea }: FixedPriceRouteFieldsProps) {
+export function FixedPriceRouteFields({ register, errors, onAddressSelect, fixedPickup, pickupArea, dropoffArea, fixedDropoff }: FixedPriceRouteFieldsProps) {
   // Each box suggests only places inside its own area
   const autocomplete = useAddressAutocomplete('', { pickup: pickupArea, dropoff: dropoffArea }, ['pickup'])
 
@@ -67,6 +69,7 @@ export function FixedPriceRouteFields({ register, errors, onAddressSelect, fixed
   // Airport without an address: the pickup is the airport, so it is shown but can't be typed in.
   // Airport with an address: the customer searches inside the airport area instead.
   const isPickupLocked = fixedPickup !== '' && pickupArea === ''
+  const isDropoffLocked = fixedDropoff !== ''
 
   let pickupPlaceholder = 'Address or postcode'
   if (pickupArea !== '') {
@@ -107,15 +110,28 @@ export function FixedPriceRouteFields({ register, errors, onAddressSelect, fixed
             {...getAddressInputProps('pickup', 0)}
           />
         )}
-        <LocationRow
-          id="fixed-price-dropoff"
-          label="Drop-off"
-          marker="dropoff"
-          placeholder={dropoffPlaceholder}
-          hasError={Boolean(dropoffError)}
-          showDivider
-          {...getAddressInputProps('dropoff', 1)}
-        />
+        {isDropoffLocked && (
+          <LocationRow
+            id="fixed-price-dropoff"
+            label="Drop-off"
+            marker="dropoff"
+            readOnly
+            hasError={Boolean(dropoffError)}
+            showDivider
+            {...register('dropoff')}
+          />
+        )}
+        {!isDropoffLocked && (
+          <LocationRow
+            id="fixed-price-dropoff"
+            label="Drop-off"
+            marker="dropoff"
+            placeholder={dropoffPlaceholder}
+            hasError={Boolean(dropoffError)}
+            showDivider
+            {...getAddressInputProps('dropoff', 1)}
+          />
+        )}
       </div>
 
       {/* The list sits outside the route box (which clips its corners), just under the active row */}

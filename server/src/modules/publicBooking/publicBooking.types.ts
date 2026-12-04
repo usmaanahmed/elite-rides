@@ -120,6 +120,17 @@ export interface PublicTourVehicleResponse {
   price: number;
 }
 
+// Event jaisa website par dikhta hai
+export interface PublicEventResponse {
+  id: string;
+  name: string;
+  // Event ka Google Maps address (customer ko yahin drop kiya jaata hai)
+  address: string;
+  description: string;
+  // Photos ke links, e.g. ["/uploads/events/1700000000-123.jpg"]
+  imageUrls: string[];
+}
+
 // Tour jaisa website par dikhta hai
 export interface PublicTourResponse {
   id: string;
@@ -163,6 +174,29 @@ export interface PublicPortResponse {
   imageUrls: string[];
   // Is port ki saari routes
   routes: PublicPortRouteResponse[];
+}
+
+// City ki ek route jaisi website par dikhti hai (drop-off location aur har vehicle ki fixed price ke saath)
+export interface PublicCityRouteResponse {
+  id: string;
+  name: string;
+  // Drop-off location (Google Maps address)
+  address: string;
+  // Sirf wohi vehicles jin ki is route ke liye price set hai
+  vehicles: PublicFixedPriceVehicleResponse[];
+}
+
+// City jaisi website par dikhti hai
+export interface PublicCityResponse {
+  id: string;
+  name: string;
+  // City ki location (Google Maps address). Isi se route ka pickup shuru hota hai
+  address: string;
+  description: string;
+  // Photos ke links, e.g. ["/uploads/cities/1700000000-123.jpg"]
+  imageUrls: string[];
+  // Is city ki saari routes
+  routes: PublicCityRouteResponse[];
 }
 
 // Booking ke baad customer ko wapas jaane wali summary (thank-you page ke liye)

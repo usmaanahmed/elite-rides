@@ -11,6 +11,8 @@ export type EventImage = {
 export type EventItem = {
   id: string
   name: string
+  // Google Maps address of the event ("" for old events saved before locations existed)
+  address: string
   description: string
   images: EventImage[]
 }
@@ -18,6 +20,7 @@ export type EventItem = {
 // An event ready to be sent to the server
 export type NewEvent = {
   name: string
+  address: string
   description: string
   // Images picked from the computer (new files only)
   newImages: File[]
@@ -28,6 +31,7 @@ export type NewEvent = {
 // The values exactly as they sit in the Event form
 export type EventFormValues = {
   name: string
+  address: string
   description: string
   // Saved images that are kept (the admin can remove some of them)
   existingImages: EventImage[]

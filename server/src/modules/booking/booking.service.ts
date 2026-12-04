@@ -2,6 +2,8 @@
 import { randomBytes } from "crypto";
 import { isValidObjectId } from "mongoose";
 import { AppError } from "../../utils/AppError.js";
+import { getCityById } from "../city/city.service.js";
+import { getCityRouteById } from "../cityRoute/cityRoute.service.js";
 import { getAirportRouteById } from "../airportRoute/airportRoute.service.js";
 import { roundMoney } from "../../utils/roundMoney.js";
 import { recordCouponUsage } from "../coupon/coupon.service.js";
@@ -232,11 +234,26 @@ export async function createTourBooking(input: CreateTourBookingInput): Promise<
   return saveNewBooking(newBooking);
 }
 
-// Fixed price ki jagah (airport route, station route ya port route): uska naam aur har vehicle ki price
+// Fixed price ki jagah: uska naam aur har vehicle ki price.
+// pickup / dropoff sirf city route me bharte hain ("" = customer ka likha hua address use hota hai)
+interface FixedPriceSource {
+  name: string;
+  prices: { vehicleId: string; price: number }[];
+  pickup?: string;
+  dropoff?: string;
+}
+
+// Fixed price ki jagah (airport route, station route, port route ya city route)
 async function getFixedPriceSource(
   sourceType: FixedPriceSourceType,
   sourceId: string
-): Promise<{ name: string; prices: { vehicleId: string; price: number }[] }> {
+): Promise<FixedPriceSource> {
+  if (sourceType === "cityRoute") {
+    // City route me pickup (city ki location) aur drop-off (route ki location) admin ne tay ki hoti hain
+    const cityRoute = await getCityRouteById(sourceId);
+    const city = await getCityById(cityRoute.cityId);
+    return { name: cityRoute.name, prices: cityRoute.prices, pickup: city.address, dropoff: cityRoute.address };
+  }
   if (sourceType === "portRoute") {
     const portRoute = await getPortRouteById(sourceId);
     return { name: portRoute.name, prices: portRoute.prices };
@@ -275,9 +292,9 @@ export async function createFixedPriceBooking(input: CreateFixedPriceBookingInpu
     tripType: "one_way",
     tourId: "",
     tourName: "",
-    pickup: input.pickup,
+    pickup: source.pickup || input.pickup,
     via: [],
-    dropoff: input.dropoff,
+    dropoff: source.dropoff || input.dropoff,
     pickupDate: input.date,
     pickupTime: input.pickupTime,
     returnDate: "",

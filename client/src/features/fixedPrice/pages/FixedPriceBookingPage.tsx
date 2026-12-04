@@ -21,8 +21,10 @@ import { getDefaultPickupTime } from '../../booking/utils/getDefaultPickupTime'
 import { getTodayDateString } from '../../booking/utils/getTodayDateString'
 import { FixedPriceOrderSummary } from '../components/FixedPriceOrderSummary'
 import { FixedPriceRouteFields } from '../components/FixedPriceRouteFields'
+import { FixedPriceVehiclePicker } from '../components/FixedPriceVehiclePicker'
 import { useCreateFixedPriceBooking } from '../hooks/useCreateFixedPriceBooking'
 import { fixedPriceBookingSchema, type FixedPriceBookingValues } from '../schemas/fixedPriceBookingSchema'
+import type { FixedPriceVehicle } from '../types/fixedPrice'
 import { clearFixedPriceDraft, loadFixedPriceDraft } from '../utils/fixedPriceDraftStorage'
 
 // Generic booking page for anything that has a fixed price (airports now, other pages later).
@@ -40,6 +42,8 @@ export function FixedPriceBookingPage() {
   const [pickedDropoff, setPickedDropoff] = useState('')
   // Same for the pickup (needed when the pickup must be inside the airport area)
   const [pickedPickup, setPickedPickup] = useState('')
+  // The vehicle the customer has chosen (city routes let the customer change it on this page)
+  const [chosenVehicle, setChosenVehicle] = useState<FixedPriceVehicle | null>(draft ? draft.vehicle : null)
 
   // The pickup the box starts with: the airport name, or empty when the pickup must be searched in an area
   function getStartingPickup(): string {
@@ -70,7 +74,8 @@ export function FixedPriceBookingPage() {
       // Airport routes start with the airport as the pickup
       // (unless the airport has an area: then the customer searches inside it)
       pickup: getStartingPickup(),
-      dropoff: '',
+      // City routes have a fixed drop-off
+      dropoff: draft?.fixedDropoff ?? '',
       date: defaultTime.date,
       pickupHour: defaultTime.hour,
       pickupMinute: defaultTime.minute,
@@ -106,7 +111,8 @@ export function FixedPriceBookingPage() {
     )
   }
 
-  const vehicle = draft.vehicle
+  const vehicle = chosenVehicle ?? draft.vehicle
+  const vehicleOptions = draft.vehicleOptions ?? []
   const settings = settingsQuery.data
 
   let maxPassengers = vehicle.passengerCapacity
@@ -122,6 +128,17 @@ export function FixedPriceBookingPage() {
     blockingMessage = 'Online booking needs a customer account, which is coming soon. Please call us to book.'
   } else if (settings && !settings.cardPaymentAvailable && !settings.cashPaymentAvailable) {
     blockingMessage = 'Online booking is not available right now. Please call us to book.'
+  }
+
+  // The customer picked another vehicle: use its price and keep the passengers / bags inside its limits
+  function selectVehicle(newVehicle: FixedPriceVehicle): void {
+    setChosenVehicle(newVehicle)
+    if (Number(getValues('passengers')) > newVehicle.passengerCapacity) {
+      setValue('passengers', '1')
+    }
+    if (Number(getValues('luggage')) > newVehicle.luggageCapacity) {
+      setValue('luggage', '0')
+    }
   }
 
   // The customer picked a suggested address: put it in the box
@@ -158,7 +175,7 @@ export function FixedPriceBookingPage() {
       result = await createBookingMutation.mutateAsync({
         sourceType: draft.sourceType,
         sourceId: draft.sourceId,
-        vehicleId: draft.vehicle.vehicleId,
+        vehicleId: vehicle.vehicleId,
         date: values.date,
         pickupTime: `${values.pickupHour}:${values.pickupMinute}`,
         pickup: values.pickup,
@@ -213,6 +230,16 @@ export function FixedPriceBookingPage() {
     <BookingPageLayout title="Your booking" subtitle={`${draft.sourceName} · ${vehicle.vehicleName}`}>
       <div className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
         <form onSubmit={handleSubmit(submitBooking)} noValidate className="order-2 space-y-4 lg:order-1">
+          {vehicleOptions.length > 0 && (
+            <SectionCard title="Choose your vehicle" description="Fixed price for this journey.">
+              <FixedPriceVehiclePicker
+                vehicles={vehicleOptions}
+                selectedVehicleId={vehicle.vehicleId}
+                onSelect={selectVehicle}
+              />
+            </SectionCard>
+          )}
+
           <SectionCard title="Your journey" description="Where should we collect you and where are you going?">
             <div className="space-y-3">
               <FixedPriceRouteFields
@@ -222,6 +249,7 @@ export function FixedPriceBookingPage() {
                 fixedPickup={draft.fixedPickup ?? ''}
                 pickupArea={draft.pickupArea ?? ''}
                 dropoffArea={draft.dropoffArea ?? ''}
+                fixedDropoff={draft.fixedDropoff ?? ''}
               />
               <div className="grid gap-3 sm:grid-cols-2">
                 <DateField
@@ -340,7 +368,7 @@ export function FixedPriceBookingPage() {
         </form>
 
         <div className="order-1 lg:sticky lg:top-6 lg:order-2">
-          <FixedPriceOrderSummary draft={draft} />
+          <FixedPriceOrderSummary draft={{ ...draft, vehicle: vehicle }} />
         </div>
       </div>
     </BookingPageLayout>

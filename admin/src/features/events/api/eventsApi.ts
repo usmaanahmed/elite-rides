@@ -7,6 +7,7 @@ import { withFullImageUrls } from '../utils/withFullImageUrls'
 function buildFormData(event: NewEvent): FormData {
   const formData = new FormData()
   formData.append('name', event.name)
+  formData.append('address', event.address)
   formData.append('description', event.description)
 
   for (const file of event.newImages) {

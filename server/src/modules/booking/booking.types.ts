@@ -49,7 +49,7 @@ export interface CreateTourBookingInput {
 }
 
 // Fixed price kahan se aati hai. Nayi jagah (e.g. port) yahan aur booking.service ke getFixedPriceSource me jud sakti hai
-export type FixedPriceSourceType = "airportRoute" | "stationRoute" | "portRoute";
+export type FixedPriceSourceType = "airportRoute" | "stationRoute" | "portRoute" | "cityRoute";
 
 // Fixed price booking banane ki request (validation ke baad). Price frontend se nahi aati, server khud nikalta hai
 export interface CreateFixedPriceBookingInput {

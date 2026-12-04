@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 export const NAME_MAX_LENGTH = 100
+export const ADDRESS_MAX_LENGTH = 200
 export const DESCRIPTION_MAX_LENGTH = 1000
 // Same limits as the server
 export const MAX_IMAGES = 5
@@ -22,6 +23,12 @@ export const eventFormSchema = z
       .min(1, 'Enter the event name')
       .min(2, 'Event name must be at least 2 characters')
       .max(NAME_MAX_LENGTH, `Event name must be ${NAME_MAX_LENGTH} characters or fewer`),
+
+    address: z
+      .string()
+      .trim()
+      .min(1, 'Choose the event location')
+      .max(ADDRESS_MAX_LENGTH, `Address must be ${ADDRESS_MAX_LENGTH} characters or fewer`),
 
     description: z
       .string()

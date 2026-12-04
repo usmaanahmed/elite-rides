@@ -23,6 +23,10 @@ import { getAllDropdownAddresses } from "../dropdownAddress/dropdownAddress.serv
 import { createCheckoutSession, isCardPaymentReady } from "../payment/payment.service.js";
 import { getAllFaqs } from "../faq/faq.service.js";
 import { FaqGroupResponse } from "../faq/faq.types.js";
+import { getAllCities, getCityById } from "../city/city.service.js";
+import { CityResponse } from "../city/city.types.js";
+import { getAllCityRoutes } from "../cityRoute/cityRoute.service.js";
+import { CityRouteResponse } from "../cityRoute/cityRoute.types.js";
 import { getAllPorts, getPortById } from "../port/port.service.js";
 import { PortResponse } from "../port/port.types.js";
 import { getAllPortRoutes } from "../portRoute/portRoute.service.js";
@@ -39,6 +43,8 @@ import { getTerms } from "../terms/terms.service.js";
 import { TermsResponse } from "../terms/terms.types.js";
 import { getPrivacyPolicy } from "../privacyPolicy/privacyPolicy.service.js";
 import { PrivacyPolicyResponse } from "../privacyPolicy/privacyPolicy.types.js";
+import { getAllEvents, getEventById } from "../event/event.service.js";
+import { EventResponse } from "../event/event.types.js";
 import { getAllTours, getTourById, getTourPriceForVehicle } from "../tour/tour.service.js";
 import { TourResponse } from "../tour/tour.types.js";
 import { getAllVehicles } from "../vehicle/vehicle.service.js";
@@ -49,7 +55,10 @@ import {
   PublicAirportResponse,
   PublicAirportRouteResponse,
   PublicBookingResponse,
+  PublicCityResponse,
+  PublicCityRouteResponse,
   PublicDropdownAddressResponse,
+  PublicEventResponse,
   PublicFixedPriceVehicleResponse,
   PublicPortResponse,
   PublicPortRouteResponse,
@@ -332,6 +341,61 @@ export async function getPublicPort(id: string): Promise<PublicPortResponse> {
 }
 
 
+// City route ka woh hissa jo website ko chahiye (drop-off location aur vehicles ki prices)
+function toPublicCityRoute(route: CityRouteResponse, vehicles: VehicleResponse[]): PublicCityRouteResponse {
+  return {
+    id: route.id,
+    name: route.name,
+    address: route.address,
+    vehicles: buildFixedPriceVehicles(route.prices, vehicles),
+  };
+}
+
+// City ko us ki routes ke saath website ke format me badalta hai
+function toPublicCity(
+  city: CityResponse,
+  cityRoutes: CityRouteResponse[],
+  vehicles: VehicleResponse[]
+): PublicCityResponse {
+  const imageUrls: string[] = [];
+  for (const image of city.images) {
+    imageUrls.push(image.url);
+  }
+
+  // Sirf is city ki apni routes
+  const routes: PublicCityRouteResponse[] = [];
+  for (const route of cityRoutes) {
+    if (route.cityId === city.id) {
+      routes.push(toPublicCityRoute(route, vehicles));
+    }
+  }
+
+  return {
+    id: city.id,
+    name: city.name,
+    address: city.address,
+    description: city.description,
+    imageUrls: imageUrls,
+    routes: routes,
+  };
+}
+
+// Home page ke "City to city" section ke liye cities (naam, photos aur routes)
+export async function getPublicCities(): Promise<PublicCityResponse[]> {
+  const cities = await getAllCities();
+  const cityRoutes = await getAllCityRoutes();
+  const vehicles = await getAllVehicles();
+  return cities.map((city) => toPublicCity(city, cityRoutes, vehicles));
+}
+
+// City ke detail page ke liye ek city (na mile to 404)
+export async function getPublicCity(id: string): Promise<PublicCityResponse> {
+  const city = await getCityById(id);
+  const cityRoutes = await getAllCityRoutes();
+  const vehicles = await getAllVehicles();
+  return toPublicCity(city, cityRoutes, vehicles);
+}
+
 // Station route ka woh hissa jo website ko chahiye (address aur vehicles ki prices)
 function toPublicStationRoute(route: StationRouteResponse, vehicles: VehicleResponse[]): PublicStationRouteResponse {
   const imageUrls: string[] = [];
@@ -470,6 +534,40 @@ export async function getPublicTour(id: string): Promise<PublicTourResponse> {
   const tour = await getTourById(id);
   const vehicles = await getAllVehicles();
   return toPublicTour(tour, vehicles);
+}
+
+// Event ka woh hissa jo website ko chahiye (photos ke sirf links, file names nahi)
+function toPublicEvent(event: EventResponse): PublicEventResponse {
+  const imageUrls: string[] = [];
+  for (const image of event.images) {
+    imageUrls.push(image.url);
+  }
+
+  return {
+    id: event.id,
+    name: event.name,
+    address: event.address,
+    description: event.description,
+    imageUrls: imageUrls,
+  };
+}
+
+// Home page ke "Events" carousel ke liye events. Jin ki location set nahi, wo nahi dikhte
+export async function getPublicEvents(): Promise<PublicEventResponse[]> {
+  const events = await getAllEvents();
+  const publicEvents: PublicEventResponse[] = [];
+  for (const event of events) {
+    if (event.address !== "") {
+      publicEvents.push(toPublicEvent(event));
+    }
+  }
+  return publicEvents;
+}
+
+// Event ke detail page ke liye ek event (na mile to 404)
+export async function getPublicEvent(id: string): Promise<PublicEventResponse> {
+  const event = await getEventById(id);
+  return toPublicEvent(event);
 }
 
 // Website ke "Blogs" ke liye published blogs (content ke baghair)

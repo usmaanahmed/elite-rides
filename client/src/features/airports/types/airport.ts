@@ -34,6 +34,13 @@ export type AirportPerk = {
   icon: LucideIcon
 }
 
+// One step of "How it works" on the airport route page, e.g. "Choose your vehicle"
+export type AirportRouteStep = {
+  title: string
+  description: string
+  icon: LucideIcon
+}
+
 // The part of an airport, station or port that the photo gallery needs
 export type GalleryPlace = {
   name: string

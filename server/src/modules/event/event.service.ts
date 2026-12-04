@@ -22,6 +22,8 @@ function toEventResponse(event: EventRecord): EventResponse {
   return {
     id: event._id.toString(),
     name: event.name,
+    // Purane events me address save nahi hota, unke liye ""
+    address: event.address || "",
     description: event.description,
     images: images,
   };
@@ -37,6 +39,20 @@ async function deleteImageFiles(fileNames: string[]): Promise<void> {
 export async function getAllEvents(): Promise<EventResponse[]> {
   const events = await findAllEvents();
   return events.map((event) => toEventResponse(event as unknown as EventRecord));
+}
+
+// Ek event us ki id se (na mile to 404)
+export async function getEventById(id: string): Promise<EventResponse> {
+  if (!isValidObjectId(id)) {
+    throw new AppError("Event not found", 404);
+  }
+
+  const event = await findEventById(id);
+  if (!event) {
+    throw new AppError("Event not found", 404);
+  }
+
+  return toEventResponse(event as unknown as EventRecord);
 }
 
 // Naya event banao. newImageFileNames wo images hain jo multer ne save kar di hain
@@ -87,6 +103,7 @@ export async function updateEvent(
 
   const updatedEvent = await updateEventById(id, {
     name: input.name,
+    address: input.address,
     description: input.description,
     imageFileNames: allFileNames,
   });

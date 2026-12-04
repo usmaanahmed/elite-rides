@@ -14,7 +14,7 @@ export type FixedPriceVehicle = {
 }
 
 // Where the fixed price comes from. Add more here when other pages need it (the server needs the same type).
-export type FixedPriceSourceType = 'airportRoute' | 'stationRoute' | 'portRoute'
+export type FixedPriceSourceType = 'airportRoute' | 'stationRoute' | 'portRoute' | 'cityRoute'
 
 // What the customer chose on the airport / station page, kept in the browser until the booking is made
 export type FixedPriceDraft = {
@@ -35,6 +35,11 @@ export type FixedPriceDraft = {
   // Airport routes only: the area of the route, e.g. "Central London".
   // The drop-off can only be chosen inside this area ("" = drop-off is free)
   dropoffArea?: string
+  // City routes only: the drop-off location of the route. The booking page fixes the drop-off to it
+  fixedDropoff?: string
+  // City routes only: every vehicle of the route. The booking page lets the customer pick one of them
+  // (`vehicle` above is the one selected at the start)
+  vehicleOptions?: FixedPriceVehicle[]
 }
 
 export type FixedPricePaymentMethod = 'pay_card' | 'pay_cash'

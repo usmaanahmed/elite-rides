@@ -10,6 +10,7 @@ import { Modal } from '../../../shared/components/modals/Modal'
 import { useAddEvent, useEditEvent } from '../hooks/useEvents'
 import { eventFormSchema, DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH } from '../schemas/eventFormSchema'
 import type { EventItem, EventFormValues, NewEvent } from '../types/event'
+import { EventAddressInput } from './EventAddressInput'
 import { EventImagesInput } from './EventImagesInput'
 
 type EventModalProps = {
@@ -26,6 +27,7 @@ const FORM_ID = 'event-form'
 
 const emptyFormValues: EventFormValues = {
   name: '',
+  address: '',
   description: '',
   existingImages: [],
   newImages: [],
@@ -68,6 +70,7 @@ export function EventModal({ isOpen, onClose, eventToEdit, onSaved }: EventModal
     if (eventToEdit) {
       reset({
         name: eventToEdit.name,
+        address: eventToEdit.address,
         description: eventToEdit.description,
         existingImages: eventToEdit.images,
         newImages: [],
@@ -101,6 +104,7 @@ export function EventModal({ isOpen, onClose, eventToEdit, onSaved }: EventModal
   async function saveEvent(values: EventFormValues) {
     const eventData: NewEvent = {
       name: values.name,
+      address: values.address,
       description: values.description,
       newImages: values.newImages,
       removedImages: getRemovedImageNames(values),
@@ -130,7 +134,7 @@ export function EventModal({ isOpen, onClose, eventToEdit, onSaved }: EventModal
       isOpen={isOpen}
       onClose={handleClose}
       title={isEditing ? 'Edit event' : 'Add event'}
-      description="Event name, description and photos."
+      description="Event name, location on Google Maps, description and photos. Customers are driven to this location."
       footer={
         <FormModalFooter
           formId={FORM_ID}
@@ -156,6 +160,23 @@ export function EventModal({ isOpen, onClose, eventToEdit, onSaved }: EventModal
             maxLength={NAME_MAX_LENGTH}
             {...register('name')}
             hasError={!!errors.name}
+          />
+        </FormField>
+
+        <FormField label="Location (Google Map)" htmlFor="eventAddress" error={errors.address?.message}>
+          {/* Controller connects inputs that aren't a plain text box to the form */}
+          <Controller
+            name="address"
+            control={control}
+            render={({ field }) => (
+              <EventAddressInput
+                id="eventAddress"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                hasError={!!errors.address}
+              />
+            )}
           />
         </FormField>
 

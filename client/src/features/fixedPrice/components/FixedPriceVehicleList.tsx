@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router'
+import { COMPANY } from '../../../shared/constants/company'
 import { ROUTES } from '../../../shared/constants/routes'
 import type { FixedPriceSourceType, FixedPriceVehicle } from '../types/fixedPrice'
 import { saveFixedPriceDraft } from '../utils/fixedPriceDraftStorage'
@@ -52,15 +53,24 @@ export function FixedPriceVehicleList({
 
   return (
     <section id={sectionId} aria-labelledby={headingId} className="scroll-mt-8">
-      <h2 id={headingId} className="text-2xl font-semibold tracking-tight text-white">
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-bright">Fixed fares</p>
+      <h2 id={headingId} className="mt-2.5 text-2xl font-semibold tracking-[-0.02em] text-white sm:text-[28px]">
         Choose your vehicle
       </h2>
-      <p className="mt-2 text-sm text-white/55">Fixed prices for transfers to and from {sourceName}.</p>
+      <p className="mt-2 text-sm leading-relaxed text-white/55 sm:text-[15px]">
+        Prices for transfers to and from {sourceName}. The price you see is the price you pay.
+      </p>
 
       {vehicles.length === 0 ? (
-        <p className="mt-5 text-base text-white/50">Call us for prices of transfers from here.</p>
+        <div className="mt-6 rounded-3xl bg-white/3 p-6 text-sm text-white/60 ring-1 ring-white/10">
+          Prices for this transfer are on request.{' '}
+          <a href={COMPANY.phoneLink} className="font-semibold text-accent-bright transition-colors hover:text-white">
+            Call {COMPANY.phoneDisplay}
+          </a>{' '}
+          and we'll give you a fixed price.
+        </div>
       ) : (
-        <div className="mt-5 space-y-3">
+        <div className="mt-6 space-y-3">
           {vehicles.map((vehicle) => (
             <FixedPriceVehicleCard key={vehicle.vehicleId} vehicle={vehicle} onSelect={selectVehicle} />
           ))}

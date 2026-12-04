@@ -18,6 +18,8 @@ export const MAX_STATION_ROUTE_IMAGES = 5;
 export const MAX_PORT_IMAGES = 5;
 // Ek port route ki zyada se zyada itni images
 export const MAX_PORT_ROUTE_IMAGES = 5;
+// Ek city ki zyada se zyada itni images
+export const MAX_CITY_IMAGES = 5;
 // Ek event ki zyada se zyada itni images
 export const MAX_EVENT_IMAGES = 5;
 // Ek tour ki zyada se zyada itni images
@@ -51,6 +53,10 @@ fs.mkdirSync(portImagesFolder, { recursive: true });
 // Port route images is folder me jaengi: uploads/port-routes
 export const portRouteImagesFolder = path.join(env.uploadsFolder, "port-routes");
 fs.mkdirSync(portRouteImagesFolder, { recursive: true });
+
+// City images is folder me jaengi: uploads/cities
+export const cityImagesFolder = path.join(env.uploadsFolder, "cities");
+fs.mkdirSync(cityImagesFolder, { recursive: true });
 
 // Event images is folder me jaengi: uploads/events
 export const eventImagesFolder = path.join(env.uploadsFolder, "events");
@@ -130,6 +136,12 @@ export const uploadPortRouteImages = multer({
   storage: createStorage(portRouteImagesFolder),
   fileFilter: checkImageType,
   limits: { fileSize: MAX_IMAGE_SIZE_MB * 1024 * 1024, files: MAX_PORT_ROUTE_IMAGES },
+});
+
+export const uploadCityImages = multer({
+  storage: createStorage(cityImagesFolder),
+  fileFilter: checkImageType,
+  limits: { fileSize: MAX_IMAGE_SIZE_MB * 1024 * 1024, files: MAX_CITY_IMAGES },
 });
 
 export const uploadEventImages = multer({
