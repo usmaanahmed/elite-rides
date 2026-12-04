@@ -142,24 +142,49 @@ export async function fetchTerminalsInArea(areaBounds: AreaBounds): Promise<stri
       locationRestriction: areaBounds,
     })
 
-    const terminals: string[] = []
+    // One entry per terminal number ("Terminal 3"). Google gives the same terminal many times
+    // (bus stops, stations, other spellings), so the longest, clearest name is kept.
+    const bestNameByKey = new Map<string, { name: string; address: string }>()
     for (const place of result.places) {
       if (!place.displayName) {
         continue
       }
-      // Only real terminals, not parking, lounges or stations
-      const lowerName = place.displayName.toLowerCase()
-      const isTerminal = lowerName.includes('terminal') && !lowerName.includes('parking') && !lowerName.includes('lounge')
-      if (!isTerminal) {
+      const name = place.displayName
+      const lowerName = name.toLowerCase()
+      const isRealTerminal =
+        lowerName.includes('terminal') &&
+        !lowerName.includes('parking') &&
+        !lowerName.includes('lounge') &&
+        !lowerName.includes('station') &&
+        !lowerName.includes('stop')
+      if (!isRealTerminal) {
         continue
       }
-      let fullAddress = place.displayName
-      if (place.formattedAddress) {
-        fullAddress = `${place.displayName}, ${place.formattedAddress}`
+
+      // "Terminal 3" -> key "3". A terminal without a number is its own key.
+      const numberMatch = lowerName.match(/terminals*(d+)/)
+      let key = lowerName
+      if (numberMatch) {
+        key = numberMatch[1]
       }
-      if (!terminals.includes(fullAddress)) {
-        terminals.push(fullAddress)
+
+      const savedPlace = bestNameByKey.get(key)
+      if (!savedPlace || name.length > savedPlace.name.length) {
+        bestNameByKey.set(key, { name: name, address: place.formattedAddress ?? '' })
       }
+    }
+
+    const terminals: string[] = []
+    for (const place of bestNameByKey.values()) {
+      let fullAddress = place.name
+      // Google often repeats the name at the start of the address ("Terminal 5, Terminal 5, London ...")
+      const addressRepeatsName = place.address.toLowerCase().startsWith(place.name.toLowerCase())
+      if (place.address !== '' && addressRepeatsName) {
+        fullAddress = place.address
+      } else if (place.address !== '') {
+        fullAddress = `${place.name}, ${place.address}`
+      }
+      terminals.push(fullAddress)
     }
     terminalsByArea.set(cacheKey, terminals)
     return terminals

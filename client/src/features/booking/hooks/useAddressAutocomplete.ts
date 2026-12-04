@@ -64,6 +64,19 @@ function findMatchingPostcodes(allPostcodes: string[], text: string): string[] {
   return matches
 }
 
+// The area's terminals that match the typed text ("tw6 1ew" or "terminal 5"). With nothing typed, all of them.
+function findMatchingTerminals(allTerminals: string[], text: string): string[] {
+  const cleanText = text.replace(/s+/g, '').toLowerCase()
+  const matches: string[] = []
+
+  for (const terminal of allTerminals) {
+    if (terminal.replace(/s+/g, '').toLowerCase().includes(cleanText)) {
+      matches.push(terminal)
+    }
+  }
+  return matches
+}
+
 // Everything the address suggestion list needs: which box is open, what was typed,
 // the matching airports/stations from the admin panel, and Google's suggestions.
 // Pass limitToArea (e.g. "Central London, UK") to suggest only places inside that area.
@@ -172,10 +185,10 @@ export function useAddressAutocomplete(
   }
   // Inside an area the area's own postcode districts come first (filtered by what was typed), then Google's addresses
   if (isLimitedToArea && isOpen) {
-    // A box that lists terminals (the airport pickup) always shows all of them, then Google's addresses.
+    // A box that lists terminals (the airport pickup) shows the matching ones first, then Google's addresses.
     // Other boxes list the area's postcode districts first.
     if (showsTerminals) {
-      googleAddresses = [...areaTerminals, ...googleAddresses]
+      googleAddresses = [...findMatchingTerminals(areaTerminals, trimmedText), ...googleAddresses]
     } else {
       googleAddresses = [...findMatchingPostcodes(areaPostcodes, trimmedText), ...googleAddresses]
     }
