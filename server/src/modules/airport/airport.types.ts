@@ -4,6 +4,7 @@ import { Types } from "mongoose";
 // Form se aane wali values (validation ke baad)
 export interface AirportInput {
   name: string;
+  address: string;
 }
 
 // Edit form me purani images me se jo hatani hain, un ke file names

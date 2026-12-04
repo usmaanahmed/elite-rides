@@ -71,6 +71,8 @@ export interface PublicAirportRouteResponse {
 export interface PublicAirportResponse {
   id: string;
   name: string;
+  // Airport ka Google Maps address ("" ho sakta hai). Booking me pickup isi area tak limit hota hai
+  address: string;
   // Photos ke links, e.g. ["/uploads/airports/1700000000-123.jpg"] (pehli photo card par dikhti hai)
   imageUrls: string[];
   // Is airport ki saari routes

@@ -241,6 +241,7 @@ function toPublicAirport(
   return {
     id: airport.id,
     name: airport.name,
+    address: airport.address,
     imageUrls: imageUrls,
     routes: routes,
   };

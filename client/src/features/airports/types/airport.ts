@@ -19,6 +19,8 @@ export type PublicAirportRoute = {
 export type PublicAirport = {
   id: string
   name: string
+  // Google Maps address of the airport, e.g. "Heathrow Airport, UK" ("" if the office did not set it)
+  address: string
   // e.g. ["/uploads/airports/1700000000-123.jpg"] (use getFileUrl). Can be empty.
   imageUrls: string[]
   // All the routes of this airport

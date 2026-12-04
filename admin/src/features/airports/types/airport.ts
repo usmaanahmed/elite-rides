@@ -10,12 +10,15 @@ export type AirportImage = {
 export type Airport = {
   id: string
   name: string
+  // Google Maps address of the airport ("" if not set)
+  address: string
   images: AirportImage[]
 }
 
 // An airport ready to be sent to the server
 export type NewAirport = {
   name: string
+  address: string
   // Images picked from the computer (new files only)
   newImages: File[]
   // File names of saved images to delete (only used when editing)
@@ -25,6 +28,7 @@ export type NewAirport = {
 // The values exactly as they sit in the Airport form
 export type AirportFormValues = {
   name: string
+  address: string
   // Saved images that are kept (the admin can remove some of them)
   existingImages: AirportImage[]
   // Newly picked images that are not uploaded yet

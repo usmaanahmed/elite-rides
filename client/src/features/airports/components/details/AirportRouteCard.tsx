@@ -33,6 +33,7 @@ export function AirportRouteCard({ airport, route }: AirportRouteCardProps) {
         backLink={buildAirportLink(airport.id)}
         vehicles={route.vehicles}
         fixedPickup={airport.name}
+        pickupArea={airport.address}
         dropoffArea={route.address}
         sectionId={'fixed-price-vehicles-' + route.id}
       />

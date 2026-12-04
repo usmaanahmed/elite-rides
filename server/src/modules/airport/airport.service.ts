@@ -23,6 +23,8 @@ function toAirportResponse(airport: AirportRecord): AirportResponse {
   return {
     id: airport._id.toString(),
     name: airport.name,
+    // Purani airports me address save nahi hota, unke liye ""
+    address: airport.address || "",
     images: images,
   };
 }
@@ -101,6 +103,7 @@ export async function updateAirport(
 
   const updatedAirport = await updateAirportById(id, {
     name: input.name,
+    address: input.address,
     imageFileNames: allFileNames,
   });
   if (!updatedAirport) {

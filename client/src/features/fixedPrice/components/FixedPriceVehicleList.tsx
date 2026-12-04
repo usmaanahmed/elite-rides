@@ -13,6 +13,8 @@ type FixedPriceVehicleListProps = {
   vehicles: FixedPriceVehicle[]
   // Airport routes: the airport name (fixed pickup) and the route's area (drop-off must be inside it)
   fixedPickup?: string
+  // The airport's area: when set, the pickup must be chosen inside it
+  pickupArea?: string
   dropoffArea?: string
   // id of the section, only needed when one page shows several lists (e.g. the routes of an airport)
   sectionId?: string
@@ -27,6 +29,7 @@ export function FixedPriceVehicleList({
   backLink,
   vehicles,
   fixedPickup = '',
+  pickupArea = '',
   dropoffArea = '',
   sectionId = 'fixed-price-vehicles',
 }: FixedPriceVehicleListProps) {
@@ -41,6 +44,7 @@ export function FixedPriceVehicleList({
       backLink: backLink,
       vehicle: vehicle,
       fixedPickup: fixedPickup,
+      pickupArea: pickupArea,
       dropoffArea: dropoffArea,
     })
     navigate(ROUTES.fixedPriceBooking)

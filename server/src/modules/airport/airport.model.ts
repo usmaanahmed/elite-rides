@@ -4,6 +4,8 @@ import { model, Schema } from "mongoose";
 const airportSchema = new Schema(
   {
     name: { type: String, required: true, trim: true },
+    // Google Maps address of the airport (e.g. "Heathrow Airport, UK"). Pickup suggestions stay inside this area
+    address: { type: String, trim: true, default: "" },
     imageFileNames: { type: [String], default: [] },
   },
   { timestamps: true }

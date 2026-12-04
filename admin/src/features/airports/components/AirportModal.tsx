@@ -7,7 +7,7 @@ import { FormModalFooter } from '../../../shared/components/forms/FormModalFoote
 import { TextInput } from '../../../shared/components/inputs/TextInput'
 import { Modal } from '../../../shared/components/modals/Modal'
 import { useAddAirport, useEditAirport } from '../hooks/useAirports'
-import { airportFormSchema, NAME_MAX_LENGTH } from '../schemas/airportFormSchema'
+import { ADDRESS_MAX_LENGTH, airportFormSchema, NAME_MAX_LENGTH } from '../schemas/airportFormSchema'
 import type { Airport, AirportFormValues, NewAirport } from '../types/airport'
 import { AirportImagesInput } from './AirportImagesInput'
 
@@ -25,6 +25,7 @@ const FORM_ID = 'airport-form'
 
 const emptyFormValues: AirportFormValues = {
   name: '',
+  address: '',
   existingImages: [],
   newImages: [],
 }
@@ -59,6 +60,7 @@ export function AirportModal({ isOpen, onClose, airportToEdit, onSaved }: Airpor
     if (airportToEdit) {
       reset({
         name: airportToEdit.name,
+        address: airportToEdit.address,
         existingImages: airportToEdit.images,
         newImages: [],
       })
@@ -91,6 +93,7 @@ export function AirportModal({ isOpen, onClose, airportToEdit, onSaved }: Airpor
   async function saveAirport(values: AirportFormValues) {
     const airportData: NewAirport = {
       name: values.name,
+      address: values.address,
       newImages: values.newImages,
       removedImages: getRemovedImageNames(values),
     }
@@ -119,7 +122,7 @@ export function AirportModal({ isOpen, onClose, airportToEdit, onSaved }: Airpor
       isOpen={isOpen}
       onClose={handleClose}
       title={isEditing ? 'Edit airport' : 'Add airport'}
-      description="The airport name and its photos. Routes, addresses and prices are added on the Airport Routes page."
+      description="The airport name, its address on Google Maps (customers can only choose a pickup inside it) and its photos. Routes, addresses and prices are added on the Airport Routes page."
       footer={
         <FormModalFooter
           formId={FORM_ID}
@@ -145,6 +148,17 @@ export function AirportModal({ isOpen, onClose, airportToEdit, onSaved }: Airpor
             maxLength={NAME_MAX_LENGTH}
             {...register('name')}
             hasError={!!errors.name}
+          />
+        </FormField>
+
+        <FormField label="Address (Google Map)" htmlFor="airportAddress" error={errors.address?.message} isOptional>
+          <TextInput
+            id="airportAddress"
+            placeholder="e.g. Heathrow Airport, UK"
+            autoComplete="off"
+            maxLength={ADDRESS_MAX_LENGTH}
+            {...register('address')}
+            hasError={!!errors.address}
           />
         </FormField>
 

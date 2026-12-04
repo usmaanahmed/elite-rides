@@ -38,6 +38,19 @@ export function FixedPriceBookingPage() {
   const [isOpeningPayment, setIsOpeningPayment] = useState(false)
   // The drop-off the customer picked from the list (needed when the drop-off must be inside an area)
   const [pickedDropoff, setPickedDropoff] = useState('')
+  // Same for the pickup (needed when the pickup must be inside the airport area)
+  const [pickedPickup, setPickedPickup] = useState('')
+
+  // The pickup the box starts with: the airport name, or empty when the pickup must be searched in an area
+  function getStartingPickup(): string {
+    if (!draft || !draft.fixedPickup) {
+      return ''
+    }
+    if (draft.pickupArea) {
+      return ''
+    }
+    return draft.fixedPickup
+  }
 
   // Starting values: a pickup in two hours (the same default as the home page form)
   const defaultTime = getDefaultPickupTime()
@@ -55,7 +68,8 @@ export function FixedPriceBookingPage() {
     // No payment method yet: it is picked below once we know which ones the office has switched on
     defaultValues: {
       // Airport routes start with the airport as the pickup
-      pickup: draft?.fixedPickup ?? '',
+      // (unless the airport has an area: then the customer searches inside it)
+      pickup: getStartingPickup(),
       dropoff: '',
       date: defaultTime.date,
       pickupHour: defaultTime.hour,
@@ -115,11 +129,20 @@ export function FixedPriceBookingPage() {
     setValue(fieldName, address, { shouldValidate: true, shouldDirty: true })
     if (fieldName === 'dropoff') {
       setPickedDropoff(address)
+    } else {
+      setPickedPickup(address)
     }
   }
 
   async function submitBooking(values: FixedPriceBookingValues): Promise<void> {
     if (!draft || !settings || blockingMessage !== '') {
+      return
+    }
+
+    // Inside the airport area the pickup must be one of the suggested addresses too
+    const pickupArea = draft.pickupArea ?? ''
+    if (pickupArea !== '' && values.pickup !== pickedPickup) {
+      setError('pickup', { message: 'Choose the pickup from the list (inside ' + draft.fixedPickup + ')' })
       return
     }
 
@@ -197,6 +220,7 @@ export function FixedPriceBookingPage() {
                 errors={errors}
                 onAddressSelect={selectAddress}
                 fixedPickup={draft.fixedPickup ?? ''}
+                pickupArea={draft.pickupArea ?? ''}
                 dropoffArea={draft.dropoffArea ?? ''}
               />
               <div className="grid gap-3 sm:grid-cols-2">

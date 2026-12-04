@@ -15,6 +15,8 @@ type FixedPriceRouteFieldsProps = {
   onAddressSelect: (fieldName: AddressFieldName, address: string) => void
   // Airport routes: the pickup is the airport and can't be changed ("" = customer types it)
   fixedPickup: string
+  // Airport routes: the pickup can only be chosen inside this area ("" = the pickup stays the fixed airport name)
+  pickupArea: string
   // Airport routes: the drop-off can only be chosen inside this area ("" = any address)
   dropoffArea: string
 }
@@ -24,8 +26,9 @@ const ROW_HEIGHT = 60
 
 // The pickup and drop-off boxes in one card. Typing shows saved airports / stations
 // and Google's address suggestions under the box (same as the home page booking form).
-export function FixedPriceRouteFields({ register, errors, onAddressSelect, fixedPickup, dropoffArea }: FixedPriceRouteFieldsProps) {
-  const autocomplete = useAddressAutocomplete(dropoffArea)
+export function FixedPriceRouteFields({ register, errors, onAddressSelect, fixedPickup, pickupArea, dropoffArea }: FixedPriceRouteFieldsProps) {
+  // Each box suggests only places inside its own area
+  const autocomplete = useAddressAutocomplete('', { pickup: pickupArea, dropoff: dropoffArea })
 
   const pickupError = errors.pickup?.message
   const dropoffError = errors.dropoff?.message
@@ -61,8 +64,14 @@ export function FixedPriceRouteFields({ register, errors, onAddressSelect, fixed
     autocomplete.finishSelection()
   }
 
-  // Airport routes: the pickup is the airport, so it is shown but can't be typed in
-  const isPickupLocked = fixedPickup !== ''
+  // Airport without an address: the pickup is the airport, so it is shown but can't be typed in.
+  // Airport with an address: the customer searches inside the airport area instead.
+  const isPickupLocked = fixedPickup !== '' && pickupArea === ''
+
+  let pickupPlaceholder = 'Address or postcode'
+  if (pickupArea !== '') {
+    pickupPlaceholder = 'Search a terminal or place at the airport'
+  }
 
   let dropoffPlaceholder = 'Address or postcode'
   if (dropoffArea !== '') {
@@ -93,7 +102,7 @@ export function FixedPriceRouteFields({ register, errors, onAddressSelect, fixed
             id="fixed-price-pickup"
             label="Pickup"
             marker="pickup"
-            placeholder="Address or postcode"
+            placeholder={pickupPlaceholder}
             hasError={Boolean(pickupError)}
             {...getAddressInputProps('pickup', 0)}
           />

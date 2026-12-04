@@ -48,7 +48,9 @@ function findSavedAddresses(allAddresses: DropdownAddress[], text: string): Drop
 // the matching airports/stations from the admin panel, and Google's suggestions.
 // Pass limitToArea (e.g. "Central London, UK") to suggest only places inside that area.
 // Then the saved airports / stations are not shown either.
-export function useAddressAutocomplete(limitToArea: string = '') {
+// Pass areaByField (e.g. { pickup: "Heathrow Airport, UK", dropoff: "Bath, UK" }) to give a box its own area:
+// a box that is listed there uses its area, every other box uses limitToArea.
+export function useAddressAutocomplete(defaultArea: string = '', areaByField: Record<string, string> = {}) {
   const dropdownAddressesQuery = useDropdownAddresses()
   const [activeField, setActiveField] = useState<ActiveAddressField | null>(null)
   const [text, setText] = useState('')
@@ -57,6 +59,12 @@ export function useAddressAutocomplete(limitToArea: string = '') {
   const [areaBounds, setAreaBounds] = useState<AreaBounds | null>(null)
   // The area text the lookup has finished for
   const [lookedUpArea, setLookedUpArea] = useState('')
+
+  // The area for the box that is open right now
+  let limitToArea = defaultArea
+  if (activeField && areaByField[activeField.name] !== undefined) {
+    limitToArea = areaByField[activeField.name]
+  }
 
   const trimmedText = text.trim()
   const isOpen = activeField !== null
@@ -107,7 +115,7 @@ export function useAddressAutocomplete(limitToArea: string = '') {
     googleProblem = placeResults.problem
   }
   if (isLimitedToArea && isAreaLookupDone && areaBounds === null) {
-    googleProblem = 'Could not find the drop-off area on Google Maps. Please call us to book.'
+    googleProblem = 'Could not find this area on Google Maps. Please call us to book.'
   }
 
   // The customer clicked into an address box

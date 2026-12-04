@@ -7,6 +7,7 @@ import { withFullImageUrls } from '../utils/withFullImageUrls'
 function buildFormData(airport: NewAirport): FormData {
   const formData = new FormData()
   formData.append('name', airport.name)
+  formData.append('address', airport.address)
 
   for (const file of airport.newImages) {
     formData.append('images', file)

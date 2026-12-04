@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 export const NAME_MAX_LENGTH = 100
+export const ADDRESS_MAX_LENGTH = 200
 // Same limits as the server
 export const MAX_IMAGES = 5
 export const MAX_IMAGE_SIZE_MB = 2
@@ -20,6 +21,8 @@ export const airportFormSchema = z
       .min(1, 'Enter the airport name')
       .min(2, 'Airport name must be at least 2 characters')
       .max(NAME_MAX_LENGTH, `Airport name must be ${NAME_MAX_LENGTH} characters or fewer`),
+
+    address: z.string().trim().max(ADDRESS_MAX_LENGTH, `Address must be ${ADDRESS_MAX_LENGTH} characters or fewer`),
 
     existingImages: z.array(savedImageSchema),
 
