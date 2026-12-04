@@ -7,8 +7,9 @@ import { FormModalFooter } from '../../../shared/components/forms/FormModalFoote
 import { TextInput } from '../../../shared/components/inputs/TextInput'
 import { Modal } from '../../../shared/components/modals/Modal'
 import { useAddAirport, useEditAirport } from '../hooks/useAirports'
-import { ADDRESS_MAX_LENGTH, airportFormSchema, NAME_MAX_LENGTH } from '../schemas/airportFormSchema'
+import { airportFormSchema, NAME_MAX_LENGTH } from '../schemas/airportFormSchema'
 import type { Airport, AirportFormValues, NewAirport } from '../types/airport'
+import { AirportAddressInput } from './AirportAddressInput'
 import { AirportImagesInput } from './AirportImagesInput'
 
 type AirportModalProps = {
@@ -152,13 +153,19 @@ export function AirportModal({ isOpen, onClose, airportToEdit, onSaved }: Airpor
         </FormField>
 
         <FormField label="Address (Google Map)" htmlFor="airportAddress" error={errors.address?.message} isOptional>
-          <TextInput
-            id="airportAddress"
-            placeholder="e.g. Heathrow Airport, UK"
-            autoComplete="off"
-            maxLength={ADDRESS_MAX_LENGTH}
-            {...register('address')}
-            hasError={!!errors.address}
+          {/* Controller connects inputs that aren't a plain text box to the form */}
+          <Controller
+            name="address"
+            control={control}
+            render={({ field }) => (
+              <AirportAddressInput
+                id="airportAddress"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                hasError={!!errors.address}
+              />
+            )}
           />
         </FormField>
 
