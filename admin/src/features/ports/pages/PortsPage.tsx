@@ -12,7 +12,7 @@ import { usePorts, useDeletePort } from '../hooks/usePorts'
 import type { Port, PortFilterValues } from '../types/port'
 import { filterPorts } from '../utils/filterPorts'
 
-const emptyFilters: PortFilterValues = { name: '', address: '', images: 'all' }
+const emptyFilters: PortFilterValues = { name: '', images: 'all' }
 
 export function PortsPage() {
   // The ports from the server (React Query keeps it cached and up to date)
@@ -93,7 +93,7 @@ export function PortsPage() {
         <EmptyStateCard
           icon={Ship}
           title="No ports yet"
-          description="Add a port with its photos and Google Maps address."
+          description="Add a port with its name and photos. Then add its routes on the Port Routes page."
           action={
             <Button variant="secondary" icon={Plus} onClick={openAddModal}>
               Add port
@@ -120,7 +120,7 @@ export function PortsPage() {
     <>
       <PageHeader
         title="Ports"
-        description="Ports with their photos and location on Google Maps."
+        description="Ports with their photos. Routes, addresses and prices are set per route."
         actions={
           <Button icon={Plus} onClick={openAddModal}>
             Add port

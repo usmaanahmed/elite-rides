@@ -12,8 +12,12 @@ export const MAX_AIRPORT_IMAGES = 5;
 export const MAX_AIRPORT_ROUTE_IMAGES = 5;
 // Ek station ki zyada se zyada itni images
 export const MAX_STATION_IMAGES = 5;
+// Ek station route ki zyada se zyada itni images
+export const MAX_STATION_ROUTE_IMAGES = 5;
 // Ek port ki zyada se zyada itni images
 export const MAX_PORT_IMAGES = 5;
+// Ek port route ki zyada se zyada itni images
+export const MAX_PORT_ROUTE_IMAGES = 5;
 // Ek event ki zyada se zyada itni images
 export const MAX_EVENT_IMAGES = 5;
 // Ek tour ki zyada se zyada itni images
@@ -36,9 +40,17 @@ fs.mkdirSync(airportRouteImagesFolder, { recursive: true });
 export const stationImagesFolder = path.join(env.uploadsFolder, "stations");
 fs.mkdirSync(stationImagesFolder, { recursive: true });
 
+// Station route images is folder me jaengi: uploads/station-routes
+export const stationRouteImagesFolder = path.join(env.uploadsFolder, "station-routes");
+fs.mkdirSync(stationRouteImagesFolder, { recursive: true });
+
 // Port images is folder me jaengi: uploads/ports
 export const portImagesFolder = path.join(env.uploadsFolder, "ports");
 fs.mkdirSync(portImagesFolder, { recursive: true });
+
+// Port route images is folder me jaengi: uploads/port-routes
+export const portRouteImagesFolder = path.join(env.uploadsFolder, "port-routes");
+fs.mkdirSync(portRouteImagesFolder, { recursive: true });
 
 // Event images is folder me jaengi: uploads/events
 export const eventImagesFolder = path.join(env.uploadsFolder, "events");
@@ -102,10 +114,22 @@ export const uploadStationImages = multer({
   limits: { fileSize: MAX_IMAGE_SIZE_MB * 1024 * 1024, files: MAX_STATION_IMAGES },
 });
 
+export const uploadStationRouteImages = multer({
+  storage: createStorage(stationRouteImagesFolder),
+  fileFilter: checkImageType,
+  limits: { fileSize: MAX_IMAGE_SIZE_MB * 1024 * 1024, files: MAX_STATION_ROUTE_IMAGES },
+});
+
 export const uploadPortImages = multer({
   storage: createStorage(portImagesFolder),
   fileFilter: checkImageType,
   limits: { fileSize: MAX_IMAGE_SIZE_MB * 1024 * 1024, files: MAX_PORT_IMAGES },
+});
+
+export const uploadPortRouteImages = multer({
+  storage: createStorage(portRouteImagesFolder),
+  fileFilter: checkImageType,
+  limits: { fileSize: MAX_IMAGE_SIZE_MB * 1024 * 1024, files: MAX_PORT_ROUTE_IMAGES },
 });
 
 export const uploadEventImages = multer({

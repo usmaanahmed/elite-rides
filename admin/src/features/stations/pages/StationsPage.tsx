@@ -12,7 +12,7 @@ import { useStations, useDeleteStation } from '../hooks/useStations'
 import type { Station, StationFilterValues } from '../types/station'
 import { filterStations } from '../utils/filterStations'
 
-const emptyFilters: StationFilterValues = { name: '', address: '', images: 'all' }
+const emptyFilters: StationFilterValues = { name: '', images: 'all' }
 
 export function StationsPage() {
   // The stations from the server (React Query keeps it cached and up to date)
@@ -93,7 +93,7 @@ export function StationsPage() {
         <EmptyStateCard
           icon={TrainFront}
           title="No stations yet"
-          description="Add a station with its photos and Google Maps address."
+          description="Add a station with its name and photos. Then add its routes on the Station Routes page."
           action={
             <Button variant="secondary" icon={Plus} onClick={openAddModal}>
               Add station
@@ -120,7 +120,7 @@ export function StationsPage() {
     <>
       <PageHeader
         title="Stations"
-        description="Stations with their photos and location on Google Maps."
+        description="Stations with their photos. Routes, addresses and prices are set per route."
         actions={
           <Button icon={Plus} onClick={openAddModal}>
             Add station

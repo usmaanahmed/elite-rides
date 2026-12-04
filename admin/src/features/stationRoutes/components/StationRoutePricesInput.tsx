@@ -1,21 +1,21 @@
 import type { FieldErrors, UseFormRegister } from 'react-hook-form'
 import { TextInput } from '../../../shared/components/inputs/TextInput'
-import type { StationFormValues, StationPriceFormValue } from '../types/station'
+import type { StationRouteFormValues, StationRoutePriceFormValue } from '../types/stationRoute'
 
-type StationPricesInputProps = {
+type StationRoutePricesInputProps = {
   // One row for every vehicle (from the form)
-  rows: StationPriceFormValue[]
-  register: UseFormRegister<StationFormValues>
-  errors: FieldErrors<StationFormValues>
+  rows: StationRoutePriceFormValue[]
+  register: UseFormRegister<StationRouteFormValues>
+  errors: FieldErrors<StationRouteFormValues>
 }
 
-// One price box for each vehicle. Leave a box empty if that vehicle is not offered at this station.
-export function StationPricesInput({ rows, register, errors }: StationPricesInputProps) {
+// One price box for each vehicle. Leave a box empty if that vehicle is not offered on this route.
+export function StationRoutePricesInput({ rows, register, errors }: StationRoutePricesInputProps) {
   return (
     <div className="space-y-3">
       {rows.map((row, index) => {
         const priceError = errors.prices?.[index]?.price?.message
-        const inputId = `stationPrice-${row.vehicleId}`
+        const inputId = `routePrice-${row.vehicleId}`
 
         return (
           <div key={row.vehicleId} className="grid grid-cols-[1fr_9rem] items-start gap-3">

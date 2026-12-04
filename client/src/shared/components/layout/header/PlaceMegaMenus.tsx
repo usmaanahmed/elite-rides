@@ -3,8 +3,10 @@ import { usePublicAirports } from '../../../../features/airports/hooks/usePublic
 import { buildAirportLink } from '../../../../features/airports/utils/buildAirportLink'
 import { buildAirportMenuPlaces } from '../../../../features/airports/utils/buildAirportMenuPlaces'
 import { usePublicPorts } from '../../../../features/ports/hooks/usePublicPorts'
+import { buildPortMenuPlaces } from '../../../../features/ports/utils/buildPortMenuPlaces'
 import { buildPortLink } from '../../../../features/ports/utils/buildPortLink'
 import { usePublicStations } from '../../../../features/stations/hooks/usePublicStations'
+import { buildStationMenuPlaces } from '../../../../features/stations/utils/buildStationMenuPlaces'
 import { buildStationLink } from '../../../../features/stations/utils/buildStationLink'
 import { getFileUrl } from '../../../api/apiUrl'
 import { AIRPORTS_MENU_INFO, PORTS_MENU_INFO, STATIONS_MENU_INFO } from '../../../constants/navigation'
@@ -95,7 +97,7 @@ export function StationsMegaMenu({ onLinkClick }: PlaceMenuProps) {
   return (
     <PlaceMegaMenu
       info={STATIONS_MENU_INFO}
-      places={stationsQuery.data}
+      places={buildStationMenuPlaces(stationsQuery.data)}
       isLoading={stationsQuery.isPending}
       isError={stationsQuery.isError}
       itemName="stations"
@@ -111,7 +113,7 @@ export function PortsMegaMenu({ onLinkClick }: PlaceMenuProps) {
   return (
     <PlaceMegaMenu
       info={PORTS_MENU_INFO}
-      places={portsQuery.data}
+      places={buildPortMenuPlaces(portsQuery.data)}
       isLoading={portsQuery.isPending}
       isError={portsQuery.isError}
       itemName="ports"

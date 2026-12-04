@@ -1,20 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
-import { Controller, useForm, useWatch } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { Alert } from '../../../shared/components/feedback/Alert'
 import { FormField } from '../../../shared/components/forms/FormField'
 import { FormModalFooter } from '../../../shared/components/forms/FormModalFooter'
-import { TextArea } from '../../../shared/components/inputs/TextArea'
 import { TextInput } from '../../../shared/components/inputs/TextInput'
 import { Modal } from '../../../shared/components/modals/Modal'
-import { useVehicles } from '../../vehicles/hooks/useVehicles'
-import type { Vehicle } from '../../vehicles/types/vehicle'
 import { useAddPort, useEditPort } from '../hooks/usePorts'
-import { portFormSchema, DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH } from '../schemas/portFormSchema'
-import type { Port, PortFormValues, PortPrice, PortPriceFormValue, NewPort } from '../types/port'
+import { portFormSchema, NAME_MAX_LENGTH } from '../schemas/portFormSchema'
+import type { Port, PortFormValues, NewPort } from '../types/port'
 import { PortAddressInput } from './PortAddressInput'
 import { PortImagesInput } from './PortImagesInput'
-import { PortPricesInput } from './PortPricesInput'
 
 type PortModalProps = {
   isOpen: boolean
@@ -30,36 +26,9 @@ const FORM_ID = 'port-form'
 
 const emptyFormValues: PortFormValues = {
   name: '',
-  description: '',
   address: '',
-  prices: [],
   existingImages: [],
   newImages: [],
-}
-
-// One price row for every vehicle. A saved port fills in the prices it already has, the rest stay empty.
-function buildPriceRows(vehicles: Vehicle[], savedPrices: PortPrice[]): PortPriceFormValue[] {
-  const rows: PortPriceFormValue[] = []
-  for (const vehicle of vehicles) {
-    const savedPrice = savedPrices.find((item) => item.vehicleId === vehicle.id)
-    let priceText = ''
-    if (savedPrice) {
-      priceText = String(savedPrice.price)
-    }
-    rows.push({ vehicleId: vehicle.id, vehicleName: vehicle.name, price: priceText })
-  }
-  return rows
-}
-
-// Turns the price rows of the form into the list the server wants (only the vehicles that have a price)
-function buildPricesToSave(rows: PortPriceFormValue[]): PortPrice[] {
-  const prices: PortPrice[] = []
-  for (const row of rows) {
-    if (row.price !== '') {
-      prices.push({ vehicleId: row.vehicleId, price: Number(row.price) })
-    }
-  }
-  return prices
 }
 
 // One modal for both adding a new port and editing an existing one
@@ -83,35 +52,23 @@ export function PortModal({ isOpen, onClose, portToEdit, onSaved }: PortModalPro
 
   const addMutation = useAddPort()
   const editMutation = useEditPort()
-  const vehiclesQuery = useVehicles()
-  const vehicles = vehiclesQuery.data
 
   const isEditing = portToEdit !== null
 
-  // Read the description (for the character counter) and the price rows as they are typed
-  const watchedDescription = useWatch({ control, name: 'description' })
-  const priceRows = useWatch({ control, name: 'prices' })
-  let descriptionLength = 0
-  if (watchedDescription) {
-    descriptionLength = watchedDescription.length
-  }
-
   // Every time the modal opens, fill the form with the port being edited (or empty for a new one)
   useEffect(() => {
-    if (!isOpen || !vehicles) return
+    if (!isOpen) return
     if (portToEdit) {
       reset({
         name: portToEdit.name,
-        description: portToEdit.description,
         address: portToEdit.address,
-        prices: buildPriceRows(vehicles, portToEdit.prices),
         existingImages: portToEdit.images,
         newImages: [],
       })
     } else {
-      reset({ ...emptyFormValues, prices: buildPriceRows(vehicles, []) })
+      reset(emptyFormValues)
     }
-  }, [isOpen, portToEdit, vehicles, reset])
+  }, [isOpen, portToEdit, reset])
 
   function handleClose() {
     // Don't allow closing halfway through saving
@@ -137,9 +94,7 @@ export function PortModal({ isOpen, onClose, portToEdit, onSaved }: PortModalPro
   async function savePort(values: PortFormValues) {
     const portData: NewPort = {
       name: values.name,
-      description: values.description,
       address: values.address,
-      prices: buildPricesToSave(values.prices),
       newImages: values.newImages,
       removedImages: getRemovedImageNames(values),
     }
@@ -163,26 +118,12 @@ export function PortModal({ isOpen, onClose, portToEdit, onSaved }: PortModalPro
     }
   }
 
-  // Works out what the "Price per vehicle" part of the form should show
-  function renderPrices() {
-    if (vehiclesQuery.isPending) {
-      return <div className="h-24 animate-pulse rounded-xl bg-surface-muted" />
-    }
-    if (vehiclesQuery.isError) {
-      return <Alert variant="error" title="Vehicles could not be loaded" description={vehiclesQuery.error.message} />
-    }
-    if (vehiclesQuery.data.length === 0) {
-      return <Alert variant="error" title="Add a vehicle first" description="Port prices are set per vehicle." />
-    }
-    return <PortPricesInput rows={priceRows ?? []} register={register} errors={errors} />
-  }
-
   return (
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
       title={isEditing ? 'Edit port' : 'Add port'}
-      description="Port details, photos, its location on Google Maps and the price for each vehicle."
+      description="The port name, its address on Google Maps (customers can only choose a pickup inside it) and its photos. Routes, addresses and prices are added on the Port Routes page."
       footer={
         <FormModalFooter
           formId={FORM_ID}
@@ -203,7 +144,7 @@ export function PortModal({ isOpen, onClose, portToEdit, onSaved }: PortModalPro
         <FormField label="Port name" htmlFor="portName" error={errors.name?.message}>
           <TextInput
             id="portName"
-            placeholder="e.g. Southampton Cruise Terminal"
+            placeholder="e.g. Southampton Port"
             autoComplete="off"
             maxLength={NAME_MAX_LENGTH}
             {...register('name')}
@@ -211,26 +152,7 @@ export function PortModal({ isOpen, onClose, portToEdit, onSaved }: PortModalPro
           />
         </FormField>
 
-        <FormField
-          label="Description"
-          htmlFor="portDescription"
-          error={errors.description?.message}
-          isOptional
-          labelExtra={
-            <span className={`text-xs tabular-nums ${descriptionLength > DESCRIPTION_MAX_LENGTH ? 'text-danger' : 'text-muted'}`}>
-              {descriptionLength} / {DESCRIPTION_MAX_LENGTH}
-            </span>
-          }
-        >
-          <TextArea
-            id="portDescription"
-            placeholder="e.g. Terminals, pickup points, parking details"
-            {...register('description')}
-            hasError={!!errors.description}
-          />
-        </FormField>
-
-        <FormField label="Address (Google Map)" htmlFor="portAddress" error={errors.address?.message}>
+        <FormField label="Address (Google Map)" htmlFor="portAddress" error={errors.address?.message} isOptional>
           {/* Controller connects inputs that aren't a plain text box to the form */}
           <Controller
             name="address"
@@ -248,6 +170,7 @@ export function PortModal({ isOpen, onClose, portToEdit, onSaved }: PortModalPro
         </FormField>
 
         <FormField label="Images" htmlFor="portImages" error={errors.newImages?.message} isOptional>
+          {/* Controller connects inputs that aren't a plain text box to the form */}
           <Controller
             name="newImages"
             control={control}
@@ -268,11 +191,6 @@ export function PortModal({ isOpen, onClose, portToEdit, onSaved }: PortModalPro
               />
             )}
           />
-        </FormField>
-
-        <FormField label="Price per vehicle" htmlFor="portPrices" isOptional>
-          <div id="portPrices">{renderPrices()}</div>
-          <p className="mt-2 text-xs text-muted">Leave a vehicle empty if it is not offered at this port.</p>
         </FormField>
       </form>
     </Modal>

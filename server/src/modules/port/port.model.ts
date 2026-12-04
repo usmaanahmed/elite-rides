@@ -1,24 +1,12 @@
-// Port ka database structure (Mongoose schema)
+// Port ka database structure (Mongoose schema). Address, description aur prices ab routes me hain
 import { model, Schema } from "mongoose";
-
-// Ek vehicle ki is port ke liye price
-const portPriceSchema = new Schema(
-  {
-    vehicleId: { type: String, required: true },
-    price: { type: Number, required: true },
-  },
-  { _id: false }
-);
 
 const portSchema = new Schema(
   {
     name: { type: String, required: true, trim: true },
-    description: { type: String, default: "", trim: true },
-    // Google se chuna hua address
-    address: { type: String, required: true, trim: true },
+    // Google Maps address of the port (e.g. "Southampton Port, UK"). Pickup suggestions stay inside this area
+    address: { type: String, trim: true, default: "" },
     imageFileNames: { type: [String], default: [] },
-    // Har vehicle ki is port par price (jis vehicle ki price nahi, wo is port par offer nahi hoti)
-    prices: { type: [portPriceSchema], default: [] },
   },
   { timestamps: true }
 );

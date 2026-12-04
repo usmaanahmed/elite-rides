@@ -1,4 +1,4 @@
-import { ExternalLink, ImageOff, SquarePen, Trash2 } from 'lucide-react'
+import { ImageOff, SquarePen, Trash2 } from 'lucide-react'
 import { IconButton } from '../../../shared/components/buttons/IconButton'
 import { DataTable, type DataTableColumn } from '../../../shared/components/tables/DataTable'
 import type { Port } from '../types/port'
@@ -7,11 +7,6 @@ type PortsTableProps = {
   ports: Port[]
   onEdit: (port: Port) => void
   onDelete: (port: Port) => void
-}
-
-// A link that opens the address in Google Maps (no API key needed)
-function getGoogleMapsLink(address: string): string {
-  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address)
 }
 
 // All ports as a searchable, sortable table
@@ -46,35 +41,6 @@ export function PortsTable({ ports, onEdit, onDelete }: PortsTableProps) {
       header: 'Port name',
       getValue: (row) => row.name,
       render: (row) => <span className="font-semibold text-ink">{row.name}</span>,
-    },
-    {
-      key: 'description',
-      header: 'Description',
-      getValue: (row) => row.description,
-      render: (row) => <span className="line-clamp-2 max-w-xs text-muted">{row.description || '—'}</span>,
-    },
-    {
-      key: 'address',
-      header: 'Address',
-      getValue: (row) => row.address,
-      render: (row) => (
-        <a
-          href={getGoogleMapsLink(row.address)}
-          target="_blank"
-          rel="noreferrer"
-          title="Open in Google Maps"
-          className="inline-flex max-w-xs items-start gap-1.5 text-accent-ink hover:underline"
-        >
-          <span>{row.address}</span>
-          <ExternalLink className="mt-0.5 size-3.5 shrink-0" strokeWidth={2} />
-        </a>
-      ),
-    },
-    {
-      key: 'prices',
-      header: 'Vehicles priced',
-      getValue: (row) => row.prices.length,
-      render: (row) => <span className="text-muted">{row.prices.length} priced</span>,
     },
     {
       key: 'action',

@@ -87,6 +87,51 @@ export async function fetchAreaBounds(areaAddress: string): Promise<AreaBounds |
   }
 }
 
+// Postcodes already looked up (an area rectangle -> its postcodes), so the free postcode service is asked only once per area
+const postcodesByArea = new Map<string, string[]>()
+
+// The postcode service never looks further than 2 km and gives at most 100 postcodes per call
+const POSTCODE_SEARCH_RADIUS_METERS = 2000
+const POSTCODE_SEARCH_LIMIT = 100
+
+// All UK postcodes inside an area (e.g. every postcode of "Central London"), nearest to the middle first.
+// Uses the free postcodes.io service. Gives an empty list if it fails.
+export async function fetchPostcodesInArea(areaBounds: AreaBounds): Promise<string[]> {
+  const cacheKey = `${areaBounds.north},${areaBounds.south},${areaBounds.east},${areaBounds.west}`
+  const savedPostcodes = postcodesByArea.get(cacheKey)
+  if (savedPostcodes) {
+    return savedPostcodes
+  }
+
+  const centerLatitude = (areaBounds.north + areaBounds.south) / 2
+  const centerLongitude = (areaBounds.east + areaBounds.west) / 2
+  const url =
+    `https://api.postcodes.io/postcodes?lon=${centerLongitude}&lat=${centerLatitude}` +
+    `&radius=${POSTCODE_SEARCH_RADIUS_METERS}&limit=${POSTCODE_SEARCH_LIMIT}`
+
+  try {
+    const response = await fetch(url)
+    const data = (await response.json()) as {
+      result: { postcode: string; latitude: number; longitude: number }[] | null
+    }
+
+    const postcodes: string[] = []
+    for (const place of data.result ?? []) {
+      // Keep only postcodes really inside the area rectangle
+      const isInsideLatitude = place.latitude <= areaBounds.north && place.latitude >= areaBounds.south
+      const isInsideLongitude = place.longitude <= areaBounds.east && place.longitude >= areaBounds.west
+      if (isInsideLatitude && isInsideLongitude) {
+        postcodes.push(place.postcode)
+      }
+    }
+    postcodesByArea.set(cacheKey, postcodes)
+    return postcodes
+  } catch (error) {
+    console.warn('Could not get the postcodes of this area:', error)
+    return []
+  }
+}
+
 // Google bills one "session" from the first letter typed until an address is chosen
 let sessionToken: object | null = null
 // Remembers Google's prediction for each suggested text, so we can ask for its postcode when it is picked

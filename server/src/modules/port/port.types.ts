@@ -1,18 +1,10 @@
 // Port module ke TypeScript types
 import { Types } from "mongoose";
 
-// Ek vehicle ki is port ke liye price, e.g. { vehicleId: "abc", price: 60 }
-export interface PortPrice {
-  vehicleId: string;
-  price: number;
-}
-
 // Form se aane wali values (validation ke baad)
 export interface PortInput {
   name: string;
-  description: string;
   address: string;
-  prices: PortPrice[];
 }
 
 // Edit form me purani images me se jo hatani hain, un ke file names

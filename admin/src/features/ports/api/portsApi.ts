@@ -7,10 +7,7 @@ import { withFullImageUrls } from '../utils/withFullImageUrls'
 function buildFormData(port: NewPort): FormData {
   const formData = new FormData()
   formData.append('name', port.name)
-  formData.append('description', port.description)
   formData.append('address', port.address)
-  // The prices go as one piece of JSON text, the server reads them back into a list
-  formData.append('prices', JSON.stringify(port.prices))
 
   for (const file of port.newImages) {
     formData.append('images', file)

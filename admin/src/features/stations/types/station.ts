@@ -6,37 +6,19 @@ export type StationImage = {
   url: string
 }
 
-// The price of one vehicle at a station, as saved on the server
-export type StationPrice = {
-  vehicleId: string
-  price: number
-}
-
-// One vehicle row in the station form. The price is kept as text while the admin types ("" = not offered here).
-export type StationPriceFormValue = {
-  vehicleId: string
-  vehicleName: string
-  price: string
-}
-
-// A station as saved on the server
+// A station as saved on the server (its address, description and prices live in its routes)
 export type Station = {
   id: string
   name: string
-  description: string
-  // Address chosen from Google suggestions
+  // Google Maps address of the station ("" if not set)
   address: string
-  prices: StationPrice[]
   images: StationImage[]
 }
 
 // A station ready to be sent to the server
 export type NewStation = {
   name: string
-  description: string
   address: string
-  // Only the vehicles that have a price
-  prices: StationPrice[]
   // Images picked from the computer (new files only)
   newImages: File[]
   // File names of saved images to delete (only used when editing)
@@ -46,9 +28,7 @@ export type NewStation = {
 // The values exactly as they sit in the Station form
 export type StationFormValues = {
   name: string
-  description: string
   address: string
-  prices: StationPriceFormValue[]
   // Saved images that are kept (the admin can remove some of them)
   existingImages: StationImage[]
   // Newly picked images that are not uploaded yet
@@ -61,6 +41,5 @@ export type StationImagesFilter = 'all' | 'with-images' | 'without-images'
 // The values in the filter bar above the table
 export type StationFilterValues = {
   name: string
-  address: string
   images: StationImagesFilter
 }

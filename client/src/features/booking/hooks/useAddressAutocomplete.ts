@@ -3,6 +3,7 @@ import {
   endPlacesSession,
   fetchAreaBounds,
   fetchPlaceSuggestions,
+  fetchPostcodesInArea,
   type AreaBounds,
 } from '../../../shared/google/googlePlaces'
 import type { DropdownAddress } from '../types/publicApi'
@@ -44,6 +45,24 @@ function findSavedAddresses(allAddresses: DropdownAddress[], text: string): Drop
   return matches
 }
 
+const MAX_POSTCODES_SHOWN = 30
+
+// The area's postcodes that match the typed text ("sw1a" finds "SW1A 1AA"). Spaces and capitals don't matter.
+function findMatchingPostcodes(allPostcodes: string[], text: string): string[] {
+  const cleanText = text.replace(/\s+/g, '').toLowerCase()
+  const matches: string[] = []
+
+  for (const postcode of allPostcodes) {
+    if (matches.length >= MAX_POSTCODES_SHOWN) {
+      break
+    }
+    if (postcode.replace(/\s+/g, '').toLowerCase().includes(cleanText)) {
+      matches.push(postcode)
+    }
+  }
+  return matches
+}
+
 // Everything the address suggestion list needs: which box is open, what was typed,
 // the matching airports/stations from the admin panel, and Google's suggestions.
 // Pass limitToArea (e.g. "Central London, UK") to suggest only places inside that area.
@@ -59,6 +78,8 @@ export function useAddressAutocomplete(defaultArea: string = '', areaByField: Re
   const [areaBounds, setAreaBounds] = useState<AreaBounds | null>(null)
   // The area text the lookup has finished for
   const [lookedUpArea, setLookedUpArea] = useState('')
+  // All postcodes inside the area (e.g. every postcode of the chosen sector)
+  const [areaPostcodes, setAreaPostcodes] = useState<string[]>([])
 
   // The area for the box that is open right now
   let limitToArea = defaultArea
@@ -103,6 +124,19 @@ export function useAddressAutocomplete(defaultArea: string = '', areaByField: Re
     return () => clearTimeout(timer)
   }, [trimmedText, isOpen, isLimitedToArea, isAreaLookupDone, areaBounds])
 
+  // Every postcode inside the area (only for boxes limited to an area)
+  useEffect(() => {
+    if (!isLimitedToArea || !isAreaLookupDone || areaBounds === null) {
+      setAreaPostcodes([])
+      return
+    }
+    async function loadPostcodes(bounds: AreaBounds) {
+      const postcodes = await fetchPostcodesInArea(bounds)
+      setAreaPostcodes(postcodes)
+    }
+    loadPostcodes(areaBounds)
+  }, [isLimitedToArea, isAreaLookupDone, areaBounds])
+
   let savedAddresses: DropdownAddress[] = []
   if (dropdownAddressesQuery.data && !isLimitedToArea) {
     savedAddresses = findSavedAddresses(dropdownAddressesQuery.data, trimmedText)
@@ -113,6 +147,11 @@ export function useAddressAutocomplete(defaultArea: string = '', areaByField: Re
   if (placeResults.forText === trimmedText && trimmedText.length >= MIN_LETTERS_FOR_GOOGLE) {
     googleAddresses = placeResults.addresses
     googleProblem = placeResults.problem
+  }
+  // Inside an area the area's own postcodes come first (filtered by what was typed), then Google's addresses
+  if (isLimitedToArea && isOpen) {
+    const matchingPostcodes = findMatchingPostcodes(areaPostcodes, trimmedText)
+    googleAddresses = [...matchingPostcodes, ...googleAddresses]
   }
   if (isLimitedToArea && isAreaLookupDone && areaBounds === null) {
     googleProblem = 'Could not find this area on Google Maps. Please call us to book.'

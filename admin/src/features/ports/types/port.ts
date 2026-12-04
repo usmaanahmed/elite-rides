@@ -6,37 +6,19 @@ export type PortImage = {
   url: string
 }
 
-// The price of one vehicle at a port, as saved on the server
-export type PortPrice = {
-  vehicleId: string
-  price: number
-}
-
-// One vehicle row in the port form. The price is kept as text while the admin types ("" = not offered here).
-export type PortPriceFormValue = {
-  vehicleId: string
-  vehicleName: string
-  price: string
-}
-
-// A port as saved on the server
+// A port as saved on the server (its address, description and prices live in its routes)
 export type Port = {
   id: string
   name: string
-  description: string
-  // Address chosen from Google suggestions
+  // Google Maps address of the port ("" if not set)
   address: string
-  prices: PortPrice[]
   images: PortImage[]
 }
 
 // A port ready to be sent to the server
 export type NewPort = {
   name: string
-  description: string
   address: string
-  // Only the vehicles that have a price
-  prices: PortPrice[]
   // Images picked from the computer (new files only)
   newImages: File[]
   // File names of saved images to delete (only used when editing)
@@ -46,9 +28,7 @@ export type NewPort = {
 // The values exactly as they sit in the Port form
 export type PortFormValues = {
   name: string
-  description: string
   address: string
-  prices: PortPriceFormValue[]
   // Saved images that are kept (the admin can remove some of them)
   existingImages: PortImage[]
   // Newly picked images that are not uploaded yet
@@ -61,6 +41,5 @@ export type PortImagesFilter = 'all' | 'with-images' | 'without-images'
 // The values in the filter bar above the table
 export type PortFilterValues = {
   name: string
-  address: string
   images: PortImagesFilter
 }

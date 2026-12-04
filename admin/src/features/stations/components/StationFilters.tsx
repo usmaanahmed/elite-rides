@@ -16,23 +16,17 @@ const IMAGE_OPTIONS: SelectOption[] = [
   { value: 'without-images', label: 'Without images' },
 ]
 
-// The filter bar above the stations table: name, address and images
+// The filter bar above the stations table: name and images
 export function StationFilters({ filters, onChange, onClear }: StationFiltersProps) {
-  const hasActiveFilter = filters.name !== '' || filters.address !== '' || filters.images !== 'all'
+  const hasActiveFilter = filters.name !== '' || filters.images !== 'all'
 
   return (
-    <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_12rem_auto] lg:items-center">
+    <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_12rem_auto] lg:items-center">
       <TextInput
         aria-label="Filter by station name"
         placeholder="Filter by name"
         value={filters.name}
         onChange={(event) => onChange({ ...filters, name: event.target.value })}
-      />
-      <TextInput
-        aria-label="Filter by address"
-        placeholder="Filter by address"
-        value={filters.address}
-        onChange={(event) => onChange({ ...filters, address: event.target.value })}
       />
       <SelectInput
         aria-label="Filter by images"

@@ -70,7 +70,7 @@ export function FixedPriceRouteFields({ register, errors, onAddressSelect, fixed
 
   let pickupPlaceholder = 'Address or postcode'
   if (pickupArea !== '') {
-    pickupPlaceholder = 'Search a terminal or place at the airport'
+    pickupPlaceholder = 'Search a terminal or place at the pickup location'
   }
 
   let dropoffPlaceholder = 'Address or postcode'

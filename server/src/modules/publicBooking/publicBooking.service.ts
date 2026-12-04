@@ -25,8 +25,12 @@ import { getAllFaqs } from "../faq/faq.service.js";
 import { FaqGroupResponse } from "../faq/faq.types.js";
 import { getAllPorts, getPortById } from "../port/port.service.js";
 import { PortResponse } from "../port/port.types.js";
+import { getAllPortRoutes } from "../portRoute/portRoute.service.js";
+import { PortRouteResponse } from "../portRoute/portRoute.types.js";
 import { getAllStations, getStationById } from "../station/station.service.js";
 import { StationResponse } from "../station/station.types.js";
+import { getAllStationRoutes } from "../stationRoute/stationRoute.service.js";
+import { StationRouteResponse } from "../stationRoute/stationRoute.types.js";
 import { createQuote } from "../quote/quote.service.js";
 import { QuoteInput, QuoteResponse } from "../quote/quote.types.js";
 import { getSettings } from "../setting/setting.service.js";
@@ -48,8 +52,10 @@ import {
   PublicDropdownAddressResponse,
   PublicFixedPriceVehicleResponse,
   PublicPortResponse,
+  PublicPortRouteResponse,
   PublicSettingsResponse,
   PublicStationResponse,
+  PublicStationRouteResponse,
   PublicTourResponse,
   PublicTourVehicleResponse,
   PublicVehicleResponse,
@@ -178,7 +184,7 @@ export async function getPublicVehicles(): Promise<PublicVehicleResponse[]> {
 }
 
 // Airport ka woh hissa jo website ko chahiye (photos ke sirf links, file names nahi)
-// Vehicles ki apni tarteeb me, sirf wohi jin ki is jagah (airport / station) ke liye price set hai
+// Vehicles ki apni tarteeb me, sirf wohi jin ki is jagah (airport / station / port) ke liye price set hai
 function buildFixedPriceVehicles(
   prices: { vehicleId: string; price: number }[],
   vehicles: VehicleResponse[]
@@ -263,64 +269,128 @@ export async function getPublicAirport(id: string): Promise<PublicAirportRespons
   return toPublicAirport(airport, airportRoutes, vehicles);
 }
 
-// Station ka woh hissa jo website ko chahiye (photos ke sirf links, file names nahi)
-function toPublicStation(station: StationResponse, vehicles: VehicleResponse[]): PublicStationResponse {
+
+// Port route ka woh hissa jo website ko chahiye (address aur vehicles ki prices)
+function toPublicPortRoute(route: PortRouteResponse, vehicles: VehicleResponse[]): PublicPortRouteResponse {
   const imageUrls: string[] = [];
-  for (const image of station.images) {
+  for (const image of route.images) {
     imageUrls.push(image.url);
   }
+
   return {
-    id: station.id,
-    name: station.name,
-    description: station.description,
-    address: station.address,
+    id: route.id,
+    name: route.name,
+    description: route.description,
+    address: route.address,
     imageUrls: imageUrls,
-    vehicles: buildFixedPriceVehicles(station.prices, vehicles),
+    vehicles: buildFixedPriceVehicles(route.prices, vehicles),
   };
 }
 
-// Port ka woh hissa jo website ko chahiye (photos ke sirf links, file names nahi)
-function toPublicPort(port: PortResponse, vehicles: VehicleResponse[]): PublicPortResponse {
+// Port ko us ki routes ke saath website ke format me badalta hai
+function toPublicPort(
+  port: PortResponse,
+  portRoutes: PortRouteResponse[],
+  vehicles: VehicleResponse[]
+): PublicPortResponse {
   const imageUrls: string[] = [];
   for (const image of port.images) {
     imageUrls.push(image.url);
   }
+
+  // Sirf is port ki apni routes
+  const routes: PublicPortRouteResponse[] = [];
+  for (const route of portRoutes) {
+    if (route.portId === port.id) {
+      routes.push(toPublicPortRoute(route, vehicles));
+    }
+  }
+
   return {
     id: port.id,
     name: port.name,
-    description: port.description,
     address: port.address,
     imageUrls: imageUrls,
-    vehicles: buildFixedPriceVehicles(port.prices, vehicles),
+    routes: routes,
   };
 }
 
-// Home page ke "Ports" section ke liye ports (naam, address, photos aur vehicles ki prices)
+// Home page ke "Ports" section ke liye ports (naam, photos aur routes)
 export async function getPublicPorts(): Promise<PublicPortResponse[]> {
   const ports = await getAllPorts();
+  const portRoutes = await getAllPortRoutes();
   const vehicles = await getAllVehicles();
-  return ports.map((port) => toPublicPort(port, vehicles));
+  return ports.map((port) => toPublicPort(port, portRoutes, vehicles));
 }
 
 // Port ke detail page ke liye ek port (na mile to 404)
 export async function getPublicPort(id: string): Promise<PublicPortResponse> {
   const port = await getPortById(id);
+  const portRoutes = await getAllPortRoutes();
   const vehicles = await getAllVehicles();
-  return toPublicPort(port, vehicles);
+  return toPublicPort(port, portRoutes, vehicles);
 }
 
-// Home page ke "Stations" section ke liye train stations (naam, address, photos aur vehicles ki prices)
+
+// Station route ka woh hissa jo website ko chahiye (address aur vehicles ki prices)
+function toPublicStationRoute(route: StationRouteResponse, vehicles: VehicleResponse[]): PublicStationRouteResponse {
+  const imageUrls: string[] = [];
+  for (const image of route.images) {
+    imageUrls.push(image.url);
+  }
+
+  return {
+    id: route.id,
+    name: route.name,
+    description: route.description,
+    address: route.address,
+    imageUrls: imageUrls,
+    vehicles: buildFixedPriceVehicles(route.prices, vehicles),
+  };
+}
+
+// Station ko us ki routes ke saath website ke format me badalta hai
+function toPublicStation(
+  station: StationResponse,
+  stationRoutes: StationRouteResponse[],
+  vehicles: VehicleResponse[]
+): PublicStationResponse {
+  const imageUrls: string[] = [];
+  for (const image of station.images) {
+    imageUrls.push(image.url);
+  }
+
+  // Sirf is station ki apni routes
+  const routes: PublicStationRouteResponse[] = [];
+  for (const route of stationRoutes) {
+    if (route.stationId === station.id) {
+      routes.push(toPublicStationRoute(route, vehicles));
+    }
+  }
+
+  return {
+    id: station.id,
+    name: station.name,
+    address: station.address,
+    imageUrls: imageUrls,
+    routes: routes,
+  };
+}
+
+// Home page ke "Stations" section ke liye stations (naam, photos aur routes)
 export async function getPublicStations(): Promise<PublicStationResponse[]> {
   const stations = await getAllStations();
+  const stationRoutes = await getAllStationRoutes();
   const vehicles = await getAllVehicles();
-  return stations.map((station) => toPublicStation(station, vehicles));
+  return stations.map((station) => toPublicStation(station, stationRoutes, vehicles));
 }
 
 // Station ke detail page ke liye ek station (na mile to 404)
 export async function getPublicStation(id: string): Promise<PublicStationResponse> {
   const station = await getStationById(id);
+  const stationRoutes = await getAllStationRoutes();
   const vehicles = await getAllVehicles();
-  return toPublicStation(station, vehicles);
+  return toPublicStation(station, stationRoutes, vehicles);
 }
 
 // Home page ke "FAQ" section ke liye sawal aur jawab
@@ -503,7 +573,7 @@ export async function createPublicTourBooking(input: CreateTourBookingInput): Pr
   };
 }
 
-// Customer ki fixed price booking (airport, station ya port). Price server khud nikalta hai (createFixedPriceBooking ke andar)
+// Customer ki fixed price booking (airport route, station route ya port route). Price server khud nikalta hai (createFixedPriceBooking ke andar)
 export async function createPublicFixedPriceBooking(input: CreateFixedPriceBookingInput): Promise<CreatePublicBookingResponse> {
   const settings = await getSettings();
 

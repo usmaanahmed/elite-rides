@@ -1,21 +1,21 @@
 import type { FieldErrors, UseFormRegister } from 'react-hook-form'
 import { TextInput } from '../../../shared/components/inputs/TextInput'
-import type { PortFormValues, PortPriceFormValue } from '../types/port'
+import type { PortRouteFormValues, PortRoutePriceFormValue } from '../types/portRoute'
 
-type PortPricesInputProps = {
+type PortRoutePricesInputProps = {
   // One row for every vehicle (from the form)
-  rows: PortPriceFormValue[]
-  register: UseFormRegister<PortFormValues>
-  errors: FieldErrors<PortFormValues>
+  rows: PortRoutePriceFormValue[]
+  register: UseFormRegister<PortRouteFormValues>
+  errors: FieldErrors<PortRouteFormValues>
 }
 
-// One price box for each vehicle. Leave a box empty if that vehicle is not offered at this port.
-export function PortPricesInput({ rows, register, errors }: PortPricesInputProps) {
+// One price box for each vehicle. Leave a box empty if that vehicle is not offered on this route.
+export function PortRoutePricesInput({ rows, register, errors }: PortRoutePricesInputProps) {
   return (
     <div className="space-y-3">
       {rows.map((row, index) => {
         const priceError = errors.prices?.[index]?.price?.message
-        const inputId = `portPrice-${row.vehicleId}`
+        const inputId = `routePrice-${row.vehicleId}`
 
         return (
           <div key={row.vehicleId} className="grid grid-cols-[1fr_9rem] items-start gap-3">

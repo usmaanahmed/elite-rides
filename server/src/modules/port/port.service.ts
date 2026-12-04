@@ -4,7 +4,7 @@ import path from "path";
 import { portImagesFolder, MAX_PORT_IMAGES } from "../../middlewares/upload.js";
 import { AppError } from "../../utils/AppError.js";
 import { deleteFile } from "../../utils/deleteFile.js";
-import { getAllVehicles } from "../vehicle/vehicle.service.js";
+import { deleteRoutesOfPort } from "../portRoute/portRoute.service.js";
 import {
   createPort as savePort,
   deletePortById,
@@ -23,29 +23,10 @@ function toPortResponse(port: PortRecord): PortResponse {
   return {
     id: port._id.toString(),
     name: port.name,
-    description: port.description,
-    address: port.address,
-    // Purani ports me prices nahi hoti, to khali list
-    prices: (port.prices ?? []).map((item) => ({ vehicleId: item.vehicleId, price: item.price })),
+    // Purani ports me address save nahi hota, unke liye ""
+    address: port.address || "",
     images: images,
   };
-}
-
-// Har price ki vehicle mojood honi chahiye, aur ek vehicle ki price do baar nahi
-async function checkPrices(input: PortInput): Promise<void> {
-  const vehicles = await getAllVehicles();
-  const usedVehicleIds: string[] = [];
-
-  for (const item of input.prices) {
-    const vehicleExists = vehicles.some((vehicle) => vehicle.id === item.vehicleId);
-    if (!vehicleExists) {
-      throw new AppError("prices: One of the vehicles no longer exists. Reload the page and try again.", 400);
-    }
-    if (usedVehicleIds.includes(item.vehicleId)) {
-      throw new AppError("prices: A vehicle can only have one price", 400);
-    }
-    usedVehicleIds.push(item.vehicleId);
-  }
 }
 
 // Disk se images delete karta hai (file names ki list do)
@@ -77,7 +58,6 @@ export async function getPortById(id: string): Promise<PortResponse> {
 // Nayi port banao. newImageFileNames wo images hain jo multer ne save kar di hain
 export async function createPort(input: PortInput, newImageFileNames: string[]): Promise<PortResponse> {
   try {
-    await checkPrices(input);
     const port = await savePort({ ...input, imageFileNames: newImageFileNames });
     return toPortResponse(port.toObject() as unknown as PortRecord);
   } catch (error) {
@@ -104,13 +84,6 @@ export async function updatePort(
     throw new AppError("Port not found", 404);
   }
 
-  try {
-    await checkPrices(input);
-  } catch (error) {
-    await deleteImageFiles(newImageFileNames);
-    throw error;
-  }
-
   // Sirf wohi images hatao jo is port ki apni hain
   const removedFileNames: string[] = [];
   const keptFileNames: string[] = [];
@@ -130,9 +103,7 @@ export async function updatePort(
 
   const updatedPort = await updatePortById(id, {
     name: input.name,
-    description: input.description,
     address: input.address,
-    prices: input.prices,
     imageFileNames: allFileNames,
   });
   if (!updatedPort) {
@@ -144,7 +115,7 @@ export async function updatePort(
   return toPortResponse(updatedPort as unknown as PortRecord);
 }
 
-// Port aur us ki saari images delete karo
+// Port, us ki saari images aur saari routes delete karo
 export async function deletePort(id: string): Promise<void> {
   if (!isValidObjectId(id)) {
     throw new AppError("Port not found", 404);
@@ -155,5 +126,6 @@ export async function deletePort(id: string): Promise<void> {
     throw new AppError("Port not found", 404);
   }
 
+  await deleteRoutesOfPort(id);
   await deleteImageFiles(deletedPort.imageFileNames);
 }

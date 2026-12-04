@@ -1,20 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
-import { Controller, useForm, useWatch } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { Alert } from '../../../shared/components/feedback/Alert'
 import { FormField } from '../../../shared/components/forms/FormField'
 import { FormModalFooter } from '../../../shared/components/forms/FormModalFooter'
-import { TextArea } from '../../../shared/components/inputs/TextArea'
 import { TextInput } from '../../../shared/components/inputs/TextInput'
 import { Modal } from '../../../shared/components/modals/Modal'
-import { useVehicles } from '../../vehicles/hooks/useVehicles'
-import type { Vehicle } from '../../vehicles/types/vehicle'
 import { useAddStation, useEditStation } from '../hooks/useStations'
-import { stationFormSchema, DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH } from '../schemas/stationFormSchema'
-import type { Station, StationFormValues, StationPrice, StationPriceFormValue, NewStation } from '../types/station'
+import { stationFormSchema, NAME_MAX_LENGTH } from '../schemas/stationFormSchema'
+import type { Station, StationFormValues, NewStation } from '../types/station'
 import { StationAddressInput } from './StationAddressInput'
 import { StationImagesInput } from './StationImagesInput'
-import { StationPricesInput } from './StationPricesInput'
 
 type StationModalProps = {
   isOpen: boolean
@@ -30,36 +26,9 @@ const FORM_ID = 'station-form'
 
 const emptyFormValues: StationFormValues = {
   name: '',
-  description: '',
   address: '',
-  prices: [],
   existingImages: [],
   newImages: [],
-}
-
-// One price row for every vehicle. A saved station fills in the prices it already has, the rest stay empty.
-function buildPriceRows(vehicles: Vehicle[], savedPrices: StationPrice[]): StationPriceFormValue[] {
-  const rows: StationPriceFormValue[] = []
-  for (const vehicle of vehicles) {
-    const savedPrice = savedPrices.find((item) => item.vehicleId === vehicle.id)
-    let priceText = ''
-    if (savedPrice) {
-      priceText = String(savedPrice.price)
-    }
-    rows.push({ vehicleId: vehicle.id, vehicleName: vehicle.name, price: priceText })
-  }
-  return rows
-}
-
-// Turns the price rows of the form into the list the server wants (only the vehicles that have a price)
-function buildPricesToSave(rows: StationPriceFormValue[]): StationPrice[] {
-  const prices: StationPrice[] = []
-  for (const row of rows) {
-    if (row.price !== '') {
-      prices.push({ vehicleId: row.vehicleId, price: Number(row.price) })
-    }
-  }
-  return prices
 }
 
 // One modal for both adding a new station and editing an existing one
@@ -83,35 +52,23 @@ export function StationModal({ isOpen, onClose, stationToEdit, onSaved }: Statio
 
   const addMutation = useAddStation()
   const editMutation = useEditStation()
-  const vehiclesQuery = useVehicles()
-  const vehicles = vehiclesQuery.data
 
   const isEditing = stationToEdit !== null
 
-  // Read the description (for the character counter) and the price rows as they are typed
-  const watchedDescription = useWatch({ control, name: 'description' })
-  const priceRows = useWatch({ control, name: 'prices' })
-  let descriptionLength = 0
-  if (watchedDescription) {
-    descriptionLength = watchedDescription.length
-  }
-
   // Every time the modal opens, fill the form with the station being edited (or empty for a new one)
   useEffect(() => {
-    if (!isOpen || !vehicles) return
+    if (!isOpen) return
     if (stationToEdit) {
       reset({
         name: stationToEdit.name,
-        description: stationToEdit.description,
         address: stationToEdit.address,
-        prices: buildPriceRows(vehicles, stationToEdit.prices),
         existingImages: stationToEdit.images,
         newImages: [],
       })
     } else {
-      reset({ ...emptyFormValues, prices: buildPriceRows(vehicles, []) })
+      reset(emptyFormValues)
     }
-  }, [isOpen, stationToEdit, vehicles, reset])
+  }, [isOpen, stationToEdit, reset])
 
   function handleClose() {
     // Don't allow closing halfway through saving
@@ -137,9 +94,7 @@ export function StationModal({ isOpen, onClose, stationToEdit, onSaved }: Statio
   async function saveStation(values: StationFormValues) {
     const stationData: NewStation = {
       name: values.name,
-      description: values.description,
       address: values.address,
-      prices: buildPricesToSave(values.prices),
       newImages: values.newImages,
       removedImages: getRemovedImageNames(values),
     }
@@ -163,26 +118,12 @@ export function StationModal({ isOpen, onClose, stationToEdit, onSaved }: Statio
     }
   }
 
-  // Works out what the "Price per vehicle" part of the form should show
-  function renderPrices() {
-    if (vehiclesQuery.isPending) {
-      return <div className="h-24 animate-pulse rounded-xl bg-surface-muted" />
-    }
-    if (vehiclesQuery.isError) {
-      return <Alert variant="error" title="Vehicles could not be loaded" description={vehiclesQuery.error.message} />
-    }
-    if (vehiclesQuery.data.length === 0) {
-      return <Alert variant="error" title="Add a vehicle first" description="Station prices are set per vehicle." />
-    }
-    return <StationPricesInput rows={priceRows ?? []} register={register} errors={errors} />
-  }
-
   return (
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
       title={isEditing ? 'Edit station' : 'Add station'}
-      description="Station details, photos, its location on Google Maps and the price for each vehicle."
+      description="The station name, its address on Google Maps (customers can only choose a pickup inside it) and its photos. Routes, addresses and prices are added on the Station Routes page."
       footer={
         <FormModalFooter
           formId={FORM_ID}
@@ -203,7 +144,7 @@ export function StationModal({ isOpen, onClose, stationToEdit, onSaved }: Statio
         <FormField label="Station name" htmlFor="stationName" error={errors.name?.message}>
           <TextInput
             id="stationName"
-            placeholder="e.g. London Paddington Station"
+            placeholder="e.g. London Euston Station"
             autoComplete="off"
             maxLength={NAME_MAX_LENGTH}
             {...register('name')}
@@ -211,26 +152,7 @@ export function StationModal({ isOpen, onClose, stationToEdit, onSaved }: Statio
           />
         </FormField>
 
-        <FormField
-          label="Description"
-          htmlFor="stationDescription"
-          error={errors.description?.message}
-          isOptional
-          labelExtra={
-            <span className={`text-xs tabular-nums ${descriptionLength > DESCRIPTION_MAX_LENGTH ? 'text-danger' : 'text-muted'}`}>
-              {descriptionLength} / {DESCRIPTION_MAX_LENGTH}
-            </span>
-          }
-        >
-          <TextArea
-            id="stationDescription"
-            placeholder="e.g. Platforms, pickup points, parking details"
-            {...register('description')}
-            hasError={!!errors.description}
-          />
-        </FormField>
-
-        <FormField label="Address (Google Map)" htmlFor="stationAddress" error={errors.address?.message}>
+        <FormField label="Address (Google Map)" htmlFor="stationAddress" error={errors.address?.message} isOptional>
           {/* Controller connects inputs that aren't a plain text box to the form */}
           <Controller
             name="address"
@@ -248,6 +170,7 @@ export function StationModal({ isOpen, onClose, stationToEdit, onSaved }: Statio
         </FormField>
 
         <FormField label="Images" htmlFor="stationImages" error={errors.newImages?.message} isOptional>
+          {/* Controller connects inputs that aren't a plain text box to the form */}
           <Controller
             name="newImages"
             control={control}
@@ -268,11 +191,6 @@ export function StationModal({ isOpen, onClose, stationToEdit, onSaved }: Statio
               />
             )}
           />
-        </FormField>
-
-        <FormField label="Price per vehicle" htmlFor="stationPrices" isOptional>
-          <div id="stationPrices">{renderPrices()}</div>
-          <p className="mt-2 text-xs text-muted">Leave a vehicle empty if it is not offered at this station.</p>
         </FormField>
       </form>
     </Modal>

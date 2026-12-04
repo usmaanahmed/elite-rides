@@ -11,7 +11,11 @@ import { FaqsPage } from './features/faqs/pages/FaqsPage'
 import { FixedPriceBookingPage } from './features/fixedPrice/pages/FixedPriceBookingPage'
 import { HomePage } from './features/home/pages/HomePage'
 import { PortDetailsPage } from './features/ports/pages/PortDetailsPage'
+import { PortRouteDetailsPage } from './features/ports/pages/PortRouteDetailsPage'
+import { PortRoutesPage } from './features/ports/pages/PortRoutesPage'
 import { StationDetailsPage } from './features/stations/pages/StationDetailsPage'
+import { StationRouteDetailsPage } from './features/stations/pages/StationRouteDetailsPage'
+import { StationRoutesPage } from './features/stations/pages/StationRoutesPage'
 import { TermsPage } from './features/terms/pages/TermsPage'
 import { PrivacyPolicyPage } from './features/privacyPolicy/pages/PrivacyPolicyPage'
 import { TourBookingPage } from './features/tours/pages/TourBookingPage'
@@ -28,7 +32,11 @@ export const router = createBrowserRouter([
   { path: ROUTES.airportRoutes, element: <AirportRoutesPage /> },
   { path: ROUTES.airportRouteDetails, element: <AirportRouteDetailsPage /> },
   { path: ROUTES.stationDetails, element: <StationDetailsPage /> },
+  { path: ROUTES.stationRoutes, element: <StationRoutesPage /> },
+  { path: ROUTES.stationRouteDetails, element: <StationRouteDetailsPage /> },
   { path: ROUTES.portDetails, element: <PortDetailsPage /> },
+  { path: ROUTES.portRoutes, element: <PortRoutesPage /> },
+  { path: ROUTES.portRouteDetails, element: <PortRouteDetailsPage /> },
   { path: ROUTES.tourDetails, element: <TourDetailsPage /> },
   { path: ROUTES.blogs, element: <BlogsPage /> },
   { path: ROUTES.blogDetails, element: <BlogDetailsPage /> },

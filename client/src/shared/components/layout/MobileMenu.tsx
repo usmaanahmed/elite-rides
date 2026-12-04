@@ -5,8 +5,10 @@ import { buildAirportLink } from '../../../features/airports/utils/buildAirportL
 import { buildAirportMenuPlaces } from '../../../features/airports/utils/buildAirportMenuPlaces'
 import { usePublicVehicles } from '../../../features/booking/hooks/usePublicData'
 import { usePublicPorts } from '../../../features/ports/hooks/usePublicPorts'
+import { buildPortMenuPlaces } from '../../../features/ports/utils/buildPortMenuPlaces'
 import { buildPortLink } from '../../../features/ports/utils/buildPortLink'
 import { usePublicStations } from '../../../features/stations/hooks/usePublicStations'
+import { buildStationMenuPlaces } from '../../../features/stations/utils/buildStationMenuPlaces'
 import { buildStationLink } from '../../../features/stations/utils/buildStationLink'
 import { usePublicTours } from '../../../features/tours/hooks/usePublicTours'
 import { buildTourLink } from '../../../features/tours/utils/buildTourLink'
@@ -102,14 +104,14 @@ function MobileAirports({ onClose }: MobileMenuProps) {
 // "Stations" section
 function MobileStations({ onClose }: MobileMenuProps) {
   const stationsQuery = usePublicStations()
-  const links = buildPlaceLinks(stationsQuery.data, buildStationLink)
+  const links = buildPlaceLinks(buildStationMenuPlaces(stationsQuery.data), buildStationLink)
   return <MobileLinkList links={links} info={STATIONS_MENU_INFO} onClose={onClose} />
 }
 
 // "Ports" section
 function MobilePorts({ onClose }: MobileMenuProps) {
   const portsQuery = usePublicPorts()
-  const links = buildPlaceLinks(portsQuery.data, buildPortLink)
+  const links = buildPlaceLinks(buildPortMenuPlaces(portsQuery.data), buildPortLink)
   return <MobileLinkList links={links} info={PORTS_MENU_INFO} onClose={onClose} />
 }
 

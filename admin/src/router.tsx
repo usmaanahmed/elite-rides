@@ -1,6 +1,8 @@
 import { createBrowserRouter } from 'react-router'
 import { AirportsPage } from './features/airports/pages/AirportsPage'
 import { AirportRoutesPage } from './features/airportRoutes/pages/AirportRoutesPage'
+import { PortRoutesPage } from './features/portRoutes/pages/PortRoutesPage'
+import { StationRoutesPage } from './features/stationRoutes/pages/StationRoutesPage'
 import { BanAddressesPage } from './features/addresses/pages/BanAddressesPage'
 import { BlogsPage } from './features/blogs/pages/BlogsPage'
 import { EditBlogPage } from './features/blogs/pages/EditBlogPage'
@@ -51,7 +53,9 @@ export const router = createBrowserRouter([
           { path: ROUTES.airports, element: <AirportsPage /> },
           { path: ROUTES.airportRoutes, element: <AirportRoutesPage /> },
           { path: ROUTES.stations, element: <StationsPage /> },
+          { path: ROUTES.stationRoutes, element: <StationRoutesPage /> },
           { path: ROUTES.ports, element: <PortsPage /> },
+          { path: ROUTES.portRoutes, element: <PortRoutesPage /> },
           { path: ROUTES.dropdownAddresses, element: <DropdownAddressesPage /> },
           { path: ROUTES.banAddresses, element: <BanAddressesPage /> },
           { path: ROUTES.congestionAddresses, element: <CongestionAddressesPage /> },

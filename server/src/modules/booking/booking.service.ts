@@ -7,8 +7,8 @@ import { roundMoney } from "../../utils/roundMoney.js";
 import { recordCouponUsage } from "../coupon/coupon.service.js";
 import { createQuote } from "../quote/quote.service.js";
 import { getSettings } from "../setting/setting.service.js";
-import { getPortById } from "../port/port.service.js";
-import { getStationById } from "../station/station.service.js";
+import { getPortRouteById } from "../portRoute/portRoute.service.js";
+import { getStationRouteById } from "../stationRoute/stationRoute.service.js";
 import { getTourById, getTourPriceForVehicle } from "../tour/tour.service.js";
 import { getAllVehicles } from "../vehicle/vehicle.service.js";
 import {
@@ -232,24 +232,24 @@ export async function createTourBooking(input: CreateTourBookingInput): Promise<
   return saveNewBooking(newBooking);
 }
 
-// Fixed price ki jagah (airport route, station ya port): uska naam aur har vehicle ki price
+// Fixed price ki jagah (airport route, station route ya port route): uska naam aur har vehicle ki price
 async function getFixedPriceSource(
   sourceType: FixedPriceSourceType,
   sourceId: string
 ): Promise<{ name: string; prices: { vehicleId: string; price: number }[] }> {
-  if (sourceType === "port") {
-    const port = await getPortById(sourceId);
-    return { name: port.name, prices: port.prices };
+  if (sourceType === "portRoute") {
+    const portRoute = await getPortRouteById(sourceId);
+    return { name: portRoute.name, prices: portRoute.prices };
   }
-  if (sourceType === "station") {
-    const station = await getStationById(sourceId);
-    return { name: station.name, prices: station.prices };
+  if (sourceType === "stationRoute") {
+    const stationRoute = await getStationRouteById(sourceId);
+    return { name: stationRoute.name, prices: stationRoute.prices };
   }
   const airportRoute = await getAirportRouteById(sourceId);
   return { name: airportRoute.name, prices: airportRoute.prices };
 }
 
-// Fixed price booking (airport, station ya port). Price us jagah ki chuni hui vehicle ki price hoti hai (frontend se price nahi aati).
+// Fixed price booking (airport route, station route ya port route). Price us jagah ki chuni hui vehicle ki price hoti hai (frontend se price nahi aati).
 // Trip type "one_way" hai kyunke pickup se drop-off tak ek hi safar hai
 export async function createFixedPriceBooking(input: CreateFixedPriceBookingInput): Promise<BookingResponse> {
   const source = await getFixedPriceSource(input.sourceType, input.sourceId);

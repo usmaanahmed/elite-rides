@@ -43,7 +43,7 @@ export interface PublicVehicleResponse {
   imageUrl: string;
 }
 
-// Ek vehicle ki puri detail aur is jagah (airport / station) ki fixed price
+// Ek vehicle ki puri detail aur is jagah (airport / station / port) ki fixed price
 export interface PublicFixedPriceVehicleResponse {
   vehicleId: string;
   vehicleName: string;
@@ -79,16 +79,28 @@ export interface PublicAirportResponse {
   routes: PublicAirportRouteResponse[];
 }
 
-// Train station jaisi website ke home page par dikhti hai
-export interface PublicStationResponse {
+// Station ki ek route jaisi website par dikhti hai (address aur har vehicle ki fixed price ke saath)
+export interface PublicStationRouteResponse {
   id: string;
   name: string;
   description: string;
   address: string;
-  // Photos ke links, e.g. ["/uploads/stations/1700000000-123.jpg"] (pehli photo list me dikhti hai)
+  // Photos ke links, e.g. ["/uploads/station-routes/1700000000-123.jpg"] (pehli photo card par dikhti hai)
   imageUrls: string[];
-  // Sirf wohi vehicles jin ki is station ke liye price set hai
+  // Sirf wohi vehicles jin ki is route ke liye price set hai
   vehicles: PublicFixedPriceVehicleResponse[];
+}
+
+// Station jaisi website ke home page par dikhti hai
+export interface PublicStationResponse {
+  id: string;
+  name: string;
+  // Station ka Google Maps address ("" ho sakta hai). Booking me pickup isi area tak limit hota hai
+  address: string;
+  // Photos ke links, e.g. ["/uploads/stations/1700000000-123.jpg"] (pehli photo card par dikhti hai)
+  imageUrls: string[];
+  // Is station ki saari routes
+  routes: PublicStationRouteResponse[];
 }
 
 export interface PublicDropdownAddressResponse {
@@ -129,16 +141,28 @@ export interface PublicTourResponse {
   itinerary: TourItineraryDay[];
 }
 
-// Port jaisa website ke home page par dikhta hai
-export interface PublicPortResponse {
+// Port ki ek route jaisi website par dikhti hai (address aur har vehicle ki fixed price ke saath)
+export interface PublicPortRouteResponse {
   id: string;
   name: string;
   description: string;
   address: string;
+  // Photos ke links, e.g. ["/uploads/port-routes/1700000000-123.jpg"] (pehli photo card par dikhti hai)
+  imageUrls: string[];
+  // Sirf wohi vehicles jin ki is route ke liye price set hai
+  vehicles: PublicFixedPriceVehicleResponse[];
+}
+
+// Port jaisi website ke home page par dikhti hai
+export interface PublicPortResponse {
+  id: string;
+  name: string;
+  // Port ka Google Maps address ("" ho sakta hai). Booking me pickup isi area tak limit hota hai
+  address: string;
   // Photos ke links, e.g. ["/uploads/ports/1700000000-123.jpg"] (pehli photo card par dikhti hai)
   imageUrls: string[];
-  // Sirf wohi vehicles jin ki is port ke liye price set hai
-  vehicles: PublicFixedPriceVehicleResponse[];
+  // Is port ki saari routes
+  routes: PublicPortRouteResponse[];
 }
 
 // Booking ke baad customer ko wapas jaane wali summary (thank-you page ke liye)

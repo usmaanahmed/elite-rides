@@ -13,10 +13,18 @@ export const ROUTES = {
   airportRoutes: '/airport-routes',
   // One airport route: photos, description, map and vehicles with prices (build the link with buildAirportRouteLink)
   airportRouteDetails: '/airport-routes/:routeId',
-  // One station: photos, description, vehicles with prices (build the link with buildStationLink)
+  // One station: photos and all its routes (build the link with buildStationLink)
   stationDetails: '/stations/:stationId',
-  // One port: photos, description, vehicles with prices (build the link with buildPortLink)
+  // All routes of all stations (the "View all" page)
+  stationRoutes: '/station-routes',
+  // One station route: photos, description, map and vehicles with prices (build the link with buildStationRouteLink)
+  stationRouteDetails: '/station-routes/:routeId',
+  // One port: photos and all its routes (build the link with buildPortLink)
   portDetails: '/ports/:portId',
+  // All routes of all ports (the "View all" page)
+  portRoutes: '/port-routes',
+  // One port route: photos, description, map and vehicles with prices (build the link with buildPortRouteLink)
+  portRouteDetails: '/port-routes/:routeId',
   // One tour: photos, description, vehicles with prices, date and time (build the link with buildTourLink)
   tourDetails: '/tours/:tourId',
   // All published blogs
