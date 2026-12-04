@@ -3,7 +3,7 @@ import {
   endPlacesSession,
   fetchAreaBounds,
   fetchPlaceSuggestions,
-  fetchPostcodesInArea,
+  fetchDistrictsInArea,
   type AreaBounds,
 } from '../../../shared/google/googlePlaces'
 import type { DropdownAddress } from '../types/publicApi'
@@ -45,7 +45,7 @@ function findSavedAddresses(allAddresses: DropdownAddress[], text: string): Drop
   return matches
 }
 
-const MAX_POSTCODES_SHOWN = 30
+const MAX_POSTCODES_SHOWN = 100
 
 // The area's postcodes that match the typed text ("sw1a" finds "SW1A 1AA"). Spaces and capitals don't matter.
 function findMatchingPostcodes(allPostcodes: string[], text: string): string[] {
@@ -78,7 +78,7 @@ export function useAddressAutocomplete(defaultArea: string = '', areaByField: Re
   const [areaBounds, setAreaBounds] = useState<AreaBounds | null>(null)
   // The area text the lookup has finished for
   const [lookedUpArea, setLookedUpArea] = useState('')
-  // All postcodes inside the area (e.g. every postcode of the chosen sector)
+  // All postcode districts inside the area (e.g. every district of Central London)
   const [areaPostcodes, setAreaPostcodes] = useState<string[]>([])
 
   // The area for the box that is open right now
@@ -124,14 +124,14 @@ export function useAddressAutocomplete(defaultArea: string = '', areaByField: Re
     return () => clearTimeout(timer)
   }, [trimmedText, isOpen, isLimitedToArea, isAreaLookupDone, areaBounds])
 
-  // Every postcode inside the area (only for boxes limited to an area)
+  // Every postcode district inside the area (only for boxes limited to an area)
   useEffect(() => {
     if (!isLimitedToArea || !isAreaLookupDone || areaBounds === null) {
       setAreaPostcodes([])
       return
     }
     async function loadPostcodes(bounds: AreaBounds) {
-      const postcodes = await fetchPostcodesInArea(bounds)
+      const postcodes = await fetchDistrictsInArea(bounds)
       setAreaPostcodes(postcodes)
     }
     loadPostcodes(areaBounds)
@@ -148,7 +148,7 @@ export function useAddressAutocomplete(defaultArea: string = '', areaByField: Re
     googleAddresses = placeResults.addresses
     googleProblem = placeResults.problem
   }
-  // Inside an area the area's own postcodes come first (filtered by what was typed), then Google's addresses
+  // Inside an area the area's own postcode districts come first (filtered by what was typed), then Google's addresses
   if (isLimitedToArea && isOpen) {
     const matchingPostcodes = findMatchingPostcodes(areaPostcodes, trimmedText)
     googleAddresses = [...matchingPostcodes, ...googleAddresses]
