@@ -1,5 +1,5 @@
-import { MapPin } from 'lucide-react'
-import { getFileUrl } from '../../../shared/api/apiUrl'
+import { Route } from 'lucide-react'
+import { CityPhotoPanel } from './CityPhotoPanel'
 import { CityRouteCard } from './CityRouteCard'
 import type { PublicCity } from '../types/city'
 
@@ -7,46 +7,42 @@ type SelectedCityProps = {
   city: PublicCity
 }
 
-// The chosen city: its photos, description, location and the cards of its routes
+// The chosen city: on big screens its photo card is on the left and its routes are on the right.
+// On phones the photo card comes first and the routes come under it.
 export function SelectedCity({ city }: SelectedCityProps) {
   return (
-    <div>
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr] lg:items-center">
-        <div>
-          <h3 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{city.name}</h3>
-          <p className="mt-3 flex items-start gap-2 text-sm text-white/60">
-            <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent-bright" strokeWidth={1.75} />
-            {city.address}
-          </p>
-          {city.description !== '' && (
-            <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-white/65">{city.description}</p>
-          )}
+    <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
+      <div className="lg:col-span-5">
+        {/* key = city id, so the photo card starts again from the first photo when the city changes */}
+        <CityPhotoPanel key={city.id} city={city} />
+      </div>
+
+      <div className="lg:col-span-7">
+        <div className="flex items-end justify-between gap-4 border-b border-white/10 pb-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">Fixed price routes</p>
+            <p className="mt-1 text-xl font-semibold tracking-tight text-white">From {city.name}</p>
+          </div>
+          <span className="text-sm text-white/50 tabular-nums">{city.routes.length} total</span>
         </div>
 
-        {city.imageUrls.length > 0 && (
-          <div className="flex gap-3 overflow-x-auto pb-1">
-            {city.imageUrls.map((imageUrl) => (
-              <img
-                key={imageUrl}
-                src={getFileUrl(imageUrl)}
-                alt={city.name}
-                loading="lazy"
-                className="h-44 w-64 shrink-0 rounded-2xl object-cover ring-1 ring-white/10"
-              />
+        {city.routes.length === 0 ? (
+          <div className="mt-6 flex items-start gap-4 rounded-3xl bg-white/[0.03] p-6 ring-1 ring-white/10">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent/15 text-accent-bright">
+              <Route aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            </span>
+            <p className="text-base leading-relaxed text-white/60">
+              No routes from {city.name} yet. Call us and we'll arrange your transfer.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-6 space-y-4">
+            {city.routes.map((route) => (
+              <CityRouteCard key={route.id} city={city} route={route} />
             ))}
           </div>
         )}
       </div>
-
-      {city.routes.length === 0 ? (
-        <p className="mt-10 text-base text-white/50">No routes from {city.name} yet. Call us and we'll arrange your transfer.</p>
-      ) : (
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {city.routes.map((route) => (
-            <CityRouteCard key={route.id} city={city} route={route} />
-          ))}
-        </div>
-      )}
     </div>
   )
 }

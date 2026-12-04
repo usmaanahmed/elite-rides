@@ -50,7 +50,18 @@ function CitiesContent() {
   const citiesQuery = usePublicCities()
 
   if (citiesQuery.isPending) {
-    return <div aria-hidden="true" className="h-64 animate-pulse rounded-3xl bg-night-raised" />
+    return (
+      <div aria-hidden="true" className="space-y-10">
+        <div className="h-12 w-72 animate-pulse rounded-full bg-night-raised" />
+        <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="h-[460px] animate-pulse rounded-3xl bg-night-raised lg:col-span-5" />
+          <div className="space-y-4 lg:col-span-7">
+            <div className="h-48 animate-pulse rounded-3xl bg-night-raised" />
+            <div className="h-48 animate-pulse rounded-3xl bg-night-raised" />
+          </div>
+        </div>
+      </div>
+    )
   }
 
   if (citiesQuery.isError) {
