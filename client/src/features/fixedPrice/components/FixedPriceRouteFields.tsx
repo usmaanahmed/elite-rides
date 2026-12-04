@@ -28,7 +28,7 @@ const ROW_HEIGHT = 60
 // and Google's address suggestions under the box (same as the home page booking form).
 export function FixedPriceRouteFields({ register, errors, onAddressSelect, fixedPickup, pickupArea, dropoffArea }: FixedPriceRouteFieldsProps) {
   // Each box suggests only places inside its own area
-  const autocomplete = useAddressAutocomplete('', { pickup: pickupArea, dropoff: dropoffArea })
+  const autocomplete = useAddressAutocomplete('', { pickup: pickupArea, dropoff: dropoffArea }, ['pickup'])
 
   const pickupError = errors.pickup?.message
   const dropoffError = errors.dropoff?.message

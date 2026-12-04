@@ -32,6 +32,8 @@ export type AreaBounds = {
 
 type AreaPlace = {
   viewport?: { toJSON: () => AreaBounds }
+  displayName?: string | null
+  formattedAddress?: string | null
 }
 
 type AutocompleteRequest = {
@@ -48,7 +50,13 @@ type PlacesLibrary = {
   }
   AutocompleteSessionToken: new () => object
   Place: {
-    searchByText: (request: { textQuery: string; fields: string[]; maxResultCount: number }) => Promise<{ places: AreaPlace[] }>
+    searchByText: (request: {
+      textQuery: string
+      fields: string[]
+      maxResultCount: number
+      // Only places inside this rectangle are found
+      locationRestriction?: AreaBounds
+    }) => Promise<{ places: AreaPlace[] }>
   }
 }
 
@@ -103,6 +111,61 @@ export async function fetchAreaBounds(areaAddress: string): Promise<AreaBounds |
   } catch (error) {
     console.warn('Could not find the area on Google Maps:', error)
     return null
+  }
+}
+
+// Terminals already looked up (an area rectangle -> its terminals), so Google is asked only once per area
+const terminalsByArea = new Map<string, string[]>()
+const MAX_TERMINALS = 20
+
+// Every terminal inside an area, e.g. Heathrow Terminal 2, 3, 4 and 5, as full addresses with postcode
+// ("Heathrow Terminal 3, Hounslow TW6 1SX, UK"). Gives an empty list if Google fails.
+export async function fetchTerminalsInArea(areaBounds: AreaBounds): Promise<string[]> {
+  const cacheKey = `${areaBounds.north},${areaBounds.south},${areaBounds.east},${areaBounds.west}`
+  const savedTerminals = terminalsByArea.get(cacheKey)
+  if (savedTerminals) {
+    return savedTerminals
+  }
+
+  try {
+    const isReady = await loadGoogleMaps()
+    const google = getGoogle()
+    if (!isReady || !google) {
+      return []
+    }
+
+    const places = (await google.maps.importLibrary('places')) as PlacesLibrary
+    const result = await places.Place.searchByText({
+      textQuery: 'terminal',
+      fields: ['displayName', 'formattedAddress'],
+      maxResultCount: MAX_TERMINALS,
+      locationRestriction: areaBounds,
+    })
+
+    const terminals: string[] = []
+    for (const place of result.places) {
+      if (!place.displayName) {
+        continue
+      }
+      // Only real terminals, not parking, lounges or stations
+      const lowerName = place.displayName.toLowerCase()
+      const isTerminal = lowerName.includes('terminal') && !lowerName.includes('parking') && !lowerName.includes('lounge')
+      if (!isTerminal) {
+        continue
+      }
+      let fullAddress = place.displayName
+      if (place.formattedAddress) {
+        fullAddress = `${place.displayName}, ${place.formattedAddress}`
+      }
+      if (!terminals.includes(fullAddress)) {
+        terminals.push(fullAddress)
+      }
+    }
+    terminalsByArea.set(cacheKey, terminals)
+    return terminals
+  } catch (error) {
+    console.warn('Could not find the terminals of this area:', error)
+    return []
   }
 }
 

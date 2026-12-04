@@ -4,6 +4,7 @@ import {
   fetchAreaBounds,
   fetchPlaceSuggestions,
   fetchDistrictsInArea,
+  fetchTerminalsInArea,
   type AreaBounds,
 } from '../../../shared/google/googlePlaces'
 import type { DropdownAddress } from '../types/publicApi'
@@ -69,7 +70,12 @@ function findMatchingPostcodes(allPostcodes: string[], text: string): string[] {
 // Then the saved airports / stations are not shown either.
 // Pass areaByField (e.g. { pickup: "Heathrow Airport, UK", dropoff: "Bath, UK" }) to give a box its own area:
 // a box that is listed there uses its area, every other box uses limitToArea.
-export function useAddressAutocomplete(defaultArea: string = '', areaByField: Record<string, string> = {}) {
+// Pass terminalFields (e.g. ["pickup"]) to also list every terminal of the area in those boxes.
+export function useAddressAutocomplete(
+  defaultArea: string = '',
+  areaByField: Record<string, string> = {},
+  terminalFields: string[] = [],
+) {
   const dropdownAddressesQuery = useDropdownAddresses()
   const [activeField, setActiveField] = useState<ActiveAddressField | null>(null)
   const [text, setText] = useState('')
@@ -80,6 +86,8 @@ export function useAddressAutocomplete(defaultArea: string = '', areaByField: Re
   const [lookedUpArea, setLookedUpArea] = useState('')
   // All postcode districts inside the area (e.g. every district of Central London)
   const [areaPostcodes, setAreaPostcodes] = useState<string[]>([])
+  // All terminals inside the area (e.g. Heathrow Terminal 2, 3, 4, 5)
+  const [areaTerminals, setAreaTerminals] = useState<string[]>([])
 
   // The area for the box that is open right now
   let limitToArea = defaultArea
@@ -137,6 +145,20 @@ export function useAddressAutocomplete(defaultArea: string = '', areaByField: Re
     loadPostcodes(areaBounds)
   }, [isLimitedToArea, isAreaLookupDone, areaBounds])
 
+  // The terminals of the area, only for the boxes that should list them (e.g. the airport pickup)
+  const showsTerminals = activeField !== null && terminalFields.includes(activeField.name)
+  useEffect(() => {
+    if (!showsTerminals || !isLimitedToArea || !isAreaLookupDone || areaBounds === null) {
+      setAreaTerminals([])
+      return
+    }
+    async function loadTerminals(bounds: AreaBounds) {
+      const terminals = await fetchTerminalsInArea(bounds)
+      setAreaTerminals(terminals)
+    }
+    loadTerminals(areaBounds)
+  }, [showsTerminals, isLimitedToArea, isAreaLookupDone, areaBounds])
+
   let savedAddresses: DropdownAddress[] = []
   if (dropdownAddressesQuery.data && !isLimitedToArea) {
     savedAddresses = findSavedAddresses(dropdownAddressesQuery.data, trimmedText)
@@ -150,8 +172,13 @@ export function useAddressAutocomplete(defaultArea: string = '', areaByField: Re
   }
   // Inside an area the area's own postcode districts come first (filtered by what was typed), then Google's addresses
   if (isLimitedToArea && isOpen) {
-    const matchingPostcodes = findMatchingPostcodes(areaPostcodes, trimmedText)
-    googleAddresses = [...matchingPostcodes, ...googleAddresses]
+    // A box that lists terminals (the airport pickup) always shows all of them, then Google's addresses.
+    // Other boxes list the area's postcode districts first.
+    if (showsTerminals) {
+      googleAddresses = [...areaTerminals, ...googleAddresses]
+    } else {
+      googleAddresses = [...findMatchingPostcodes(areaPostcodes, trimmedText), ...googleAddresses]
+    }
   }
   if (isLimitedToArea && isAreaLookupDone && areaBounds === null) {
     googleProblem = 'Could not find this area on Google Maps. Please call us to book.'
