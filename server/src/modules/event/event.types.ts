@@ -1,12 +1,20 @@
 // Event module ke TypeScript types
 import { Types } from "mongoose";
 
+// Ek vehicle ki event ke liye price
+export interface EventPrice {
+  vehicleId: string;
+  price: number;
+}
+
 // Form se aane wali values (validation ke baad)
 export interface EventInput {
   name: string;
   // Event ki Google Maps location
   address: string;
   description: string;
+  // Har vehicle ki fixed price (sirf wo vehicles jin ki price set hai)
+  prices: EventPrice[];
 }
 
 // Edit form me purani images me se jo hatani hain, un ke file names

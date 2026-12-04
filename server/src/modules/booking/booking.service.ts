@@ -4,6 +4,7 @@ import { isValidObjectId } from "mongoose";
 import { AppError } from "../../utils/AppError.js";
 import { getCityById } from "../city/city.service.js";
 import { getCityRouteById } from "../cityRoute/cityRoute.service.js";
+import { getEventById } from "../event/event.service.js";
 import { getAirportRouteById } from "../airportRoute/airportRoute.service.js";
 import { roundMoney } from "../../utils/roundMoney.js";
 import { recordCouponUsage } from "../coupon/coupon.service.js";
@@ -253,6 +254,11 @@ async function getFixedPriceSource(
     const cityRoute = await getCityRouteById(sourceId);
     const city = await getCityById(cityRoute.cityId);
     return { name: cityRoute.name, prices: cityRoute.prices, pickup: city.address, dropoff: cityRoute.address };
+  }
+  if (sourceType === "event") {
+    // Event me drop-off (event ki location) admin ne tay ki hoti hai, pickup customer ka apna hota hai
+    const event = await getEventById(sourceId);
+    return { name: event.name, prices: event.prices, dropoff: event.address };
   }
   if (sourceType === "portRoute") {
     const portRoute = await getPortRouteById(sourceId);

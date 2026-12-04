@@ -47,6 +47,10 @@ export function FixedPriceBookingPage() {
 
   // The pickup the box starts with: the airport name, or empty when the pickup must be searched in an area
   function getStartingPickup(): string {
+    // Events: the pickup typed on the event page
+    if (draft && draft.startingPickup) {
+      return draft.startingPickup
+    }
     if (!draft || !draft.fixedPickup) {
       return ''
     }

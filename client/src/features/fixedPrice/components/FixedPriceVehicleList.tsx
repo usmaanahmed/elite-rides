@@ -17,6 +17,10 @@ type FixedPriceVehicleListProps = {
   // The airport's area: when set, the pickup must be chosen inside it
   pickupArea?: string
   dropoffArea?: string
+  // Events: the drop-off is fixed to the event address, and the customer can change the vehicle on the booking page
+  fixedDropoff?: string
+  // Events: the pickup typed on the event page (fills the pickup box on the booking page)
+  startingPickup?: string
   // id of the section, only needed when one page shows several lists (e.g. the routes of an airport)
   sectionId?: string
 }
@@ -32,6 +36,8 @@ export function FixedPriceVehicleList({
   fixedPickup = '',
   pickupArea = '',
   dropoffArea = '',
+  fixedDropoff = '',
+  startingPickup = '',
   sectionId = 'fixed-price-vehicles',
 }: FixedPriceVehicleListProps) {
   const navigate = useNavigate()
@@ -47,6 +53,9 @@ export function FixedPriceVehicleList({
       fixedPickup: fixedPickup,
       pickupArea: pickupArea,
       dropoffArea: dropoffArea,
+      fixedDropoff: fixedDropoff,
+      startingPickup: startingPickup,
+      vehicleOptions: fixedDropoff !== '' ? vehicles : undefined,
     })
     navigate(ROUTES.fixedPriceBooking)
   }

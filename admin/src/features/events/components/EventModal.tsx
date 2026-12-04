@@ -7,11 +7,14 @@ import { FormModalFooter } from '../../../shared/components/forms/FormModalFoote
 import { TextArea } from '../../../shared/components/inputs/TextArea'
 import { TextInput } from '../../../shared/components/inputs/TextInput'
 import { Modal } from '../../../shared/components/modals/Modal'
+import { useVehicles } from '../../vehicles/hooks/useVehicles'
+import type { Vehicle } from '../../vehicles/types/vehicle'
 import { useAddEvent, useEditEvent } from '../hooks/useEvents'
 import { eventFormSchema, DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH } from '../schemas/eventFormSchema'
-import type { EventItem, EventFormValues, NewEvent } from '../types/event'
+import type { EventItem, EventFormValues, EventPrice, EventPriceFormValue, NewEvent } from '../types/event'
 import { EventAddressInput } from './EventAddressInput'
 import { EventImagesInput } from './EventImagesInput'
+import { EventPricesInput } from './EventPricesInput'
 
 type EventModalProps = {
   isOpen: boolean
@@ -29,8 +32,34 @@ const emptyFormValues: EventFormValues = {
   name: '',
   address: '',
   description: '',
+  prices: [],
   existingImages: [],
   newImages: [],
+}
+
+// One price row for every vehicle. A saved event fills in the prices it already has, the rest stay empty.
+function buildPriceRows(vehicles: Vehicle[], savedPrices: EventPrice[]): EventPriceFormValue[] {
+  const rows: EventPriceFormValue[] = []
+  for (const vehicle of vehicles) {
+    const savedPrice = savedPrices.find((item) => item.vehicleId === vehicle.id)
+    let priceText = ''
+    if (savedPrice) {
+      priceText = String(savedPrice.price)
+    }
+    rows.push({ vehicleId: vehicle.id, vehicleName: vehicle.name, price: priceText })
+  }
+  return rows
+}
+
+// Turns the price rows of the form into the list the server wants (only the vehicles that have a price)
+function buildPricesToSave(rows: EventPriceFormValue[]): EventPrice[] {
+  const prices: EventPrice[] = []
+  for (const row of rows) {
+    if (row.price !== '') {
+      prices.push({ vehicleId: row.vehicleId, price: Number(row.price) })
+    }
+  }
+  return prices
 }
 
 // One modal for both adding a new event and editing an existing one
@@ -57,6 +86,11 @@ export function EventModal({ isOpen, onClose, eventToEdit, onSaved }: EventModal
 
   const isEditing = eventToEdit !== null
 
+  const vehiclesQuery = useVehicles()
+  const vehicles = vehiclesQuery.data
+  // The price rows as they are typed
+  const priceRows = useWatch({ control, name: 'prices' })
+
   // Read the description as it is typed, for the character counter
   const watchedDescription = useWatch({ control, name: 'description' })
   let descriptionLength = 0
@@ -66,19 +100,20 @@ export function EventModal({ isOpen, onClose, eventToEdit, onSaved }: EventModal
 
   // Every time the modal opens, fill the form with the event being edited (or empty for a new one)
   useEffect(() => {
-    if (!isOpen) return
+    if (!isOpen || !vehicles) return
     if (eventToEdit) {
       reset({
         name: eventToEdit.name,
         address: eventToEdit.address,
         description: eventToEdit.description,
+        prices: buildPriceRows(vehicles, eventToEdit.prices),
         existingImages: eventToEdit.images,
         newImages: [],
       })
     } else {
-      reset(emptyFormValues)
+      reset({ ...emptyFormValues, prices: buildPriceRows(vehicles, []) })
     }
-  }, [isOpen, eventToEdit, reset])
+  }, [isOpen, eventToEdit, vehicles, reset])
 
   function handleClose() {
     // Don't allow closing halfway through saving
@@ -106,6 +141,7 @@ export function EventModal({ isOpen, onClose, eventToEdit, onSaved }: EventModal
       name: values.name,
       address: values.address,
       description: values.description,
+      prices: buildPricesToSave(values.prices),
       newImages: values.newImages,
       removedImages: getRemovedImageNames(values),
     }
@@ -129,12 +165,26 @@ export function EventModal({ isOpen, onClose, eventToEdit, onSaved }: EventModal
     }
   }
 
+  // Works out what the "Price per vehicle" part of the form should show
+  function renderPrices() {
+    if (vehiclesQuery.isPending) {
+      return <div className="h-24 animate-pulse rounded-xl bg-surface-muted" />
+    }
+    if (vehiclesQuery.isError) {
+      return <Alert variant="error" title="Vehicles could not be loaded" description={vehiclesQuery.error.message} />
+    }
+    if (vehiclesQuery.data.length === 0) {
+      return <Alert variant="error" title="Add a vehicle first" description="Event prices are set per vehicle." />
+    }
+    return <EventPricesInput rows={priceRows ?? []} register={register} errors={errors} />
+  }
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
       title={isEditing ? 'Edit event' : 'Add event'}
-      description="Event name, location on Google Maps, description and photos. Customers are driven to this location."
+      description="Event name, location on Google Maps, description, photos and the fixed price for each vehicle. Customers are driven to this location."
       footer={
         <FormModalFooter
           formId={FORM_ID}
@@ -197,6 +247,10 @@ export function EventModal({ isOpen, onClose, eventToEdit, onSaved }: EventModal
             {...register('description')}
             hasError={!!errors.description}
           />
+        </FormField>
+
+        <FormField label="Price per vehicle" htmlFor="eventPrices" isOptional>
+          <div id="eventPrices">{renderPrices()}</div>
         </FormField>
 
         <FormField label="Images" htmlFor="eventImages" error={errors.newImages?.message} isOptional>

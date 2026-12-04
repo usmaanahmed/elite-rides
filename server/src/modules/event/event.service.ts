@@ -25,6 +25,8 @@ function toEventResponse(event: EventRecord): EventResponse {
     // Purane events me address save nahi hota, unke liye ""
     address: event.address || "",
     description: event.description,
+    // Purane events me prices save nahi hoti, unke liye khali list
+    prices: event.prices || [],
     images: images,
   };
 }
@@ -105,6 +107,7 @@ export async function updateEvent(
     name: input.name,
     address: input.address,
     description: input.description,
+    prices: input.prices,
     imageFileNames: allFileNames,
   });
   if (!updatedEvent) {

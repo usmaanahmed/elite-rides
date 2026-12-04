@@ -129,6 +129,8 @@ export interface PublicEventResponse {
   description: string;
   // Photos ke links, e.g. ["/uploads/events/1700000000-123.jpg"]
   imageUrls: string[];
+  // Sirf wo vehicles jin ki is event ke liye price set hai (full details + fixed price)
+  vehicles: PublicFixedPriceVehicleResponse[];
 }
 
 // Tour jaisa website par dikhta hai

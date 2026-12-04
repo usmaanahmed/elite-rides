@@ -14,7 +14,7 @@ export type FixedPriceVehicle = {
 }
 
 // Where the fixed price comes from. Add more here when other pages need it (the server needs the same type).
-export type FixedPriceSourceType = 'airportRoute' | 'stationRoute' | 'portRoute' | 'cityRoute'
+export type FixedPriceSourceType = 'airportRoute' | 'stationRoute' | 'portRoute' | 'cityRoute' | 'event'
 
 // What the customer chose on the airport / station page, kept in the browser until the booking is made
 export type FixedPriceDraft = {
@@ -35,9 +35,11 @@ export type FixedPriceDraft = {
   // Airport routes only: the area of the route, e.g. "Central London".
   // The drop-off can only be chosen inside this area ("" = drop-off is free)
   dropoffArea?: string
-  // City routes only: the drop-off location of the route. The booking page fixes the drop-off to it
+  // Events: the pickup the customer already typed on the event page, put in the pickup box (the customer can still change it)
+  startingPickup?: string
+  // City routes and events: the drop-off location of the route. The booking page fixes the drop-off to it
   fixedDropoff?: string
-  // City routes only: every vehicle of the route. The booking page lets the customer pick one of them
+  // City routes and events: every vehicle. The booking page lets the customer pick one of them
   // (`vehicle` above is the one selected at the start)
   vehicleOptions?: FixedPriceVehicle[]
 }

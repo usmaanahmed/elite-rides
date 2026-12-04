@@ -7,9 +7,11 @@ import { SiteHeader } from '../../../shared/components/layout/SiteHeader'
 import { COMPANY } from '../../../shared/constants/company'
 import { ROUTES } from '../../../shared/constants/routes'
 import { AirportDetailsSkeleton } from '../../airports/components/details/AirportDetailsSkeleton'
+import { FixedPriceVehicleList } from '../../fixedPrice/components/FixedPriceVehicleList'
 import { AirportGallery } from '../../airports/components/details/AirportGallery'
 import { EventPickupInput } from '../components/EventPickupInput'
 import { EventTripMap } from '../components/EventTripMap'
+import { buildEventLink } from '../utils/buildEventLink'
 import { usePublicEvent } from '../hooks/usePublicEvents'
 import type { PublicEvent } from '../types/event'
 
@@ -170,13 +172,28 @@ function EventDetails({ event }: EventDetailsProps) {
           <button
             type="button"
             onClick={showTypedPickupOnMap}
-            className="mt-4 inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-sm font-semibold text-white transition hover:bg-accent-bright"
+            className="mt-4 inline-flex h-12 items-center justify-center rounded-full border border-white/15 bg-white/5 px-6 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/10"
           >
             Show on map
           </button>
+
+          <div className="mt-10">
+            <FixedPriceVehicleList
+              sourceType="event"
+              sourceId={event.id}
+              sourceName={event.name}
+              backLink={buildEventLink(event.id)}
+              vehicles={event.vehicles}
+              fixedDropoff={event.address}
+              startingPickup={typedPickup.trim()}
+              sectionId="event-vehicles"
+            />
+          </div>
         </div>
 
-        <EventTripMap eventName={event.name} dropoffAddress={event.address} pickupAddress={mapPickup} />
+        <div className="lg:sticky lg:top-8">
+          <EventTripMap eventName={event.name} dropoffAddress={event.address} pickupAddress={mapPickup} />
+        </div>
       </div>
     </>
   )

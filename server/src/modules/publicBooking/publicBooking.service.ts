@@ -537,7 +537,7 @@ export async function getPublicTour(id: string): Promise<PublicTourResponse> {
 }
 
 // Event ka woh hissa jo website ko chahiye (photos ke sirf links, file names nahi)
-function toPublicEvent(event: EventResponse): PublicEventResponse {
+function toPublicEvent(event: EventResponse, vehicles: VehicleResponse[]): PublicEventResponse {
   const imageUrls: string[] = [];
   for (const image of event.images) {
     imageUrls.push(image.url);
@@ -549,16 +549,18 @@ function toPublicEvent(event: EventResponse): PublicEventResponse {
     address: event.address,
     description: event.description,
     imageUrls: imageUrls,
+    vehicles: buildFixedPriceVehicles(event.prices, vehicles),
   };
 }
 
 // Home page ke "Events" carousel ke liye events. Jin ki location set nahi, wo nahi dikhte
 export async function getPublicEvents(): Promise<PublicEventResponse[]> {
   const events = await getAllEvents();
+  const vehicles = await getAllVehicles();
   const publicEvents: PublicEventResponse[] = [];
   for (const event of events) {
     if (event.address !== "") {
-      publicEvents.push(toPublicEvent(event));
+      publicEvents.push(toPublicEvent(event, vehicles));
     }
   }
   return publicEvents;
@@ -567,7 +569,8 @@ export async function getPublicEvents(): Promise<PublicEventResponse[]> {
 // Event ke detail page ke liye ek event (na mile to 404)
 export async function getPublicEvent(id: string): Promise<PublicEventResponse> {
   const event = await getEventById(id);
-  return toPublicEvent(event);
+  const vehicles = await getAllVehicles();
+  return toPublicEvent(event, vehicles);
 }
 
 // Website ke "Blogs" ke liye published blogs (content ke baghair)

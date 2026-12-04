@@ -9,6 +9,8 @@ function buildFormData(event: NewEvent): FormData {
   formData.append('name', event.name)
   formData.append('address', event.address)
   formData.append('description', event.description)
+  // The prices go as one piece of JSON text, the server reads them back into a list
+  formData.append('prices', JSON.stringify(event.prices))
 
   for (const file of event.newImages) {
     formData.append('images', file)

@@ -6,6 +6,19 @@ export type EventImage = {
   url: string
 }
 
+// The price of one vehicle for an event, as saved on the server
+export type EventPrice = {
+  vehicleId: string
+  price: number
+}
+
+// One vehicle row in the event form. The price is kept as text while the admin types ("" = not offered for this event).
+export type EventPriceFormValue = {
+  vehicleId: string
+  vehicleName: string
+  price: string
+}
+
 // An event as saved on the server.
 // Called "EventItem" (not "Event") because "Event" is already a built-in browser type.
 export type EventItem = {
@@ -14,6 +27,8 @@ export type EventItem = {
   // Google Maps address of the event ("" for old events saved before locations existed)
   address: string
   description: string
+  // Only the vehicles that have a price
+  prices: EventPrice[]
   images: EventImage[]
 }
 
@@ -22,6 +37,8 @@ export type NewEvent = {
   name: string
   address: string
   description: string
+  // Only the vehicles that have a price
+  prices: EventPrice[]
   // Images picked from the computer (new files only)
   newImages: File[]
   // File names of saved images to delete (only used when editing)
@@ -33,6 +50,8 @@ export type EventFormValues = {
   name: string
   address: string
   description: string
+  // One row for every vehicle
+  prices: EventPriceFormValue[]
   // Saved images that are kept (the admin can remove some of them)
   existingImages: EventImage[]
   // Newly picked images that are not uploaded yet
