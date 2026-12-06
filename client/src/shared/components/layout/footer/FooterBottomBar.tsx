@@ -1,5 +1,6 @@
 import { COMPANY } from '../../../constants/company'
 import { FOOTER_LEGAL_LINKS } from '../../../constants/footer'
+import { MenuLink } from '../header/MenuLink'
 import { BackToTopButton } from './BackToTopButton'
 
 // Last row of the footer: copyright on the left, legal links and "Back to top" on the right.
@@ -18,9 +19,9 @@ export function FooterBottomBar() {
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {FOOTER_LEGAL_LINKS.map((link) => (
               <li key={link.href}>
-                <a href={link.href} className="text-sm text-white/45 transition-colors hover:text-white">
+                <MenuLink href={link.href} className="text-sm text-white/45 transition-colors hover:text-white">
                   {link.label}
-                </a>
+                </MenuLink>
               </li>
             ))}
           </ul>

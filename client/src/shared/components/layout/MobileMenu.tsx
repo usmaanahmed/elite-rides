@@ -167,14 +167,14 @@ export function MobileMenu({ onClose }: MobileMenuProps) {
         <ul>
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
-              <a
+              <MenuLink
                 href={link.href}
                 onClick={onClose}
                 className="flex h-12 items-center justify-between rounded-2xl px-4 text-[15px] font-medium text-white/85 transition-colors hover:bg-white/5 hover:text-white"
               >
                 {link.label}
                 <ChevronRight className="size-4 text-white/30" strokeWidth={2.25} />
-              </a>
+              </MenuLink>
             </li>
           ))}
         </ul>

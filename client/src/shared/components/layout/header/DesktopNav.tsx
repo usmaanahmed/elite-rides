@@ -4,6 +4,7 @@ import { MEGA_MENU_ITEMS, NAV_LINKS } from '../../../constants/navigation'
 import type { MegaMenuId } from '../../../types/navigation'
 import { FleetMegaMenu } from './FleetMegaMenu'
 import { MegaMenuPanel } from './MegaMenuPanel'
+import { MenuLink } from './MenuLink'
 import { NAV_ITEM_CLASSES, NavTrigger } from './NavTrigger'
 import { AirportsMegaMenu, PortsMegaMenu, StationsMegaMenu } from './PlaceMegaMenus'
 import { ToursMegaMenu } from './ToursMegaMenu'
@@ -134,9 +135,9 @@ export function DesktopNav() {
         {NAV_LINKS.map((link) => (
           <li key={link.href}>
             {/* Moving the mouse onto a plain link closes any open mega menu */}
-            <a href={link.href} onPointerEnter={closeMenu} className={NAV_ITEM_CLASSES}>
+            <MenuLink href={link.href} onPointerEnter={closeMenu} className={NAV_ITEM_CLASSES}>
               {link.label}
-            </a>
+            </MenuLink>
           </li>
         ))}
       </ul>
