@@ -2,17 +2,12 @@
 import { Types } from "mongoose";
 import { MileageBand, SlabBand } from "../vehicle/vehicle.types.js";
 
-// Discount ki type: none = koi discount nahi
-export type DiscountType = "none" | "fixed" | "percent";
-
 // Office / company ki info
 export interface OfficeSettings {
   companyName: string;
-  appName: string;
   currency: string;
   companyEmail: string;
   fromEmail: string;
-  siteUrl: string;
 }
 
 // Single price mode ka shared rate table (saari vehicles ke liye)
@@ -66,12 +61,9 @@ export interface GeneralSettings {
   bookingSuccessRedirectUrl: string;
 }
 
-// Discount settings. pretend discount sirf display ke liye hai
+// Discount settings: sirf ek percentage, jo har fare par lagti hai (0 = koi discount nahi)
 export interface DiscountSettings {
-  globalDiscountType: DiscountType;
-  globalDiscountValue: number;
-  pretendDiscountType: DiscountType;
-  pretendDiscountValue: number;
+  percent: number;
 }
 
 // Poori settings (jo client bhejta hai aur server wapas deta hai)

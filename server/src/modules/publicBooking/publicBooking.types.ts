@@ -1,6 +1,5 @@
 // Website (customer) ke liye public APIs ke TypeScript types.
 // Yahan sirf woh fields hain jo customer ko dikhane mein koi harj nahi (koi charges/internal settings nahi)
-import { DiscountType } from "../setting/setting.types.js";
 import { TourItineraryDay } from "../tour/tour.types.js";
 
 export interface PublicSettingsResponse {
@@ -26,9 +25,6 @@ export interface PublicSettingsResponse {
     wheelchairPrice: number;
     petPrice: number;
   };
-  // Sirf dikhane ke liye kata hua (crossed-out) price
-  pretendDiscountType: DiscountType;
-  pretendDiscountValue: number;
   // Booking ke baad customer ko yahan bhejna hai ("" = hamara apna thank-you page)
   bookingSuccessRedirectUrl: string;
 }

@@ -7,6 +7,8 @@ export type PublicCityRoute = {
   name: string
   // Drop-off location of the route (Google Maps address)
   address: string
+  // Photos of the route (use getFileUrl). Shown as the card cover when there are any.
+  imageUrls?: string[]
   // Only the vehicles that have a price on this route (full details + fixed price)
   vehicles: FixedPriceVehicle[]
 }

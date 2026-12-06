@@ -22,10 +22,24 @@ type TourScheduleFormProps = {
   stopsOnMap: TourStop[]
 }
 
+// A fixed price tour has no vehicle choice, so we quietly use the vehicle that fits the most passengers
+function getVehicleIdForFixedTour(tour: PublicTour): string {
+  let biggestVehicleId = ''
+  let biggestCapacity = 0
+  for (const vehicle of tour.vehicles) {
+    if (vehicle.passengerCapacity > biggestCapacity) {
+      biggestCapacity = vehicle.passengerCapacity
+      biggestVehicleId = vehicle.vehicleId
+    }
+  }
+  return biggestVehicleId
+}
+
 // Starting values: what the customer chose before (when they come back to change it), or a pickup in two hours
 function buildDefaultValues(tour: PublicTour): TourScheduleValues {
   const draft = loadTourDraft()
-  if (draft && draft.tourId === tour.id) {
+  const isFixedTour = tour.pricingType === 'fixed'
+  if (!isFixedTour && draft && draft.tourId === tour.id) {
     // Only use the saved vehicle if the tour still offers it
     const stillOffered = tour.vehicles.some((vehicle) => vehicle.vehicleId === draft.vehicleId)
     if (stillOffered) {
@@ -39,8 +53,12 @@ function buildDefaultValues(tour: PublicTour): TourScheduleValues {
   }
 
   const defaultTime = getDefaultPickupTime()
+  let defaultVehicleId = ''
+  if (isFixedTour) {
+    defaultVehicleId = getVehicleIdForFixedTour(tour)
+  }
   return {
-    vehicleId: '',
+    vehicleId: defaultVehicleId,
     tourDate: defaultTime.date,
     pickupHour: defaultTime.hour,
     pickupMinute: defaultTime.minute,
@@ -91,19 +109,22 @@ export function TourScheduleForm({ tour, stops, stopsOnMap }: TourScheduleFormPr
 
           {stops.length > 0 && <TourItinerary tour={tour} stops={stops} stopsOnMap={stopsOnMap} />}
 
-          <section aria-labelledby="tour-vehicles-heading">
-            <h2 id="tour-vehicles-heading" className="text-2xl font-semibold tracking-tight text-white">
-              Choose your vehicle
-            </h2>
-            <div className="mt-5 space-y-3">
-              {tour.vehicles.map((vehicle) => (
-                <TourVehicleOption key={vehicle.vehicleId} vehicle={vehicle} field={register('vehicleId')} />
-              ))}
-            </div>
-            {errors.vehicleId?.message && (
-              <p className="mt-3 text-sm font-medium text-danger">{errors.vehicleId.message}</p>
-            )}
-          </section>
+          {/* Vehicles are only shown for tours where the office added a price for each vehicle */}
+          {tour.pricingType === 'per_vehicle' && (
+            <section aria-labelledby="tour-vehicles-heading">
+              <h2 id="tour-vehicles-heading" className="text-2xl font-semibold tracking-tight text-white">
+                Choose your vehicle
+              </h2>
+              <div className="mt-5 space-y-3">
+                {tour.vehicles.map((vehicle) => (
+                  <TourVehicleOption key={vehicle.vehicleId} vehicle={vehicle} field={register('vehicleId')} />
+                ))}
+              </div>
+              {errors.vehicleId?.message && (
+                <p className="mt-3 text-sm font-medium text-danger">{errors.vehicleId.message}</p>
+              )}
+            </section>
+          )}
         </div>
 
         <aside className="lg:sticky lg:top-8">

@@ -10,8 +10,6 @@ type VehicleOptionCardProps = {
   vehicle: PublicVehicle | undefined
   vehicleName: string
   price: number
-  // Crossed-out "was" price (null = none)
-  pretendPrice: number | null
   // Why this vehicle can't be chosen ("" = it can)
   unavailableReason: string
   onSelect: () => void
@@ -23,7 +21,6 @@ export function VehicleOptionCard({
   vehicle,
   vehicleName,
   price,
-  pretendPrice,
   unavailableReason,
   onSelect,
 }: VehicleOptionCardProps) {
@@ -63,7 +60,7 @@ export function VehicleOptionCard({
         </div>
 
         {isAvailable ? (
-          <VehiclePriceBlock price={price} pretendPrice={pretendPrice} onSelect={onSelect} />
+          <VehiclePriceBlock price={price} onSelect={onSelect} />
         ) : (
           <VehicleUnavailableBlock reason={unavailableReason} />
         )}
@@ -74,32 +71,18 @@ export function VehicleOptionCard({
 
 type VehiclePriceBlockProps = {
   price: number
-  pretendPrice: number | null
   onSelect: () => void
 }
 
-// Right side of a bookable vehicle: the fare (with savings, if any) and the "Select" button
-function VehiclePriceBlock({ price, pretendPrice, onSelect }: VehiclePriceBlockProps) {
-  let savings = 0
-  if (pretendPrice !== null && pretendPrice > price) {
-    savings = pretendPrice - price
-  }
-
+// Right side of a bookable vehicle: the fare and the "Select" button
+function VehiclePriceBlock({ price, onSelect }: VehiclePriceBlockProps) {
   return (
     <div className="flex items-end justify-between gap-4 border-t border-line pt-5 md:w-48 md:shrink-0 md:flex-col md:items-stretch md:border-l md:border-t-0 md:pl-6 md:pt-0">
       <div className="md:text-right">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">Fixed fare</p>
         <div className="mt-1 flex items-baseline gap-2 md:justify-end">
-          {pretendPrice !== null && savings > 0 && (
-            <span className="text-sm text-muted line-through tabular-nums">{formatMoney(pretendPrice)}</span>
-          )}
           <span className="text-3xl font-semibold tracking-tight tabular-nums">{formatMoney(price)}</span>
         </div>
-        {savings > 0 && (
-          <p className="mt-1.5 inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-ink">
-            Save {formatMoney(savings)}
-          </p>
-        )}
       </div>
       <button
         type="button"

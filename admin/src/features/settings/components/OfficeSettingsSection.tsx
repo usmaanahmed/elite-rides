@@ -4,7 +4,7 @@ import { TextInput } from '../../../shared/components/inputs/TextInput'
 import type { SettingsFormValues } from '../types/settings'
 import { SettingsSection } from './SettingsSection'
 
-// Company name, emails and website link
+// Company name, currency and emails
 export function OfficeSettingsSection() {
   const {
     register,
@@ -18,20 +18,8 @@ export function OfficeSettingsSection() {
         <FormField label="Company name" htmlFor="companyName" error={officeErrors?.companyName?.message}>
           <TextInput id="companyName" {...register('office.companyName')} hasError={!!officeErrors?.companyName} />
         </FormField>
-        <FormField label="App name" htmlFor="appName" error={officeErrors?.appName?.message}>
-          <TextInput id="appName" {...register('office.appName')} hasError={!!officeErrors?.appName} />
-        </FormField>
         <FormField label="Currency symbol" htmlFor="currency" error={officeErrors?.currency?.message}>
           <TextInput id="currency" {...register('office.currency')} hasError={!!officeErrors?.currency} />
-        </FormField>
-        <FormField
-          label="Site URL"
-          htmlFor="siteUrl"
-          isOptional
-          hint="Your main website, e.g. https://example.com"
-          error={officeErrors?.siteUrl?.message}
-        >
-          <TextInput id="siteUrl" {...register('office.siteUrl')} hasError={!!officeErrors?.siteUrl} />
         </FormField>
         <FormField label="Company email" htmlFor="companyEmail" hint="New booking emails are sent here." error={officeErrors?.companyEmail?.message}>
           <TextInput id="companyEmail" type="email" {...register('office.companyEmail')} hasError={!!officeErrors?.companyEmail} />

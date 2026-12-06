@@ -7,6 +7,8 @@ import { BlogsPage } from './features/blogs/pages/BlogsPage'
 import { BookingConfirmationPage } from './features/booking/pages/BookingConfirmationPage'
 import { BookingDetailsPage } from './features/booking/pages/BookingDetailsPage'
 import { ChooseVehiclePage } from './features/booking/pages/ChooseVehiclePage'
+import { CitiesPage } from './features/cities/pages/CitiesPage'
+import { DriveWithUsPage } from './features/drivers/pages/DriveWithUsPage'
 import { EventDetailsPage } from './features/events/pages/EventDetailsPage'
 import { FaqsPage } from './features/faqs/pages/FaqsPage'
 import { FixedPriceBookingPage } from './features/fixedPrice/pages/FixedPriceBookingPage'
@@ -29,6 +31,7 @@ export const router = createBrowserRouter([
   { path: ROUTES.chooseVehicle, element: <ChooseVehiclePage /> },
   { path: ROUTES.bookingDetails, element: <BookingDetailsPage /> },
   { path: ROUTES.bookingConfirmation, element: <BookingConfirmationPage /> },
+  { path: ROUTES.cities, element: <CitiesPage /> },
   { path: ROUTES.airportDetails, element: <AirportDetailsPage /> },
   { path: ROUTES.airportRoutes, element: <AirportRoutesPage /> },
   { path: ROUTES.airportRouteDetails, element: <AirportRouteDetailsPage /> },
@@ -42,6 +45,7 @@ export const router = createBrowserRouter([
   { path: ROUTES.eventDetails, element: <EventDetailsPage /> },
   { path: ROUTES.blogs, element: <BlogsPage /> },
   { path: ROUTES.blogDetails, element: <BlogDetailsPage /> },
+  { path: ROUTES.driveWithUs, element: <DriveWithUsPage /> },
   { path: ROUTES.faqs, element: <FaqsPage /> },
   { path: ROUTES.termsAndConditions, element: <TermsPage /> },
   { path: ROUTES.privacyPolicy, element: <PrivacyPolicyPage /> },

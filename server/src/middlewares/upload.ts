@@ -1,8 +1,10 @@
 // Multer ki setting: car, airport, station, port, event aur blog images ko disk par save karta hai
 import fs from "fs";
+import { NextFunction, Request, Response } from "express";
 import multer from "multer";
 import path from "path";
 import { env } from "../config/env.js";
+import { DRIVER_DOCUMENT_KEYS } from "../modules/driver/driver.types.js";
 import { AppError } from "../utils/AppError.js";
 
 export const MAX_IMAGE_SIZE_MB = 2;
@@ -166,3 +168,44 @@ export const uploadBlogImage = multer({
     fieldSize: MAX_BLOG_TEXT_FIELD_MB * 1024 * 1024,
   },
 });
+
+// ---------- Driver documents ----------
+// Documents (licence, MOT, PCO...) private hain: yeh folder "uploads" ke bahar hai, is liye
+// browser me seedha link se nahi khulte. Sirf admin login ke saath khol sakta hai
+export const MAX_DRIVER_DOCUMENT_SIZE_MB = 5;
+const allowedDocumentTypes = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+
+export const driverDocumentsFolder = path.resolve(process.cwd(), "private-uploads", "drivers");
+fs.mkdirSync(driverDocumentsFolder, { recursive: true });
+
+// Documents me JPG, PNG, WEBP aur PDF allow hain
+function checkDocumentType(req: unknown, file: Express.Multer.File, callback: multer.FileFilterCallback) {
+  if (allowedDocumentTypes.includes(file.mimetype)) {
+    callback(null, true);
+  } else {
+    callback(new AppError("Documents must be a JPG, PNG, WEBP or PDF file", 400));
+  }
+}
+
+const driverDocumentsMulter = multer({
+  storage: createStorage(driverDocumentsFolder),
+  fileFilter: checkDocumentType,
+  limits: { fileSize: MAX_DRIVER_DOCUMENT_SIZE_MB * 1024 * 1024, files: DRIVER_DOCUMENT_KEYS.length },
+});
+
+const driverDocumentFields = DRIVER_DOCUMENT_KEYS.map((key) => ({ name: key, maxCount: 1 }));
+
+// 7 documents ek saath lo. Multer ke errors ko saaf message wale error me badalta hai
+export function uploadDriverDocuments(req: Request, res: Response, next: NextFunction) {
+  driverDocumentsMulter.fields(driverDocumentFields)(req, res, (error: unknown) => {
+    if (error instanceof multer.MulterError) {
+      if (error.code === "LIMIT_FILE_SIZE") {
+        next(new AppError("Each document must be " + MAX_DRIVER_DOCUMENT_SIZE_MB + " MB or smaller", 400));
+      } else {
+        next(new AppError("Upload only the 7 required documents", 400));
+      }
+      return;
+    }
+    next(error);
+  });
+}

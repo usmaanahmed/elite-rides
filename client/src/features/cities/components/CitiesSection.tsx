@@ -1,10 +1,7 @@
 import { Building2 } from 'lucide-react'
-import { useState } from 'react'
 import { SectionNotice } from '../../../shared/components/feedback/SectionNotice'
 import { usePublicCities } from '../hooks/usePublicCities'
-import type { PublicCity } from '../types/city'
-import { CitySelector } from './CitySelector'
-import { SelectedCity } from './SelectedCity'
+import { CitiesBrowser } from './CitiesBrowser'
 
 // "City to city" section on the home page (the menu's "Cities" link jumps here with /#cities).
 // The cities come from the server: the ones the office manages on the admin panel's "Cities" page.
@@ -45,20 +42,18 @@ export function CitiesSection() {
 }
 
 // Picks what to show under the heading: a placeholder while loading, a message if something
-// went wrong or there are no cities, otherwise the city buttons with the chosen city's routes
+// went wrong or there are no cities, otherwise the city buttons with the first row of the chosen city's routes
 function CitiesContent() {
   const citiesQuery = usePublicCities()
 
   if (citiesQuery.isPending) {
     return (
-      <div aria-hidden="true" className="space-y-10">
+      <div aria-hidden="true" className="space-y-8">
         <div className="h-12 w-72 animate-pulse rounded-full bg-night-raised" />
-        <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
-          <div className="h-[460px] animate-pulse rounded-3xl bg-night-raised lg:col-span-5" />
-          <div className="space-y-4 lg:col-span-7">
-            <div className="h-48 animate-pulse rounded-3xl bg-night-raised" />
-            <div className="h-48 animate-pulse rounded-3xl bg-night-raised" />
-          </div>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="h-80 animate-pulse rounded-3xl bg-night-raised" />
+          <div className="hidden h-80 animate-pulse rounded-3xl bg-night-raised sm:block" />
+          <div className="hidden h-80 animate-pulse rounded-3xl bg-night-raised lg:block" />
         </div>
       </div>
     )
@@ -85,26 +80,5 @@ function CitiesContent() {
     )
   }
 
-  return <CityChooser cities={citiesQuery.data} />
-}
-
-type CityChooserProps = {
-  cities: PublicCity[]
-}
-
-// The city buttons plus the details of the chosen city (the first city is chosen at the start)
-function CityChooser({ cities }: CityChooserProps) {
-  const [selectedCityId, setSelectedCityId] = useState(cities[0].id)
-
-  let selectedCity = cities.find((city) => city.id === selectedCityId)
-  if (!selectedCity) {
-    selectedCity = cities[0]
-  }
-
-  return (
-    <div className="space-y-10">
-      <CitySelector cities={cities} selectedCityId={selectedCity.id} onSelect={setSelectedCityId} />
-      <SelectedCity city={selectedCity} />
-    </div>
-  )
+  return <CitiesBrowser cities={citiesQuery.data} initialCityId="" limitToOneRow={true} />
 }

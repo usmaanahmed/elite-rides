@@ -28,6 +28,7 @@ export const ROUTES = {
   editBlog: '/blogs/:blogId/edit',
   events: '/events',
   tours: '/tours',
+  drivers: '/drivers',
   faqs: '/faqs',
   termsAndConditions: '/terms-and-conditions',
   privacyPolicy: '/privacy-policy',

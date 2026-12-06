@@ -172,8 +172,6 @@ export async function getPublicSettings(): Promise<PublicSettingsResponse> {
       wheelchairPrice: settings.extras.wheelchairPrice,
       petPrice: settings.extras.petPrice,
     },
-    pretendDiscountType: settings.discount.pretendDiscountType,
-    pretendDiscountValue: settings.discount.pretendDiscountValue,
     bookingSuccessRedirectUrl: settings.general.bookingSuccessRedirectUrl,
   };
 }

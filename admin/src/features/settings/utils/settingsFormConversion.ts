@@ -42,10 +42,7 @@ export function settingsToFormValues(settings: Settings): SettingsFormValues {
       maxPassengers: String(settings.general.maxPassengers),
     },
     discount: {
-      globalDiscountType: settings.discount.globalDiscountType,
-      globalDiscountValue: String(settings.discount.globalDiscountValue),
-      pretendDiscountType: settings.discount.pretendDiscountType,
-      pretendDiscountValue: String(settings.discount.pretendDiscountValue),
+      percent: String(settings.discount.percent),
     },
   }
 }
@@ -92,10 +89,7 @@ export function formValuesToSettings(values: SettingsFormValues): Settings {
       maxPassengers: Number(values.general.maxPassengers),
     },
     discount: {
-      globalDiscountType: values.discount.globalDiscountType,
-      globalDiscountValue: Number(values.discount.globalDiscountValue),
-      pretendDiscountType: values.discount.pretendDiscountType,
-      pretendDiscountValue: Number(values.discount.pretendDiscountValue),
+      percent: Number(values.discount.percent),
     },
   }
 }

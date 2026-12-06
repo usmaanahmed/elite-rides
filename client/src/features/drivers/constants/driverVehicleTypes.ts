@@ -1,0 +1,20 @@
+// Standard cab vehicle types a driver can choose (types added on the admin Vehicles page are added to this list too)
+export const DRIVER_VEHICLE_TYPES: string[] = [
+  'Saloon',
+  'Estate',
+  'MPV',
+  'MPV 5 Seater',
+  'MPV 6 Seater',
+  'MPV 7 Seater',
+  'MPV 8 Seater',
+  'Executive Saloon',
+  'Executive MPV',
+  'First Class / Luxury',
+  'Electric Saloon',
+  'Hybrid Saloon',
+  'Wheelchair Accessible',
+  'Black Cab',
+  'Minibus (9-16 Seater)',
+  'Minibus (17+ Seater)',
+  'Coach',
+]

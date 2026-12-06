@@ -6,6 +6,7 @@ import {
   Calculator,
   Car,
   CircleHelp,
+  UserRound,
   FileText,
   Gauge,
   House,
@@ -71,6 +72,10 @@ export const mainNavigation: NavSection[] = [
       { path: ROUTES.surchargeDates, label: 'Surcharge On Date', icon: CalendarClock },
       { path: ROUTES.surchargeNight, label: 'Surcharge Night', icon: Moon },
     ],
+  },
+  {
+    title: 'Drivers',
+    items: [{ path: ROUTES.drivers, label: 'Drivers', icon: UserRound }],
   },
   {
     title: 'Coupons',

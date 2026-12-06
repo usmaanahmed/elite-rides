@@ -18,15 +18,11 @@ function isEmptyOrLink(value: string): boolean {
 
 const optionalLink = z.string().trim().refine(isEmptyOrLink, 'Enter a full link starting with https://')
 
-const discountType = z.enum(['none', 'fixed', 'percent'])
-
 const officeSchema = z.object({
   companyName: z.string().trim().min(1, 'Enter the company name').max(100, 'Must be 100 characters or fewer'),
-  appName: z.string().trim().min(1, 'Enter the app name').max(100, 'Must be 100 characters or fewer'),
   currency: z.string().trim().min(1, 'Enter the currency symbol').max(5, 'Must be 5 characters or fewer'),
   companyEmail: z.string().trim().min(1, 'Enter the company email').pipe(z.email('Enter a valid email')),
   fromEmail: z.string().trim().min(1, 'Enter the from email').pipe(z.email('Enter a valid email')),
-  siteUrl: optionalLink,
 })
 
 // A whole number of miles, e.g. "1" or "20"
@@ -161,30 +157,15 @@ const generalSchema = z
     path: ['blockTimeTo'],
   })
 
-// The discount amount must match its type, e.g. a percentage cannot be over 100
-const discountSchema = z
-  .object({
-    globalDiscountType: discountType,
-    globalDiscountValue: z.string().trim().regex(/^(\d+(\.\d{1,2})?)?$/, 'Use an amount like 5 or 7.50'),
-    pretendDiscountType: discountType,
-    pretendDiscountValue: z.string().trim().regex(/^(\d+(\.\d{1,2})?)?$/, 'Use an amount like 5 or 7.50'),
-  })
-  .refine((discount) => discount.globalDiscountType === 'none' || Number(discount.globalDiscountValue) > 0, {
-    message: 'Enter the discount amount',
-    path: ['globalDiscountValue'],
-  })
-  .refine((discount) => discount.globalDiscountType !== 'percent' || Number(discount.globalDiscountValue) <= 100, {
-    message: 'A percentage cannot be more than 100',
-    path: ['globalDiscountValue'],
-  })
-  .refine((discount) => discount.pretendDiscountType === 'none' || Number(discount.pretendDiscountValue) > 0, {
-    message: 'Enter the discount amount',
-    path: ['pretendDiscountValue'],
-  })
-  .refine((discount) => discount.pretendDiscountType !== 'percent' || Number(discount.pretendDiscountValue) <= 100, {
-    message: 'A percentage cannot be more than 100',
-    path: ['pretendDiscountValue'],
-  })
+// The discount is one percentage from 0 to 100, like 10 or 7.5
+const discountSchema = z.object({
+  percent: z
+    .string()
+    .trim()
+    .min(1, 'Enter a percentage (0 if none)')
+    .regex(/^\d+(\.\d{1,2})?$/, 'Use a number like 10 or 7.5')
+    .refine((value) => Number(value) <= 100, 'A percentage cannot be more than 100'),
+})
 
 export const settingsFormSchema = z.object({
   office: officeSchema,

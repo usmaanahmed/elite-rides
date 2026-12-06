@@ -24,9 +24,6 @@ export type PublicSettings = {
     wheelchairPrice: number
     petPrice: number
   }
-  // Shown only as a crossed-out "was" price
-  pretendDiscountType: 'none' | 'fixed' | 'percent'
-  pretendDiscountValue: number
   // Where to send the customer after booking ("" = our own thank-you page)
   bookingSuccessRedirectUrl: string
 }

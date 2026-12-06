@@ -6,11 +6,10 @@ import { JourneySummary } from '../components/JourneySummary'
 import { MissingJourneyNotice } from '../components/MissingJourneyNotice'
 import { VehicleCardSkeleton } from '../components/VehicleCardSkeleton'
 import { VehicleOptionCard } from '../components/VehicleOptionCard'
-import { useJourneyQuote, usePublicSettings, usePublicVehicles } from '../hooks/usePublicData'
+import { useJourneyQuote, usePublicVehicles } from '../hooks/usePublicData'
 import type { PublicVehicle, QuoteRequest, VehicleQuote } from '../types/publicApi'
 import { loadBookingDraft, saveChosenVehicle } from '../utils/bookingDraftStorage'
 import { buildQuoteRequest, NO_EXTRAS } from '../utils/buildQuoteRequest'
-import { getPretendPrice } from '../utils/getPretendPrice'
 
 const PAGE_SUBTITLE = 'Fixed fares for your journey, with no surprises. Pick the vehicle that suits you best.'
 
@@ -26,7 +25,6 @@ export function ChooseVehiclePage() {
   }
   const quoteQuery = useJourneyQuote(quoteRequest)
   const vehiclesQuery = usePublicVehicles()
-  const settingsQuery = usePublicSettings()
 
   if (!draft) {
     return (
@@ -119,17 +117,12 @@ export function ChooseVehiclePage() {
       <div className="space-y-4">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/50">{countLabel}</p>
         {sortedQuotes.map((vehicleQuote) => {
-          let pretendPrice: number | null = null
-          if (settingsQuery.data) {
-            pretendPrice = getPretendPrice(vehicleQuote.total, settingsQuery.data)
-          }
           return (
             <VehicleOptionCard
               key={vehicleQuote.vehicleId}
               vehicle={findVehicle(vehicleQuote.vehicleId)}
               vehicleName={vehicleQuote.vehicleName}
               price={vehicleQuote.total}
-              pretendPrice={pretendPrice}
               unavailableReason={getUnavailableReason(vehicleQuote)}
               onSelect={() => handleSelect(vehicleQuote.vehicleId)}
             />

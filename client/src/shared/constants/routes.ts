@@ -7,6 +7,8 @@ export const ROUTES = {
   bookingDetails: '/booking/details',
   // After booking: thank-you page
   bookingConfirmation: '/booking/confirmation',
+  // All cities with all their routes (the "View more" page of the City to city section)
+  cities: '/cities',
   // One airport: photos, description and address (build the link with buildAirportLink)
   airportDetails: '/airports/:airportId',
   // All routes of all airports (the "View all" page)
@@ -39,6 +41,8 @@ export const ROUTES = {
   termsAndConditions: '/terms-and-conditions',
   // Privacy Policy (sections written in the admin panel)
   privacyPolicy: '/privacy-policy',
+  // "Drive with us": driver application form
+  driveWithUs: '/drive-with-us',
   // Tour booking step 2: passenger details and payment
   tourBooking: '/tour-booking',
   // Booking page for anything with a fixed price (airport vehicles now, more later)

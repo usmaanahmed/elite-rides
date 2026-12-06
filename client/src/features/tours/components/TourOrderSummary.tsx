@@ -13,13 +13,19 @@ type TourOrderSummaryProps = {
 
 // The right-hand column of the tour booking page: the tour, vehicle, date, time and the fixed price
 export function TourOrderSummary({ tour, vehicle, draft }: TourOrderSummaryProps) {
-  const priceLines = [{ label: `${tour.title} (${vehicle.vehicleName})`, amount: vehicle.price }]
+  // A fixed price tour has no chosen vehicle, so the vehicle name is not shown
+  const isFixedTour = tour.pricingType === 'fixed'
+  let priceLabel = `${tour.title} (${vehicle.vehicleName})`
+  if (isFixedTour) {
+    priceLabel = tour.title
+  }
+  const priceLines = [{ label: priceLabel, amount: vehicle.price }]
 
   return (
     <div className="space-y-4">
       <div className="rounded-3xl bg-surface p-5 text-ink sm:p-6">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-ink">Your price</p>
-        <p className="mt-1 text-lg font-semibold">{vehicle.vehicleName}</p>
+        {!isFixedTour && <p className="mt-1 text-lg font-semibold">{vehicle.vehicleName}</p>}
         <div className="mt-3">
           <PriceBreakdown lines={priceLines} total={vehicle.price} />
         </div>

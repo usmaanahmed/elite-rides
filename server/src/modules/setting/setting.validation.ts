@@ -20,15 +20,11 @@ function isEmptyOrUrl(value: string): boolean {
   return URL.canParse(value) && (value.startsWith("http://") || value.startsWith("https://"));
 }
 
-const discountType = z.enum(["none", "fixed", "percent"]);
-
 const officeSchema = z.object({
   companyName: z.string().trim().min(1, "Enter the company name").max(100),
-  appName: z.string().trim().min(1, "Enter the app name").max(100),
   currency: z.string().trim().min(1, "Enter the currency symbol").max(5),
   companyEmail: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email")),
   fromEmail: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email")),
-  siteUrl: optionalUrl,
 });
 
 const mileageBandSchema = z.object({
@@ -112,29 +108,10 @@ const generalSchema = z
     path: ["blockTimeTo"],
   });
 
-const discountSchema = z
-  .object({
-    globalDiscountType: discountType,
-    globalDiscountValue: z.coerce.number().min(0, "Cannot be negative"),
-    pretendDiscountType: discountType,
-    pretendDiscountValue: z.coerce.number().min(0, "Cannot be negative"),
-  })
-  .refine((discount) => discount.globalDiscountType !== "percent" || discount.globalDiscountValue <= 100, {
-    message: "A percentage cannot be more than 100",
-    path: ["globalDiscountValue"],
-  })
-  .refine((discount) => discount.pretendDiscountType !== "percent" || discount.pretendDiscountValue <= 100, {
-    message: "A percentage cannot be more than 100",
-    path: ["pretendDiscountValue"],
-  })
-  .refine((discount) => discount.globalDiscountType === "none" || discount.globalDiscountValue > 0, {
-    message: "Enter the discount amount",
-    path: ["globalDiscountValue"],
-  })
-  .refine((discount) => discount.pretendDiscountType === "none" || discount.pretendDiscountValue > 0, {
-    message: "Enter the discount amount",
-    path: ["pretendDiscountValue"],
-  });
+// Discount sirf percentage me: 0 se 100 tak
+const discountSchema = z.object({
+  percent: z.coerce.number().min(0, "Cannot be negative").max(100, "A percentage cannot be more than 100"),
+});
 
 export const settingsSchema = z.object({
   office: officeSchema,

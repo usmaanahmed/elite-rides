@@ -1,7 +1,10 @@
 // Website (customer) ke public URLs. In par login nahi chahiye
 import { Router } from "express";
+import { uploadDriverDocuments } from "../../middlewares/upload.js";
 import { validate } from "../../middlewares/validate.js";
 import { createBookingSchema, createFixedPriceBookingSchema, createTourBookingSchema } from "../booking/booking.validation.js";
+import { addDriver } from "../driver/driver.controller.js";
+import { driverSchema } from "../driver/driver.validation.js";
 import { quoteSchema } from "../quote/quote.validation.js";
 import {
   addPublicBooking,
@@ -55,6 +58,7 @@ router.get("/events", readPublicEvents);
 router.get("/events/:id", readPublicEvent);
 router.post("/tour-bookings", validate(createTourBookingSchema), addPublicTourBooking);
 router.post("/fixed-price-bookings", validate(createFixedPriceBookingSchema), addPublicFixedPriceBooking);
+router.post("/drivers", uploadDriverDocuments, validate(driverSchema), addDriver);
 router.get("/dropdown-addresses", readPublicDropdownAddresses);
 router.post("/quotes", validate(quoteSchema), getPublicQuotePrices);
 router.post("/bookings", validate(createBookingSchema), addPublicBooking);

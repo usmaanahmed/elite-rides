@@ -12,7 +12,10 @@ export const MEGA_MENU_ITEMS: MegaMenuItem[] = [
 
 // Plain menu links (header), shown after the mega menu buttons. They point to sections of the home page.
 // Home, Services, Blogs, FAQs, About Us and Contact Us are in the footer ("Company" column).
-export const NAV_LINKS: NavLink[] = [{ label: 'Cities', href: '/#cities' }]
+export const NAV_LINKS: NavLink[] = [
+  { label: 'Cities', href: '/#cities' },
+  { label: 'Drive With Us', href: '/drive-with-us' },
+]
 
 // How many cards the slider inside a mega menu shows at once
 export const MENU_CARDS_PER_PAGE = 3

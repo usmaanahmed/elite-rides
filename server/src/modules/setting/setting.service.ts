@@ -20,7 +20,8 @@ function toSettingsResponse(record: SettingsRecord): SettingsResponse {
     // viaPrice aur petPrice purane documents me nahi hote, isliye missing ho to 0 maante hain
     extras: { ...record.extras, viaPrice: record.extras.viaPrice || 0, petPrice: record.extras.petPrice || 0 },
     general: record.general,
-    discount: record.discount,
+    // Purane documents me discount.percent nahi hota, isliye missing ho to 0 maante hain
+    discount: { percent: record.discount?.percent || 0 },
   };
 }
 

@@ -1,6 +1,3 @@
-// "none" = koi discount nahi
-export type DiscountType = 'none' | 'fixed' | 'percent'
-
 // "Single price" mode ka shared rate table (saari vehicles ke liye)
 export type SingleRates = {
   fixedPrice: number
@@ -19,11 +16,9 @@ export type SingleRatesFormValues = {
 export type Settings = {
   office: {
     companyName: string
-    appName: string
     currency: string
     companyEmail: string
     fromEmail: string
-    siteUrl: string
   }
   pricing: {
     mileageBySlabs: boolean
@@ -59,11 +54,9 @@ export type Settings = {
     blockTimeTo: string
     bookingSuccessRedirectUrl: string
   }
+  // Discount in percent, applied to every fare (0 = none)
   discount: {
-    globalDiscountType: DiscountType
-    globalDiscountValue: number
-    pretendDiscountType: DiscountType
-    pretendDiscountValue: number
+    percent: number
   }
 }
 
@@ -104,9 +97,6 @@ export type SettingsFormValues = {
     bookingSuccessRedirectUrl: string
   }
   discount: {
-    globalDiscountType: DiscountType
-    globalDiscountValue: string
-    pretendDiscountType: DiscountType
-    pretendDiscountValue: string
+    percent: string
   }
 }

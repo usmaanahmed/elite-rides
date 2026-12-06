@@ -27,6 +27,15 @@ export function validate(schema: ZodType) {
       }
     }
 
+    // Multer .fields() me req.files object hota hai ({ fieldName: [files] })
+    if (req.files && !Array.isArray(req.files)) {
+      for (const fieldFiles of Object.values(req.files)) {
+        for (const file of fieldFiles) {
+          await deleteFile(path.resolve(file.path));
+        }
+      }
+    }
+
     const firstIssue = result.error.issues[0];
     const fieldName = firstIssue.path.join(".");
     const message = fieldName ? fieldName + ": " + firstIssue.message : firstIssue.message;

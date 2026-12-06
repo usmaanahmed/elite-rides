@@ -353,7 +353,7 @@ async function buildVehicleQuote(params: VehicleQuoteParams): Promise<VehicleQuo
   // Discounts: pehle global discount, phir coupon (dono pure total par)
   let total = addUpLines(lines);
 
-  const globalDiscount = calculateDiscount(total, settings.discount.globalDiscountType, settings.discount.globalDiscountValue);
+  const globalDiscount = calculateDiscount(total, "percent", settings.discount.percent);
   if (globalDiscount > 0) {
     lines.push({ label: "Discount", amount: -globalDiscount });
     total = roundMoney(total - globalDiscount);

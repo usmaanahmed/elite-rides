@@ -281,7 +281,7 @@ export function TourBookingPage() {
           )}
 
           <p className="text-center text-sm text-white/60">
-            Wrong vehicle or date?{' '}
+            {tour.pricingType === 'fixed' ? 'Wrong date or time?' : 'Wrong vehicle or date?'}{' '}
             <Link to={buildTourLink(tour.id)} className="font-semibold text-white hover:text-accent-bright">
               Change it
             </Link>

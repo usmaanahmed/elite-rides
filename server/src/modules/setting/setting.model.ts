@@ -25,11 +25,9 @@ const settingSchema = new Schema(
   {
     office: {
       companyName: { type: String, default: "Elite London Rides" },
-      appName: { type: String, default: "Elite Rides" },
       currency: { type: String, default: "£" },
       companyEmail: { type: String, default: "" },
       fromEmail: { type: String, default: "" },
-      siteUrl: { type: String, default: "" },
     },
     pricing: {
       mileageBySlabs: { type: Boolean, default: false },
@@ -71,10 +69,8 @@ const settingSchema = new Schema(
       bookingSuccessRedirectUrl: { type: String, default: "" },
     },
     discount: {
-      globalDiscountType: { type: String, enum: ["none", "fixed", "percent"], default: "none" },
-      globalDiscountValue: { type: Number, default: 0 },
-      pretendDiscountType: { type: String, enum: ["none", "fixed", "percent"], default: "none" },
-      pretendDiscountValue: { type: Number, default: 0 },
+      // Discount in percent (0 = no discount). Poore system me lagta hai
+      percent: { type: Number, default: 0 },
     },
   },
   { timestamps: true }
