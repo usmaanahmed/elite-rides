@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Booking steps (/booking/*, /tour-booking, /fixed-price-booking) are left out on purpose: they are not for search engines. -->
+<!-- Detail pages with an id/slug (airports, stations, ports, tours, events, blogs, routes) come from the database and must be added by a generator. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://elitelondonrides.co.uk/</loc><priority>1.0</priority></url>
+  <url><loc>https://elitelondonrides.co.uk/cities</loc><priority>0.8</priority></url>
+  <url><loc>https://elitelondonrides.co.uk/airport-routes</loc><priority>0.8</priority></url>
+  <url><loc>https://elitelondonrides.co.uk/station-routes</loc><priority>0.8</priority></url>
+  <url><loc>https://elitelondonrides.co.uk/port-routes</loc><priority>0.8</priority></url>
+  <url><loc>https://elitelondonrides.co.uk/blogs</loc><priority>0.7</priority></url>
+  <url><loc>https://elitelondonrides.co.uk/faqs</loc><priority>0.6</priority></url>
+  <url><loc>https://elitelondonrides.co.uk/drive-with-us</loc><priority>0.6</priority></url>
+  <url><loc>https://elitelondonrides.co.uk/terms-and-conditions</loc><priority>0.3</priority></url>
+  <url><loc>https://elitelondonrides.co.uk/privacy-policy</loc><priority>0.3</priority></url>
+</urlset>

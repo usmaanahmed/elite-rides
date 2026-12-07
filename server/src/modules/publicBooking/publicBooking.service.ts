@@ -341,10 +341,16 @@ export async function getPublicPort(id: string): Promise<PublicPortResponse> {
 
 // City route ka woh hissa jo website ko chahiye (drop-off location aur vehicles ki prices)
 function toPublicCityRoute(route: CityRouteResponse, vehicles: VehicleResponse[]): PublicCityRouteResponse {
+  const imageUrls: string[] = [];
+  for (const image of route.images) {
+    imageUrls.push(image.url);
+  }
+
   return {
     id: route.id,
     name: route.name,
     address: route.address,
+    imageUrls: imageUrls,
     vehicles: buildFixedPriceVehicles(route.prices, vehicles),
   };
 }

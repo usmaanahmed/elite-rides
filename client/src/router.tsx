@@ -8,6 +8,7 @@ import { BookingConfirmationPage } from './features/booking/pages/BookingConfirm
 import { BookingDetailsPage } from './features/booking/pages/BookingDetailsPage'
 import { ChooseVehiclePage } from './features/booking/pages/ChooseVehiclePage'
 import { CitiesPage } from './features/cities/pages/CitiesPage'
+import { CityRouteDetailsPage } from './features/cities/pages/CityRouteDetailsPage'
 import { DriveWithUsPage } from './features/drivers/pages/DriveWithUsPage'
 import { EventDetailsPage } from './features/events/pages/EventDetailsPage'
 import { FaqsPage } from './features/faqs/pages/FaqsPage'
@@ -32,6 +33,7 @@ export const router = createBrowserRouter([
   { path: ROUTES.bookingDetails, element: <BookingDetailsPage /> },
   { path: ROUTES.bookingConfirmation, element: <BookingConfirmationPage /> },
   { path: ROUTES.cities, element: <CitiesPage /> },
+  { path: ROUTES.cityRouteDetails, element: <CityRouteDetailsPage /> },
   { path: ROUTES.airportDetails, element: <AirportDetailsPage /> },
   { path: ROUTES.airportRoutes, element: <AirportRoutesPage /> },
   { path: ROUTES.airportRouteDetails, element: <AirportRouteDetailsPage /> },

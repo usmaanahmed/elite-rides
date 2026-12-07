@@ -9,6 +9,8 @@ export const ROUTES = {
   bookingConfirmation: '/booking/confirmation',
   // All cities with all their routes (the "View more" page of the City to city section)
   cities: '/cities',
+  // One city route: photos, city, map and vehicles with prices (build the link with buildCityRouteLink)
+  cityRouteDetails: '/city-routes/:routeId',
   // One airport: photos, description and address (build the link with buildAirportLink)
   airportDetails: '/airports/:airportId',
   // All routes of all airports (the "View all" page)

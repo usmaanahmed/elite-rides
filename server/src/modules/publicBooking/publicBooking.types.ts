@@ -180,6 +180,8 @@ export interface PublicCityRouteResponse {
   name: string;
   // Drop-off location (Google Maps address)
   address: string;
+  // Route ki photos ke links, e.g. ["/uploads/city-routes/1700000000-123.jpg"]
+  imageUrls: string[];
   // Sirf wohi vehicles jin ki is route ke liye price set hai
   vehicles: PublicFixedPriceVehicleResponse[];
 }

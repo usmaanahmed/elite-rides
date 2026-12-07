@@ -1,10 +1,11 @@
 import { ArrowRight, Car, Route } from 'lucide-react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { getFileUrl } from '../../../shared/api/apiUrl'
 import { ROUTES } from '../../../shared/constants/routes'
 import { formatMoney } from '../../../shared/utils/formatMoney'
 import { saveFixedPriceDraft } from '../../fixedPrice/utils/fixedPriceDraftStorage'
 import type { PublicCity, PublicCityRoute } from '../types/city'
+import { buildCityRouteLink } from '../utils/buildCityRouteLink'
 import { getRouteStartingPrice } from '../utils/getRouteStartingPrice'
 
 type CityRouteTileProps = {
@@ -96,7 +97,7 @@ export function CityRouteTile({ city, route }: CityRouteTileProps) {
       sourceType: 'cityRoute',
       sourceId: route.id,
       sourceName: route.name,
-      backLink: '/#cities',
+      backLink: buildCityRouteLink(route.id),
       // The booking page starts with the first vehicle and lets the customer change it
       vehicle: route.vehicles[0],
       vehicleOptions: route.vehicles,
@@ -109,18 +110,25 @@ export function CityRouteTile({ city, route }: CityRouteTileProps) {
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-3xl bg-night-raised shadow-[0_24px_60px_-32px_rgba(0,0,0,0.9)] ring-1 ring-white/10 transition duration-500 ease-out hover:-translate-y-1 hover:ring-white/25">
       {/* Cover */}
-      <div className="relative h-40 overflow-hidden">
+      <Link
+        to={buildCityRouteLink(route.id)}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="relative block h-40 overflow-hidden"
+      >
         <RouteCover route={route} />
         <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-night-raised via-transparent to-night/20" />
         <span className="absolute left-4 top-4 max-w-[70%] truncate rounded-full bg-night/50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/85 ring-1 ring-white/15 backdrop-blur-md">
           {city.name}
         </span>
-      </div>
+      </Link>
 
       {/* Details */}
       <div className="flex flex-1 flex-col p-5">
         <h3 className="line-clamp-2 min-h-[2.75rem] text-lg font-semibold leading-snug tracking-tight text-white">
-          {route.name}
+          <Link to={buildCityRouteLink(route.id)} className="transition-colors hover:text-accent-bright">
+            {route.name}
+          </Link>
         </h3>
 
         <ol className="mt-4 space-y-3">
