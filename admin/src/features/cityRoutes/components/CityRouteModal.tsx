@@ -22,6 +22,7 @@ import type {
 } from '../types/cityRoute'
 import { CityRouteAddressInput } from './CityRouteAddressInput'
 import { CityRoutePricesInput } from './CityRoutePricesInput'
+import { CityImagesInput } from '../../cities/components/CityImagesInput'
 
 type CityRouteModalProps = {
   isOpen: boolean
@@ -42,6 +43,8 @@ const emptyFormValues: CityRouteFormValues = {
   name: '',
   address: '',
   prices: [],
+  existingImages: [],
+  newImages: [],
 }
 
 // One price row for every vehicle. A saved route fills in the prices it already has, the rest stay empty.
@@ -117,6 +120,8 @@ export function CityRouteModal({ isOpen, onClose, routeToEdit, defaultCityId, on
         name: routeToEdit.name,
         address: routeToEdit.address,
         prices: buildPriceRows(vehicles, routeToEdit.prices),
+        existingImages: routeToEdit.images,
+        newImages: [],
       })
     } else {
       reset({ ...emptyFormValues, cityId: defaultCityId, prices: buildPriceRows(vehicles, []) })
@@ -129,6 +134,20 @@ export function CityRouteModal({ isOpen, onClose, routeToEdit, defaultCityId, on
     onClose()
   }
 
+  // Works out which saved images the admin removed (they were saved before but are not in the form any more)
+  function getRemovedImageNames(values: CityRouteFormValues): string[] {
+    const removedNames: string[] = []
+    if (!routeToEdit) return removedNames
+
+    for (const savedImage of routeToEdit.images) {
+      const isStillKept = values.existingImages.some((image) => image.fileName === savedImage.fileName)
+      if (!isStillKept) {
+        removedNames.push(savedImage.fileName)
+      }
+    }
+    return removedNames
+  }
+
   // Only runs once every field has passed validation (the schema has already trimmed the text)
   async function saveRoute(values: CityRouteFormValues) {
     const routeData: NewCityRoute = {
@@ -136,6 +155,8 @@ export function CityRouteModal({ isOpen, onClose, routeToEdit, defaultCityId, on
       name: values.name,
       address: values.address,
       prices: buildPricesToSave(values.prices),
+      newImages: values.newImages,
+      removedImages: getRemovedImageNames(values),
     }
 
     try {
@@ -240,6 +261,29 @@ export function CityRouteModal({ isOpen, onClose, routeToEdit, defaultCityId, on
                 onChange={field.onChange}
                 onBlur={field.onBlur}
                 hasError={!!errors.address}
+              />
+            )}
+          />
+        </FormField>
+
+        <FormField label="Images" htmlFor="routeImages" error={errors.newImages?.message} isOptional>
+          <Controller
+            name="newImages"
+            control={control}
+            render={({ field: newImagesField }) => (
+              <Controller
+                name="existingImages"
+                control={control}
+                render={({ field: existingImagesField }) => (
+                  <CityImagesInput
+                    id="routeImages"
+                    existingImages={existingImagesField.value}
+                    newImages={newImagesField.value}
+                    onExistingImagesChange={existingImagesField.onChange}
+                    onNewImagesChange={newImagesField.onChange}
+                    hasError={!!errors.newImages}
+                  />
+                )}
               />
             )}
           />

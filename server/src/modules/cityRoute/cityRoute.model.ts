@@ -17,6 +17,7 @@ const cityRouteSchema = new Schema(
     name: { type: String, required: true, trim: true },
     // Drop-off location (Google se chuna hua address)
     address: { type: String, required: true, trim: true },
+    imageFileNames: { type: [String], default: [] },
     // Har vehicle ki is route par price (jis vehicle ki price nahi, wo is route par offer nahi hoti)
     prices: { type: [routePriceSchema], default: [] },
   },

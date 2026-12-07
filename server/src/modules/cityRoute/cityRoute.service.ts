@@ -1,6 +1,9 @@
 // City route ki business logic
 import { isValidObjectId } from "mongoose";
+import path from "path";
+import { cityRouteImagesFolder, MAX_CITY_ROUTE_IMAGES } from "../../middlewares/upload.js";
 import { AppError } from "../../utils/AppError.js";
+import { deleteFile } from "../../utils/deleteFile.js";
 import { getCityById } from "../city/city.service.js";
 import { getAllVehicles } from "../vehicle/vehicle.service.js";
 import {
@@ -9,19 +12,34 @@ import {
   deleteRoutesByCityId,
   findAllCityRoutes,
   findCityRouteById,
+  findRoutesByCityId,
   updateCityRouteById,
 } from "./cityRoute.repository.js";
-import { CityRouteInput, CityRouteRecord, CityRouteResponse } from "./cityRoute.types.js";
+import { CityRouteInput, CityRouteRecord, CityRouteResponse, CityRouteUpdateInput } from "./cityRoute.types.js";
 
 // Database wali route ko frontend ke format me badalta hai
 function toCityRouteResponse(route: CityRouteRecord): CityRouteResponse {
+  // Purani routes me images nahi hoti, to khali list
+  const imageFileNames = route.imageFileNames ?? [];
+  const images = imageFileNames.map((fileName) => {
+    return { fileName: fileName, url: "/uploads/city-routes/" + fileName };
+  });
+
   return {
     id: route._id.toString(),
     cityId: route.cityId.toString(),
     name: route.name,
     address: route.address,
     prices: route.prices.map((item) => ({ vehicleId: item.vehicleId, price: item.price })),
+    images: images,
   };
+}
+
+// Disk se images delete karta hai (file names ki list do)
+async function deleteImageFiles(fileNames: string[]): Promise<void> {
+  for (const fileName of fileNames) {
+    await deleteFile(path.join(cityRouteImagesFolder, fileName));
+  }
 }
 
 // City mojood honi chahiye, har price ki vehicle mojood ho, aur ek vehicle ki price do baar nahi
@@ -64,28 +82,80 @@ export async function getCityRouteById(id: string): Promise<CityRouteResponse> {
   return toCityRouteResponse(route as unknown as CityRouteRecord);
 }
 
-// Nayi route banao
-export async function createCityRoute(input: CityRouteInput): Promise<CityRouteResponse> {
-  await checkRouteInput(input);
-  const route = await saveCityRoute(input);
-  return toCityRouteResponse(route.toObject() as unknown as CityRouteRecord);
+// Nayi route banao. newImageFileNames wo images hain jo multer ne save kar di hain
+export async function createCityRoute(
+  input: CityRouteInput,
+  newImageFileNames: string[]
+): Promise<CityRouteResponse> {
+  try {
+    await checkRouteInput(input);
+    const route = await saveCityRoute({ ...input, imageFileNames: newImageFileNames });
+    return toCityRouteResponse(route.toObject() as unknown as CityRouteRecord);
+  } catch (error) {
+    // Route save nahi hui to upload ho chuki images disk par bekaar na padi rahein
+    await deleteImageFiles(newImageFileNames);
+    throw error;
+  }
 }
 
-// Route edit karo
-export async function updateCityRoute(id: string, input: CityRouteInput): Promise<CityRouteResponse> {
-  // Pehle route mojood honi chahiye (na ho to 404)
-  await getCityRouteById(id);
-  await checkRouteInput(input);
-
-  const updatedRoute = await updateCityRouteById(id, input);
-  if (!updatedRoute) {
+// Route edit karo: kuch purani images hatao, nayi jodo (total MAX_CITY_ROUTE_IMAGES se zyada nahi)
+export async function updateCityRoute(
+  id: string,
+  input: CityRouteUpdateInput,
+  newImageFileNames: string[]
+): Promise<CityRouteResponse> {
+  if (!isValidObjectId(id)) {
+    await deleteImageFiles(newImageFileNames);
     throw new AppError("Route not found", 404);
   }
 
+  const existingRoute = await findCityRouteById(id);
+  if (!existingRoute) {
+    await deleteImageFiles(newImageFileNames);
+    throw new AppError("Route not found", 404);
+  }
+
+  try {
+    await checkRouteInput(input);
+  } catch (error) {
+    await deleteImageFiles(newImageFileNames);
+    throw error;
+  }
+
+  // Sirf wohi images hatao jo is route ki apni hain
+  const removedFileNames: string[] = [];
+  const keptFileNames: string[] = [];
+  for (const fileName of existingRoute.imageFileNames ?? []) {
+    if (input.removedImages.includes(fileName)) {
+      removedFileNames.push(fileName);
+    } else {
+      keptFileNames.push(fileName);
+    }
+  }
+
+  const allFileNames = [...keptFileNames, ...newImageFileNames];
+  if (allFileNames.length > MAX_CITY_ROUTE_IMAGES) {
+    await deleteImageFiles(newImageFileNames);
+    throw new AppError("A route can have up to " + MAX_CITY_ROUTE_IMAGES + " images", 400);
+  }
+
+  const updatedRoute = await updateCityRouteById(id, {
+    cityId: input.cityId,
+    name: input.name,
+    address: input.address,
+    prices: input.prices,
+    imageFileNames: allFileNames,
+  });
+  if (!updatedRoute) {
+    await deleteImageFiles(newImageFileNames);
+    throw new AppError("Route not found", 404);
+  }
+
+  await deleteImageFiles(removedFileNames);
   return toCityRouteResponse(updatedRoute as unknown as CityRouteRecord);
 }
 
-// Route delete karo
+// Route aur us ki saari images delete karo
 export async function deleteCityRoute(id: string): Promise<void> {
   if (!isValidObjectId(id)) {
     throw new AppError("Route not found", 404);
@@ -95,9 +165,15 @@ export async function deleteCityRoute(id: string): Promise<void> {
   if (!deletedRoute) {
     throw new AppError("Route not found", 404);
   }
+
+  await deleteImageFiles(deletedRoute.imageFileNames ?? []);
 }
 
-// City delete hone par us ki saari routes hata deta hai (city service isko call karti hai)
+// City delete hone par us ki saari routes (aur un ki images) hata deta hai (city service isko call karti hai)
 export async function deleteRoutesOfCity(cityId: string): Promise<void> {
+  const routes = await findRoutesByCityId(cityId);
+  for (const route of routes) {
+    await deleteImageFiles(route.imageFileNames ?? []);
+  }
   await deleteRoutesByCityId(cityId);
 }

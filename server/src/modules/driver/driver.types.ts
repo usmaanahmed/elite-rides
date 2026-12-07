@@ -4,16 +4,16 @@ import { Types } from "mongoose";
 // Website ke form me jo languages chuni ja sakti hain
 export const DRIVER_LANGUAGES = [
   "English",
-  "Hindi",
-  "Kannada",
-  "Tamil",
-  "Telugu",
-  "Malayalam",
-  "Marathi",
-  "Bengali",
-  "Gujarati",
-  "Punjabi",
-  "Urdu",
+  "Spanish",
+  "French",
+  "German",
+  "Arabic",
+  "Chinese",
+  "Portuguese",
+  "Russian",
+  "Italian",
+  "Japanese",
+  "Turkish",
   "Other",
 ] as const;
 

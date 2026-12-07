@@ -1,3 +1,5 @@
+import type { CityImage } from '../../cities/types/city'
+
 // The price of one vehicle on a route, as saved on the server
 export type CityRoutePrice = {
   vehicleId: string
@@ -19,6 +21,7 @@ export type CityRoute = {
   // Drop-off location chosen from Google suggestions
   address: string
   prices: CityRoutePrice[]
+  images: CityImage[]
 }
 
 // A route ready to be sent to the server
@@ -28,6 +31,10 @@ export type NewCityRoute = {
   address: string
   // Only the vehicles that have a price
   prices: CityRoutePrice[]
+  // Images picked from the computer (new files only)
+  newImages: File[]
+  // File names of saved images to delete (only used when editing)
+  removedImages: string[]
 }
 
 // The values exactly as they sit in the route form
@@ -36,6 +43,10 @@ export type CityRouteFormValues = {
   name: string
   address: string
   prices: CityRoutePriceFormValue[]
+  // Saved images that are kept (the admin can remove some of them)
+  existingImages: CityImage[]
+  // Newly picked images that are not uploaded yet
+  newImages: File[]
 }
 
 // The values in the filter bar above the table

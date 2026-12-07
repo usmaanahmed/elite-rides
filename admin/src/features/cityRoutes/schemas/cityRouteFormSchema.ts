@@ -1,8 +1,17 @@
 import { z } from 'zod'
+import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_SIZE_MB, MAX_IMAGES } from '../../cities/schemas/cityFormSchema'
+
+const MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024
 
 export const NAME_MAX_LENGTH = 100
 export const ADDRESS_MAX_LENGTH = 300
 export const MAX_PRICE = 100000
+
+// Image limits are the same as the city images (and the server)
+const savedImageSchema = z.object({
+  fileName: z.string(),
+  url: z.string(),
+})
 
 const priceRowSchema = z.object({
   vehicleId: z.string(),
@@ -28,6 +37,18 @@ export const cityRouteFormSchema = z
       .max(ADDRESS_MAX_LENGTH, `Address must be ${ADDRESS_MAX_LENGTH} characters or fewer`),
 
     prices: z.array(priceRowSchema),
+
+    existingImages: z.array(savedImageSchema),
+
+    newImages: z
+      .array(z.instanceof(File))
+      .refine((files) => files.every((file) => ALLOWED_IMAGE_TYPES.includes(file.type)), 'Use JPG, PNG or WEBP images only')
+      .refine((files) => files.every((file) => file.size <= MAX_IMAGE_SIZE_BYTES), `Each image must be ${MAX_IMAGE_SIZE_MB} MB or smaller`),
+  })
+  // The saved images and the new images together can't go over the limit
+  .refine((values) => values.existingImages.length + values.newImages.length <= MAX_IMAGES, {
+    path: ['newImages'],
+    message: `You can add up to ${MAX_IMAGES} images`,
   })
   // A price box can stay empty (the vehicle is not offered here), but a filled one must be a real price
   .superRefine((values, context) => {
