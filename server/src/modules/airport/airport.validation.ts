@@ -9,6 +9,11 @@ const airportFields = {
 
 export const createAirportSchema = z.object(airportFields);
 
+// Drag karke nayi tarteeb: airports ki ids, pehli id sab se upar
+export const reorderAirportsSchema = z.object({
+  airportIds: z.array(z.string()).min(1, "Send the airport ids in the new order"),
+});
+
 // Edit me purani images ke file names bhi aa sakte hain jo hatani hain ("removedImages[]" field)
 export const updateAirportSchema = z.object({
   ...airportFields,

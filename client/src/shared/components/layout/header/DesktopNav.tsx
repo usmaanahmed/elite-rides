@@ -121,7 +121,7 @@ export function DesktopNav() {
     >
       <ul className="flex items-center gap-0.5">
         {MEGA_MENU_ITEMS.map((item) => (
-          <li key={item.id}>
+          <li key={item.id} className="flex items-center">
             <NavTrigger
               label={item.label}
               panelId={'mega-menu-' + item.id}
@@ -133,7 +133,7 @@ export function DesktopNav() {
           </li>
         ))}
         {NAV_LINKS.map((link) => (
-          <li key={link.href}>
+          <li key={link.href} className="flex items-center">
             {/* Moving the mouse onto a plain link closes any open mega menu */}
             <MenuLink href={link.href} onPointerEnter={closeMenu} className={NAV_ITEM_CLASSES}>
               {link.label}

@@ -19,6 +19,8 @@ export type BlogListItem = {
   // ISO date text, e.g. "2026-11-14T10:00:00.000Z" (null = never published)
   publishedAt: string | null
   readingTimeMinutes: number
+  // How many times the blog was opened on the website (real views)
+  viewCount: number
   metaTitle: string
   metaDescription: string
   createdAt: string

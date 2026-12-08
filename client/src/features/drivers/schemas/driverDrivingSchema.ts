@@ -7,5 +7,4 @@ export const driverDrivingSchema = z.object({
   vehicleColour: z.string().trim().min(2, 'Enter your vehicle colour'),
   vehicleYear: z.string().trim().regex(/^(19|20)[0-9]{2}$/, 'Enter a valid year, e.g. 2020'),
   registrationNumber: z.string().trim().min(2, 'Enter your registration number'),
-  licenceNumber: z.string().trim().min(5, 'Enter your driving licence number'),
 })

@@ -1,5 +1,6 @@
 import {
   Banknote,
+  Briefcase,
   Building2,
   CalendarClock,
   CalendarPlus,
@@ -75,7 +76,10 @@ export const mainNavigation: NavSection[] = [
   },
   {
     title: 'Drivers',
-    items: [{ path: ROUTES.drivers, label: 'Drivers', icon: UserRound }],
+    items: [
+      { path: ROUTES.drivers, label: 'Drivers', icon: UserRound },
+      { path: ROUTES.suppliers, label: 'Suppliers', icon: Briefcase },
+    ],
   },
   {
     title: 'Coupons',

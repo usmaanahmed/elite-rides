@@ -16,7 +16,7 @@ type DriverDrivingInfoFormProps = {
   onNext: (values: DriverDrivingValues) => void
 }
 
-// Step 2 of "Drive with us": the driver's vehicle (type comes from the vehicles saved in the admin panel) and licence number
+// Step 2 of "Drive with us": the driver's vehicle (type comes from the vehicles saved in the admin panel)
 export function DriverDrivingInfoForm({ defaultValues, onBack, onNext }: DriverDrivingInfoFormProps) {
   const vehiclesQuery = usePublicVehicles()
 
@@ -80,9 +80,6 @@ export function DriverDrivingInfoForm({ defaultValues, onBack, onNext }: DriverD
         </DriverFormField>
         <DriverFormField label="Registration Number" inputId="driver-registration" isRequired error={errors.registrationNumber?.message}>
           <input id="driver-registration" {...register('registrationNumber')} placeholder="e.g. AB12 CDE" className={DRIVER_INPUT_CLASSES} />
-        </DriverFormField>
-        <DriverFormField label="Driving Licence Number" inputId="driver-licence" isRequired error={errors.licenceNumber?.message}>
-          <input id="driver-licence" {...register('licenceNumber')} placeholder="Enter licence number" className={DRIVER_INPUT_CLASSES} />
         </DriverFormField>
       </div>
     </DriverStepCard>

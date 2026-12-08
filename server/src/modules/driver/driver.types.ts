@@ -17,6 +17,16 @@ export const DRIVER_LANGUAGES = [
   "Other",
 ] as const;
 
+// Form me jo airports chune ja sakte hain
+export const DRIVER_AIRPORTS = [
+  "Heathrow Airport",
+  "Gatwick Airport",
+  "Stansted Airport",
+  "Luton Airport",
+  "City Airport",
+  "Southend Airport",
+] as const;
+
 // Application ka status. Nayi application hamesha "pending" hoti hai
 export const DRIVER_STATUSES = ["pending", "approved", "rejected"] as const;
 
@@ -66,16 +76,13 @@ export interface DriverInput {
   city: string;
   preferredLanguage: string;
   languages: string[];
-  areaName: string;
-  postcode: string;
-  address: string;
+  airports: string[];
   // Step 2: driving information
   vehicleType: string;
   vehicleMakeModel: string;
   vehicleColour: string;
   vehicleYear: string;
   registrationNumber: string;
-  licenceNumber: string;
 }
 
 // Driver jaisa database me save hota hai (pin ki jagah pinHash)
@@ -88,15 +95,12 @@ export interface DriverRecord {
   city: string;
   preferredLanguage: string;
   languages: string[];
-  areaName: string;
-  postcode: string;
-  address: string;
+  airports: string[];
   vehicleTypeName: string;
   vehicleMakeModel: string;
   vehicleColour: string;
   vehicleYear: string;
   registrationNumber: string;
-  licenceNumber: string;
   documents: DriverDocumentFiles;
   status: string;
   createdAt: Date;
@@ -111,15 +115,12 @@ export interface DriverResponse {
   city: string;
   preferredLanguage: string;
   languages: string[];
-  areaName: string;
-  postcode: string;
-  address: string;
+  airports: string[];
   vehicleTypeName: string;
   vehicleMakeModel: string;
   vehicleColour: string;
   vehicleYear: string;
   registrationNumber: string;
-  licenceNumber: string;
   // Jo documents upload hue hain un ke keys (file ka link nahi, file admin ke login ke saath hi khulti hai)
   uploadedDocuments: string[];
   status: string;

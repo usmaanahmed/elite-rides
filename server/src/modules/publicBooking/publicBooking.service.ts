@@ -4,7 +4,7 @@ import { getAirportById, getAllAirports } from "../airport/airport.service.js";
 import { AirportResponse } from "../airport/airport.types.js";
 import { getAllAirportRoutes } from "../airportRoute/airportRoute.service.js";
 import { AirportRouteResponse } from "../airportRoute/airportRoute.types.js";
-import { getPublishedBlogBySlug, getPublishedBlogs } from "../blog/blog.service.js";
+import { addBlogView, getPublishedBlogBySlug, getPublishedBlogs } from "../blog/blog.service.js";
 import { BlogListItemResponse, BlogResponse } from "../blog/blog.types.js";
 import {
   createBooking,
@@ -580,6 +580,11 @@ export async function getPublicEvent(id: string): Promise<PublicEventResponse> {
 // Website ke "Blogs" ke liye published blogs (content ke baghair)
 export async function getPublicBlogs(): Promise<BlogListItemResponse[]> {
   return getPublishedBlogs();
+}
+
+// Blog ka page khulne par ek view gina jata hai
+export async function countPublicBlogView(slug: string): Promise<void> {
+  await addBlogView(slug);
 }
 
 // Blog ke page ke liye ek published blog (slug se)

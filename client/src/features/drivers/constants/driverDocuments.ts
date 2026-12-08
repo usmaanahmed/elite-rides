@@ -23,7 +23,7 @@ export const DRIVER_DOCUMENT_GROUPS: DriverDocumentGroup[] = [
   {
     title: '2. Vehicle Documents',
     items: [
-      { key: 'v5cLogbook', label: 'V5C Logbook – Second Page' },
+      { key: 'v5cLogbook', label: 'V5 Logbook' },
       { key: 'motCertificate', label: 'MOT Certificate' },
     ],
   },

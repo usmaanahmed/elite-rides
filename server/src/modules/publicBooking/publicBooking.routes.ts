@@ -5,8 +5,11 @@ import { validate } from "../../middlewares/validate.js";
 import { createBookingSchema, createFixedPriceBookingSchema, createTourBookingSchema } from "../booking/booking.validation.js";
 import { addDriver } from "../driver/driver.controller.js";
 import { driverSchema } from "../driver/driver.validation.js";
+import { addSupplier } from "../supplier/supplier.controller.js";
+import { supplierSchema } from "../supplier/supplier.validation.js";
 import { quoteSchema } from "../quote/quote.validation.js";
 import {
+  addPublicBlogView,
   addPublicBooking,
   addPublicFixedPriceBooking,
   addPublicTourBooking,
@@ -52,6 +55,7 @@ router.get("/terms", readPublicTerms);
 router.get("/privacy-policy", readPublicPrivacyPolicy);
 router.get("/blogs", readPublicBlogs);
 router.get("/blogs/:slug", readPublicBlog);
+router.post("/blogs/:slug/view", addPublicBlogView);
 router.get("/tours", readPublicTours);
 router.get("/tours/:id", readPublicTour);
 router.get("/events", readPublicEvents);
@@ -59,6 +63,7 @@ router.get("/events/:id", readPublicEvent);
 router.post("/tour-bookings", validate(createTourBookingSchema), addPublicTourBooking);
 router.post("/fixed-price-bookings", validate(createFixedPriceBookingSchema), addPublicFixedPriceBooking);
 router.post("/drivers", uploadDriverDocuments, validate(driverSchema), addDriver);
+router.post("/suppliers", validate(supplierSchema), addSupplier);
 router.get("/dropdown-addresses", readPublicDropdownAddresses);
 router.post("/quotes", validate(quoteSchema), getPublicQuotePrices);
 router.post("/bookings", validate(createBookingSchema), addPublicBooking);

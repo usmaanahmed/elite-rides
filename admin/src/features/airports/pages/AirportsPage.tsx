@@ -8,7 +8,7 @@ import { PageHeader } from '../../../shared/components/PageHeader'
 import { AirportFilters } from '../components/AirportFilters'
 import { AirportModal } from '../components/AirportModal'
 import { AirportsTable } from '../components/AirportsTable'
-import { useAirports, useDeleteAirport } from '../hooks/useAirports'
+import { useAirports, useDeleteAirport, useReorderAirports } from '../hooks/useAirports'
 import type { Airport, AirportFilterValues } from '../types/airport'
 import { filterAirports } from '../utils/filterAirports'
 
@@ -18,6 +18,7 @@ export function AirportsPage() {
   // The airports from the server (React Query keeps it cached and up to date)
   const airportsQuery = useAirports()
   const deleteMutation = useDeleteAirport()
+  const reorderMutation = useReorderAirports()
 
   const [filters, setFilters] = useState<AirportFilterValues>(emptyFilters)
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -105,12 +106,28 @@ export function AirportsPage() {
     }
 
     const filteredAirports = filterAirports(airportsQuery.data, filters)
+    // The order can only be changed when no filter is hiding some of the airports
+    const isFilterActive = filters.name.trim() !== '' || filters.images !== 'all'
 
     return (
       <>
         <AirportFilters filters={filters} onChange={setFilters} onClear={() => setFilters(emptyFilters)} />
+        {reorderMutation.isError && (
+          <Alert
+            variant="error"
+            title="The new order could not be saved"
+            description={reorderMutation.error.message}
+            className="mt-4"
+          />
+        )}
         <div className="mt-4">
-          <AirportsTable airports={filteredAirports} onEdit={openEditModal} onDelete={openDeleteDialog} />
+          <AirportsTable
+            airports={filteredAirports}
+            canDrag={!isFilterActive}
+            onEdit={openEditModal}
+            onDelete={openDeleteDialog}
+            onReorder={(airportIds) => reorderMutation.mutate(airportIds)}
+          />
         </div>
       </>
     )

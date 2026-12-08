@@ -19,6 +19,7 @@ import { BookingsPage } from './features/bookings/pages/BookingsPage'
 import { ApiTestPage } from './features/connection-test/pages/ApiTestPage'
 import { DashboardPage } from './features/dashboard/pages/DashboardPage'
 import { DriversPage } from './features/drivers/pages/DriversPage'
+import { SuppliersPage } from './features/suppliers/pages/SuppliersPage'
 import { EventsPage } from './features/events/pages/EventsPage'
 import { FaqsPage } from './features/faqs/pages/FaqsPage'
 import { FixedPricePage } from './features/pricing/pages/FixedPricePage'
@@ -76,6 +77,7 @@ export const router = createBrowserRouter([
           { path: ROUTES.events, element: <EventsPage /> },
           { path: ROUTES.tours, element: <ToursPage /> },
           { path: ROUTES.drivers, element: <DriversPage /> },
+          { path: ROUTES.suppliers, element: <SuppliersPage /> },
           { path: ROUTES.faqs, element: <FaqsPage /> },
           { path: ROUTES.termsAndConditions, element: <TermsPage /> },
           { path: ROUTES.privacyPolicy, element: <PrivacyPolicyPage /> },

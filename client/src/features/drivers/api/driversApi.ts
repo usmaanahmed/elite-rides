@@ -1,5 +1,5 @@
 import { API_URL } from '../../../shared/api/apiUrl'
-import { readJsonResponse } from '../../../shared/api/readJsonResponse'
+import { NETWORK_ERROR_MESSAGE, readJsonResponse } from '../../../shared/api/readJsonResponse'
 import { DRIVER_DOCUMENT_GROUPS } from '../constants/driverDocuments'
 import type { DriverApplication } from '../types/driver'
 
@@ -17,16 +17,13 @@ export async function sendDriverApplication(application: DriverApplication): Pro
   formData.append('preferredLanguage', personal.preferredLanguage)
   // A list can't be sent as one field, so it is sent as text, e.g. '["English","Urdu"]'
   formData.append('languages', JSON.stringify(personal.languages))
-  formData.append('areaName', personal.areaName)
-  formData.append('postcode', personal.postcode)
-  formData.append('address', personal.address)
+  formData.append('airports', JSON.stringify(personal.airports))
 
   formData.append('vehicleType', driving.vehicleType)
   formData.append('vehicleMakeModel', driving.vehicleMakeModel)
   formData.append('vehicleColour', driving.vehicleColour)
   formData.append('vehicleYear', driving.vehicleYear)
   formData.append('registrationNumber', driving.registrationNumber)
-  formData.append('licenceNumber', driving.licenceNumber)
 
   for (const group of DRIVER_DOCUMENT_GROUPS) {
     for (const item of group.items) {
@@ -38,6 +35,12 @@ export async function sendDriverApplication(application: DriverApplication): Pro
   }
 
   // No Content-Type header: the browser adds it (with the right boundary) for a FormData body
-  const response = await fetch(`${API_URL}/public/drivers`, { method: 'POST', body: formData })
+  let response: Response
+  try {
+    response = await fetch(`${API_URL}/public/drivers`, { method: 'POST', body: formData })
+  } catch {
+    // fetch only fails like this when the server cannot be reached
+    throw new Error(NETWORK_ERROR_MESSAGE)
+  }
   await readJsonResponse(response)
 }

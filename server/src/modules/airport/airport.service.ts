@@ -10,6 +10,8 @@ import {
   deleteAirportById,
   findAirportById,
   findAllAirports,
+  findHighestSortOrder,
+  saveAirportOrder,
   updateAirportById,
 } from "./airport.repository.js";
 import { AirportInput, AirportRecord, AirportResponse, AirportUpdateInput } from "./airport.types.js";
@@ -41,6 +43,22 @@ export async function getAllAirports(): Promise<AirportResponse[]> {
   return airports.map((airport) => toAirportResponse(airport as unknown as AirportRecord));
 }
 
+// Admin ke drag karne ke baad nayi tarteeb save karo. List me saari airports honi chahiye
+export async function reorderAirports(airportIds: string[]): Promise<void> {
+  const airports = await findAllAirports();
+  if (airportIds.length !== airports.length) {
+    throw new AppError("The airport list is out of date. Please refresh the page and try again.", 400);
+  }
+
+  for (const airport of airports) {
+    if (!airportIds.includes(airport._id.toString())) {
+      throw new AppError("The airport list is out of date. Please refresh the page and try again.", 400);
+    }
+  }
+
+  await saveAirportOrder(airportIds);
+}
+
 // Ek airport us ki id se (na mile to 404)
 export async function getAirportById(id: string): Promise<AirportResponse> {
   if (!isValidObjectId(id)) {
@@ -58,7 +76,9 @@ export async function getAirportById(id: string): Promise<AirportResponse> {
 // Nayi airport banao. newImageFileNames wo images hain jo multer ne save kar di hain
 export async function createAirport(input: AirportInput, newImageFileNames: string[]): Promise<AirportResponse> {
   try {
-    const airport = await saveAirport({ ...input, imageFileNames: newImageFileNames });
+    // Nayi airport list me sab se aakhir me aati hai
+    const highestSortOrder = await findHighestSortOrder();
+    const airport = await saveAirport({ ...input, imageFileNames: newImageFileNames, sortOrder: highestSortOrder + 1 });
     return toAirportResponse(airport.toObject() as unknown as AirportRecord);
   } catch (error) {
     // Airport save nahi hui to upload ho chuki images disk par bekaar na padi rahein

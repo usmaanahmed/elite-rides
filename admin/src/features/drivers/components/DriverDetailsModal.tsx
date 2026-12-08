@@ -58,9 +58,7 @@ export function DriverDetailsModal({ driver, onClose }: DriverDetailsModalProps)
             <DetailRow label="Phone" value={driver.phone} />
             <DetailRow label="Email" value={driver.email} />
             <DetailRow label="City" value={driver.city} />
-            <DetailRow label="Area" value={driver.areaName} />
-            <DetailRow label="Postcode" value={driver.postcode} />
-            <DetailRow label="Address" value={driver.address} />
+            <DetailRow label="Airports" value={driver.airports.join(', ')} />
             <DetailRow label="Preferred language" value={driver.preferredLanguage} />
             <DetailRow label="Languages spoken" value={driver.languages.join(', ')} />
             <DetailRow label="Vehicle type" value={driver.vehicleTypeName} />
@@ -68,7 +66,6 @@ export function DriverDetailsModal({ driver, onClose }: DriverDetailsModalProps)
             <DetailRow label="Colour" value={driver.vehicleColour} />
             <DetailRow label="Year" value={driver.vehicleYear} />
             <DetailRow label="Registration number" value={driver.registrationNumber} />
-            <DetailRow label="Driving licence number" value={driver.licenceNumber} />
           </dl>
 
           <div>

@@ -15,6 +15,8 @@ const blogSchema = new Schema(
     authorName: { type: String, default: "", trim: true },
     status: { type: String, enum: ["draft", "published"], default: "draft" },
     isFeatured: { type: Boolean, default: false },
+    // Website par blog ke kitne asli views hue (sirf admin panel me dikhta hai)
+    viewCount: { type: Number, default: 0 },
     publishedAt: { type: Date, default: null },
     readingTimeMinutes: { type: Number, default: 1 },
     metaTitle: { type: String, default: "", trim: true },

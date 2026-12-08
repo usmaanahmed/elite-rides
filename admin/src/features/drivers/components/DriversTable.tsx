@@ -31,12 +31,6 @@ export function DriversTable({ drivers, onView }: DriversTableProps) {
       key: 'email',
       header: 'Email',
       getValue: (row) => row.email,
-      render: (row) => {
-        if (row.email === '') {
-          return <span className="text-muted">–</span>
-        }
-        return <span>{row.email}</span>
-      },
     },
     {
       key: 'city',
@@ -44,14 +38,9 @@ export function DriversTable({ drivers, onView }: DriversTableProps) {
       getValue: (row) => row.city,
     },
     {
-      key: 'area',
-      header: 'Area',
-      getValue: (row) => row.areaName + ' ' + row.postcode,
-      render: (row) => (
-        <span>
-          {row.areaName} <span className="text-muted">({row.postcode})</span>
-        </span>
-      ),
+      key: 'airports',
+      header: 'Airports',
+      getValue: (row) => row.airports.join(', '),
     },
     {
       key: 'languages',

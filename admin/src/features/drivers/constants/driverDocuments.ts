@@ -2,7 +2,7 @@
 export const DRIVER_DOCUMENTS: { key: string; label: string }[] = [
   { key: 'licenceFront', label: 'UK Driving Licence – Front Side' },
   { key: 'licenceBack', label: 'UK Driving Licence – Back Side' },
-  { key: 'v5cLogbook', label: 'V5C Logbook – Second Page' },
+  { key: 'v5cLogbook', label: 'V5 Logbook' },
   { key: 'motCertificate', label: 'MOT Certificate' },
   { key: 'driverPcoLicence', label: 'Driver PCO Licence' },
   { key: 'vehiclePcoLicence', label: 'Vehicle PCO Licence' },

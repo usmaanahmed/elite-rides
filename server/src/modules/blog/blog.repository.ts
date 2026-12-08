@@ -17,6 +17,11 @@ export function findPublishedBlogBySlug(slug: string) {
   return Blog.findOne({ slug: slug, status: "published" }).lean();
 }
 
+// Blog ke views 1 se barhata hai (sirf published blog). timestamps band hain, warna har view par "Updated" date badal jati
+export function increaseBlogViewCount(slug: string) {
+  return Blog.updateOne({ slug: slug, status: "published" }, { $inc: { viewCount: 1 } }, { timestamps: false });
+}
+
 export function findBlogById(id: string) {
   return Blog.findById(id).lean();
 }

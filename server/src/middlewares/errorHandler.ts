@@ -24,5 +24,6 @@ export function errorHandler(error: Error, req: Request, res: Response, next: Ne
   }
 
   console.log(error);
-  res.status(500).json({ message: error.message || "Something went wrong" });
+  // Technical message user ko nahi dikhate (woh sirf console me hai), user ko saaf message milta hai
+  res.status(500).json({ message: "Something went wrong on our side. Please try again in a few minutes." });
 }

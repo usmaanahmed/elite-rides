@@ -41,6 +41,8 @@ export interface BlogSaveData extends BlogInput {
 // Blog jaisa database se aata hai
 export interface BlogRecord extends BlogSaveData {
   _id: Types.ObjectId;
+  // Purane blogs me yeh field nahi hota
+  viewCount?: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -69,6 +71,15 @@ export interface BlogListItemResponse {
 // Poora blog, content ke saath (edit page ke liye)
 export interface BlogResponse extends BlogListItemResponse {
   content: string;
+}
+
+// Admin panel ke liye: views bhi saath (website ko views nahi bheje jate)
+export interface AdminBlogListItemResponse extends BlogListItemResponse {
+  viewCount: number;
+}
+
+export interface AdminBlogResponse extends BlogResponse {
+  viewCount: number;
 }
 
 // Editor me lagane ke liye upload ki hui image

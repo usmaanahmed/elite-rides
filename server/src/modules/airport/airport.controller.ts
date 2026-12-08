@@ -1,6 +1,6 @@
 // Airport ke requests lo, service se kaam karwao, response bhejo
 import { Request, Response } from "express";
-import { createAirport, deleteAirport, getAllAirports, updateAirport } from "./airport.service.js";
+import { createAirport, deleteAirport, getAllAirports, reorderAirports, updateAirport } from "./airport.service.js";
 
 // Multer ki save ki hui files ke sirf naam nikalta hai
 function getUploadedFileNames(req: Request): string[] {
@@ -17,6 +17,12 @@ function getUploadedFileNames(req: Request): string[] {
 export async function getAirports(req: Request, res: Response) {
   const airports = await getAllAirports();
   res.json(airports);
+}
+
+// PUT /api/airports/reorder (drag karke nayi tarteeb)
+export async function changeAirportOrder(req: Request, res: Response) {
+  await reorderAirports(req.body.airportIds);
+  res.json({ message: "Airport order saved" });
 }
 
 // POST /api/airports (form data + images)

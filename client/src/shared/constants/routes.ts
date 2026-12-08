@@ -45,6 +45,8 @@ export const ROUTES = {
   privacyPolicy: '/privacy-policy',
   // "Drive with us": driver application form
   driveWithUs: '/drive-with-us',
+  // "Register as a supplier": supplier account registration form
+  registerSupplier: '/register-as-supplier',
   // Tour booking step 2: passenger details and payment
   tourBooking: '/tour-booking',
   // Booking page for anything with a fixed price (airport vehicles now, more later)

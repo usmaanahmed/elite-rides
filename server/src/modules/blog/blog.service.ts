@@ -20,9 +20,12 @@ import {
   findOtherBlogUsingImage,
   findPublishedBlogBySlug,
   findPublishedBlogs,
+  increaseBlogViewCount,
   updateBlogById,
 } from "./blog.repository.js";
 import {
+  AdminBlogListItemResponse,
+  AdminBlogResponse,
   BlogImageResponse,
   BlogInput,
   BlogListItemResponse,
@@ -68,6 +71,16 @@ function toBlogListItem(blog: BlogRecord): BlogListItemResponse {
 // Database wala poora blog (content ke saath) frontend ke format me
 function toBlogResponse(blog: BlogRecord): BlogResponse {
   return { ...toBlogListItem(blog), content: blog.content };
+}
+
+// Admin panel ke liye: list ka blog views ke saath
+function toAdminBlogListItem(blog: BlogRecord): AdminBlogListItemResponse {
+  return { ...toBlogListItem(blog), viewCount: blog.viewCount || 0 };
+}
+
+// Admin panel ke liye: poora blog views ke saath
+function toAdminBlogResponse(blog: BlogRecord): AdminBlogResponse {
+  return { ...toBlogResponse(blog), viewCount: blog.viewCount || 0 };
 }
 
 // Disk se blog images delete karta hai. Jo image kisi doosre blog me bhi lagi ho, usay nahi chhedta
@@ -157,9 +170,9 @@ async function buildSaveData(
 }
 
 // Saare blogs (table ke liye)
-export async function getAllBlogs(): Promise<BlogListItemResponse[]> {
+export async function getAllBlogs(): Promise<AdminBlogListItemResponse[]> {
   const blogs = await findAllBlogs();
-  return blogs.map((blog) => toBlogListItem(blog as unknown as BlogRecord));
+  return blogs.map((blog) => toAdminBlogListItem(blog as unknown as BlogRecord));
 }
 
 // Website ke liye sirf published blogs (content ke baghair)
@@ -177,8 +190,13 @@ export async function getPublishedBlogBySlug(slug: string): Promise<BlogResponse
   return toBlogResponse(blog as unknown as BlogRecord);
 }
 
+// Website par blog khulne par ek real view jodta hai (draft ya na milne wale blog par kuch nahi hota)
+export async function addBlogView(slug: string): Promise<void> {
+  await increaseBlogViewCount(slug);
+}
+
 // Ek blog, content ke saath (edit page ke liye)
-export async function getBlogById(id: string): Promise<BlogResponse> {
+export async function getBlogById(id: string): Promise<AdminBlogResponse> {
   if (!isValidObjectId(id)) {
     throw new AppError("Blog not found", 404);
   }
@@ -187,15 +205,15 @@ export async function getBlogById(id: string): Promise<BlogResponse> {
   if (!blog) {
     throw new AppError("Blog not found", 404);
   }
-  return toBlogResponse(blog as unknown as BlogRecord);
+  return toAdminBlogResponse(blog as unknown as BlogRecord);
 }
 
 // Naya blog banao. coverImageFileName = multer ki save ki hui cover image (na ho to null)
-export async function createBlog(input: BlogInput, coverImageFileName: string | null): Promise<BlogResponse> {
+export async function createBlog(input: BlogInput, coverImageFileName: string | null): Promise<AdminBlogResponse> {
   try {
     const saveData = await buildSaveData(input, coverImageFileName, null, null);
     const blog = await saveBlog(saveData);
-    return toBlogResponse(blog.toObject() as unknown as BlogRecord);
+    return toAdminBlogResponse(blog.toObject() as unknown as BlogRecord);
   } catch (error) {
     // Blog save nahi hua to upload ho chuki cover image disk par bekaar na padi rahe
     if (coverImageFileName) {
@@ -210,7 +228,7 @@ export async function updateBlog(
   id: string,
   input: BlogUpdateInput,
   newCoverImageFileName: string | null
-): Promise<BlogResponse> {
+): Promise<AdminBlogResponse> {
   let oldBlog: BlogRecord;
   let updatedBlog: BlogRecord;
 
@@ -262,7 +280,7 @@ export async function updateBlog(
   }
 
   await deleteUnusedImages(unusedFileNames, id);
-  return toBlogResponse(updatedBlog);
+  return toAdminBlogResponse(updatedBlog);
 }
 
 // Blog aur us ki saari images (cover + content wali) delete karo

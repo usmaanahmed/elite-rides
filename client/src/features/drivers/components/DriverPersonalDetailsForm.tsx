@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Globe, Mail, MapPin, UserRound } from 'lucide-react'
 import { useForm } from 'react-hook-form'
+import { DRIVER_AIRPORTS } from '../constants/driverAirports'
 import { DRIVER_LANGUAGES } from '../constants/driverLanguages'
 import { driverPersonalSchema } from '../schemas/driverPersonalSchema'
 import type { DriverPersonalValues } from '../types/driver'
@@ -15,7 +16,7 @@ type DriverPersonalDetailsFormProps = {
   onNext: (values: DriverPersonalValues) => void
 }
 
-// Step 1 of "Drive with us": the driver's contact details, city, languages and address
+// Step 1 of "Drive with us": the driver's contact details, city, languages and airports
 export function DriverPersonalDetailsForm({ defaultValues, onNext }: DriverPersonalDetailsFormProps) {
   const {
     register,
@@ -31,6 +32,7 @@ export function DriverPersonalDetailsForm({ defaultValues, onNext }: DriverPerso
   // The languages ticked right now (used to highlight the chosen buttons)
   const chosenLanguages = watch('languages')
   const chosenCity = watch('city')
+  const chosenAirports = watch('airports')
 
 
   return (
@@ -74,7 +76,7 @@ export function DriverPersonalDetailsForm({ defaultValues, onNext }: DriverPerso
           />
         </DriverFormField>
         <div className="sm:col-span-2 sm:max-w-sm">
-          <DriverFormField label="Email Address" labelHint="(Optional)" inputId="driver-email" error={errors.email?.message}>
+          <DriverFormField label="Email Address" inputId="driver-email" isRequired error={errors.email?.message}>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/60" />
               <input
@@ -142,19 +144,31 @@ export function DriverPersonalDetailsForm({ defaultValues, onNext }: DriverPerso
         {errors.languages && <p className="mt-1.5 text-xs font-medium text-danger">{errors.languages.message}</p>}
       </fieldset>
 
-      <div className="mt-5 grid gap-5 sm:grid-cols-2">
-        <DriverFormField label="Area Name" inputId="driver-area" isRequired error={errors.areaName?.message}>
-          <input id="driver-area" {...register('areaName')} placeholder="Enter your area" className={DRIVER_INPUT_CLASSES} />
-        </DriverFormField>
-        <DriverFormField label="Pin Code" inputId="driver-postcode" isRequired error={errors.postcode?.message}>
-          <input id="driver-postcode" {...register('postcode')} placeholder="Enter postcode" className={DRIVER_INPUT_CLASSES} />
-        </DriverFormField>
-      </div>
-      <div className="mt-5">
-        <DriverFormField label="Address" inputId="driver-address" isRequired error={errors.address?.message}>
-          <input id="driver-address" {...register('address')} placeholder="Enter your address" className={DRIVER_INPUT_CLASSES} />
-        </DriverFormField>
-      </div>
+      <fieldset className="mt-5">
+        <legend className="mb-2 text-sm font-semibold text-white">
+          Airports <span className="text-accent">*</span>
+        </legend>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {DRIVER_AIRPORTS.map((airport) => {
+            let labelClasses = 'border-white/15 bg-white/5 text-white'
+            if (chosenAirports.includes(airport)) {
+              labelClasses = 'border-accent bg-accent/20 text-white'
+            }
+            return (
+              <label
+                key={airport}
+                className={'flex h-11 cursor-pointer items-center gap-3 rounded-xl border px-4 text-sm ' + labelClasses}
+              >
+                <input type="checkbox" value={airport} {...register('airports')} className="sr-only" />
+                <MapPin className="size-4 text-white/70" />
+                {airport}
+              </label>
+            )
+          })}
+        </div>
+        <p className="mt-2 text-xs text-white/60">Select every airport you can drive from.</p>
+        {errors.airports && <p className="mt-1.5 text-xs font-medium text-danger">{errors.airports.message}</p>}
+      </fieldset>
 
     </DriverStepCard>
   )

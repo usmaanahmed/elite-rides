@@ -29,6 +29,7 @@ export const ROUTES = {
   events: '/events',
   tours: '/tours',
   drivers: '/drivers',
+  suppliers: '/suppliers',
   faqs: '/faqs',
   termsAndConditions: '/terms-and-conditions',
   privacyPolicy: '/privacy-policy',

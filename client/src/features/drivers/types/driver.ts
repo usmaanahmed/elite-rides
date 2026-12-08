@@ -4,14 +4,12 @@ export type DriverPersonalValues = {
   phone: string
   pin: string
   confirmPin: string
-  // Optional. Empty text = no email.
   email: string
   city: string
   preferredLanguage: string
   languages: string[]
-  areaName: string
-  postcode: string
-  address: string
+  // Airports the driver can drive from, e.g. ["Heathrow Airport"]
+  airports: string[]
 }
 
 // Step 2 values: driving information
@@ -22,7 +20,6 @@ export type DriverDrivingValues = {
   vehicleColour: string
   vehicleYear: string
   registrationNumber: string
-  licenceNumber: string
 }
 
 // The 7 documents. A key is the form field name the server expects.

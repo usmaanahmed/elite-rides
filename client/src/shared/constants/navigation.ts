@@ -15,6 +15,7 @@ export const MEGA_MENU_ITEMS: MegaMenuItem[] = [
 export const NAV_LINKS: NavLink[] = [
   { label: 'Cities', href: '/#cities' },
   { label: 'Drive With Us', href: '/drive-with-us' },
+  { label: 'Register as a Supplier', href: '/register-as-supplier' },
 ]
 
 // How many cards the slider inside a mega menu shows at once

@@ -1,6 +1,7 @@
 // Website ke public requests lo, service se kaam karwao, response bhejo
 import { Request, Response } from "express";
 import {
+  countPublicBlogView,
   createPublicBooking,
   createPublicFixedPriceBooking,
   createPublicTourBooking,
@@ -177,6 +178,12 @@ export async function readPublicBlogs(req: Request, res: Response) {
 export async function readPublicBlog(req: Request<{ slug: string }>, res: Response) {
   const blog = await getPublicBlog(req.params.slug);
   res.json(blog);
+}
+
+// POST /api/public/blogs/:slug/view (website blog khulne par ek view ginti hai)
+export async function addPublicBlogView(req: Request<{ slug: string }>, res: Response) {
+  await countPublicBlogView(req.params.slug);
+  res.status(204).end();
 }
 
 // GET /api/public/privacy-policy

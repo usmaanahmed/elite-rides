@@ -24,13 +24,11 @@ const driverSchema = new Schema(
     phone: { type: String, required: true, trim: true, unique: true },
     // PIN hamesha hash karke save hota hai, asli PIN kahin save nahi hota
     pinHash: { type: String, required: true },
-    email: { type: String, default: "", trim: true, lowercase: true },
+    email: { type: String, required: true, trim: true, lowercase: true },
     city: { type: String, required: true, trim: true },
     preferredLanguage: { type: String, required: true, trim: true },
     languages: { type: [String], default: [] },
-    areaName: { type: String, required: true, trim: true },
-    postcode: { type: String, required: true, trim: true, uppercase: true },
-    address: { type: String, required: true, trim: true },
+    airports: { type: [String], default: [] },
 
     // Step 2: driving information (vehicle type standard list ya Vehicles page se)
     vehicleTypeName: { type: String, required: true, trim: true },
@@ -38,7 +36,6 @@ const driverSchema = new Schema(
     vehicleColour: { type: String, required: true, trim: true },
     vehicleYear: { type: String, required: true, trim: true },
     registrationNumber: { type: String, required: true, trim: true, uppercase: true },
-    licenceNumber: { type: String, required: true, trim: true, uppercase: true },
 
     // Step 3: documents
     documents: { type: documentsSchema, required: true },

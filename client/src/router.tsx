@@ -20,6 +20,7 @@ import { PortRoutesPage } from './features/ports/pages/PortRoutesPage'
 import { StationDetailsPage } from './features/stations/pages/StationDetailsPage'
 import { StationRouteDetailsPage } from './features/stations/pages/StationRouteDetailsPage'
 import { StationRoutesPage } from './features/stations/pages/StationRoutesPage'
+import { SupplierRegistrationPage } from './features/suppliers/pages/SupplierRegistrationPage'
 import { TermsPage } from './features/terms/pages/TermsPage'
 import { PrivacyPolicyPage } from './features/privacyPolicy/pages/PrivacyPolicyPage'
 import { TourBookingPage } from './features/tours/pages/TourBookingPage'
@@ -48,6 +49,7 @@ export const router = createBrowserRouter([
   { path: ROUTES.blogs, element: <BlogsPage /> },
   { path: ROUTES.blogDetails, element: <BlogDetailsPage /> },
   { path: ROUTES.driveWithUs, element: <DriveWithUsPage /> },
+  { path: ROUTES.registerSupplier, element: <SupplierRegistrationPage /> },
   { path: ROUTES.faqs, element: <FaqsPage /> },
   { path: ROUTES.termsAndConditions, element: <TermsPage /> },
   { path: ROUTES.privacyPolicy, element: <PrivacyPolicyPage /> },

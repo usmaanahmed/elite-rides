@@ -120,6 +120,12 @@ export function BlogsTable({ blogs, onEdit, onDelete }: BlogsTableProps) {
       ),
     },
     {
+      key: 'viewCount',
+      header: 'Views',
+      getValue: (row) => row.viewCount,
+      render: (row) => <span className="tabular-nums text-ink">{row.viewCount}</span>,
+    },
+    {
       key: 'updatedAt',
       header: 'Updated',
       // ISO dates sort correctly as text

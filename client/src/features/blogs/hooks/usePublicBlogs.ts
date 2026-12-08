@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { getPublicBlogBySlug, getPublicBlogs } from '../api/blogsApi'
+import { useEffect } from 'react'
+import { getPublicBlogBySlug, getPublicBlogs, sendBlogView } from '../api/blogsApi'
 
 // Blogs change rarely, so React Query keeps them for 5 minutes before asking again
 const FIVE_MINUTES = 5 * 60 * 1000
@@ -22,4 +23,21 @@ export function usePublicBlog(slug: string) {
     staleTime: FIVE_MINUTES,
     retry: false,
   })
+}
+
+// Counts one view when a blog is opened. A reader who opens the same blog again in the same
+// browser visit (refresh, back button) is counted only once.
+export function useCountBlogView(slug: string, isBlogLoaded: boolean): void {
+  useEffect(() => {
+    if (slug === '' || !isBlogLoaded) {
+      return
+    }
+
+    const storageKey = 'viewed-blog-' + slug
+    if (sessionStorage.getItem(storageKey) === 'yes') {
+      return
+    }
+    sessionStorage.setItem(storageKey, 'yes')
+    sendBlogView(slug)
+  }, [slug, isBlogLoaded])
 }

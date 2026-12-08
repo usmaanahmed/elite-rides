@@ -58,9 +58,7 @@ export function DriverReviewStep({ application, onBack, onSubmit, isSubmitting, 
         <ReviewRow label="City" value={personal.city} />
         <ReviewRow label="Preferred language" value={personal.preferredLanguage} />
         <ReviewRow label="Languages spoken" value={personal.languages.join(', ')} />
-        <ReviewRow label="Area" value={personal.areaName} />
-        <ReviewRow label="Postcode" value={personal.postcode} />
-        <ReviewRow label="Address" value={personal.address} />
+        <ReviewRow label="Airports" value={personal.airports.join(', ')} />
       </dl>
 
       <h3 className="text-sm font-bold uppercase tracking-wide text-accent-bright">Driving Information</h3>
@@ -70,7 +68,6 @@ export function DriverReviewStep({ application, onBack, onSubmit, isSubmitting, 
         <ReviewRow label="Colour" value={driving.vehicleColour} />
         <ReviewRow label="Year" value={driving.vehicleYear} />
         <ReviewRow label="Registration number" value={driving.registrationNumber} />
-        <ReviewRow label="Driving licence number" value={driving.licenceNumber} />
       </dl>
 
       <h3 className="text-sm font-bold uppercase tracking-wide text-accent-bright">Documents</h3>

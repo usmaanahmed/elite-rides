@@ -19,9 +19,7 @@ const EMPTY_APPLICATION: DriverApplication = {
     city: '',
     preferredLanguage: '',
     languages: [],
-    areaName: '',
-    postcode: '',
-    address: '',
+    airports: [],
   },
   driving: {
     vehicleType: '',
@@ -29,7 +27,6 @@ const EMPTY_APPLICATION: DriverApplication = {
     vehicleColour: '',
     vehicleYear: '',
     registrationNumber: '',
-    licenceNumber: '',
   },
   documents: {
     licenceFront: null,

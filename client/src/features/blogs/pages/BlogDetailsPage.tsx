@@ -8,7 +8,7 @@ import { SiteHeader } from '../../../shared/components/layout/SiteHeader'
 import { COMPANY } from '../../../shared/constants/company'
 import { ROUTES } from '../../../shared/constants/routes'
 import { AirportDetailsSkeleton } from '../../airports/components/details/AirportDetailsSkeleton'
-import { usePublicBlog } from '../hooks/usePublicBlogs'
+import { useCountBlogView, usePublicBlog } from '../hooks/usePublicBlogs'
 import type { PublicBlogDetails } from '../types/blog'
 import { formatBlogDate } from '../utils/formatBlogDate'
 
@@ -44,6 +44,7 @@ type BlogDetailsContentProps = {
 // Picks what to show: placeholder while loading, a message if the blog can't be found, otherwise the blog
 function BlogDetailsContent({ slug }: BlogDetailsContentProps) {
   const blogQuery = usePublicBlog(slug)
+  useCountBlogView(slug, blogQuery.isSuccess)
 
   if (blogQuery.isPending) {
     return <AirportDetailsSkeleton />
