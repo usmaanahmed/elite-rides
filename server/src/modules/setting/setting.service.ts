@@ -17,8 +17,19 @@ function toSettingsResponse(record: SettingsRecord): SettingsResponse {
         slabBands: record.pricing.singleRates?.slabBands || [],
       },
     },
-    // viaPrice aur petPrice purane documents me nahi hote, isliye missing ho to 0 maante hain
-    extras: { ...record.extras, viaPrice: record.extras.viaPrice || 0, petPrice: record.extras.petPrice || 0 },
+    // Purane documents me kuch extras missing ho sakte hain, isliye har price missing ho to 0 maante hain
+    extras: {
+      babySeatPrice: record.extras.babySeatPrice || 0,
+      boosterSeatPrice: record.extras.boosterSeatPrice || 0,
+      meetAndGreetPrice: record.extras.meetAndGreetPrice || 0,
+      luggagePrice: record.extras.luggagePrice || 0,
+      specialLuggagePrice: record.extras.specialLuggagePrice || 0,
+      wheelchairPrice: record.extras.wheelchairPrice || 0,
+      petPrice: record.extras.petPrice || 0,
+      returnExtraPrice: record.extras.returnExtraPrice || 0,
+      waitingPricePer5Minutes: record.extras.waitingPricePer5Minutes || 0,
+      viaPrice: record.extras.viaPrice || 0,
+    },
     general: record.general,
     // Purane documents me discount.percent nahi hota, isliye missing ho to 0 maante hain
     discount: { percent: record.discount?.percent || 0 },

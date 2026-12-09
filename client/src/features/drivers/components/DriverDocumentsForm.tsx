@@ -64,7 +64,7 @@ export function DriverDocumentsForm({ defaultFiles, onBack, onNext }: DriverDocu
     <DriverStepCard
       icon={FileText}
       title="Documents"
-      subtitle="Upload clear copies of the documents below. All documents must be valid and up to date."
+      subtitle={`Upload clear copies of the documents below (up to ${MAX_DOCUMENT_SIZE_MB} MB each). All documents must be valid and up to date.`}
       stepNumber={3}
       onSubmit={submitDocuments}
       onBack={onBack}

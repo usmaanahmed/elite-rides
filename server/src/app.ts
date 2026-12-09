@@ -17,6 +17,7 @@ import dropdownAddressRoutes from "./modules/dropdownAddress/dropdownAddress.rou
 import eventRoutes from "./modules/event/event.routes.js";
 import faqRoutes from "./modules/faq/faq.routes.js";
 import fixedPriceRoutes from "./modules/fixedPrice/fixedPrice.routes.js";
+import partnerRoutes from "./modules/partner/partner.routes.js";
 import paymentRoutes from "./modules/payment/payment.routes.js";
 import publicBookingRoutes from "./modules/publicBooking/publicBooking.routes.js";
 import quoteRoutes from "./modules/quote/quote.routes.js";
@@ -88,6 +89,7 @@ app.use("/api/events", requireAdmin, eventRoutes);
 app.use("/api/tours", requireAdmin, tourRoutes);
 app.use("/api/drivers", requireAdmin, driverRoutes);
 app.use("/api/suppliers", requireAdmin, supplierRoutes);
+app.use("/api/partners", requireAdmin, partnerRoutes);
 app.use("/api/faqs", requireAdmin, faqRoutes);
 app.use("/api/terms", requireAdmin, termsRoutes);
 app.use("/api/privacy-policy", requireAdmin, privacyPolicyRoutes);

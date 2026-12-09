@@ -59,7 +59,12 @@ export function BookingDetails({ booking }: BookingDetailsProps) {
   } else if (booking.tripType === 'hourly') {
     details.push(['Duration', `${booking.hourlyDuration} hours`])
   } else {
-    details.push(['Distance', `${booking.distanceMiles} miles`])
+    // Older fixed price bookings were saved without a distance
+    if (booking.distanceMiles > 0) {
+      details.push(['Distance', `${booking.distanceMiles} miles`])
+    } else {
+      details.push(['Distance', 'Not available'])
+    }
   }
   details.push(['Vehicle', booking.vehicleName])
   details.push(['Passengers', String(booking.passengers)])

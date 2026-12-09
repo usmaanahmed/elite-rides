@@ -1,16 +1,14 @@
 // Driver ki business logic
-import bcrypt from "bcryptjs";
 import { isValidObjectId } from "mongoose";
 import path from "path";
 import { driverDocumentsFolder } from "../../middlewares/upload.js";
 import { AppError } from "../../utils/AppError.js";
+import { deleteFile } from "../../utils/deleteFile.js";
 import { getAllVehicles } from "../vehicle/vehicle.service.js";
-import { createDriver, findAllDrivers, findDriverById, findDriverByPhone } from "./driver.repository.js";
+import { createDriver, deleteDriverById, findAllDrivers, findDriverById, findDriverByPhone } from "./driver.repository.js";
 import { DRIVER_DOCUMENT_KEYS, DRIVER_VEHICLE_TYPES, DriverDocumentFiles, DriverInput, DriverRecord, DriverResponse } from "./driver.types.js";
 
-const SALT_ROUNDS = 10;
-
-// Database wale driver ko frontend ke format me badalta hai (pinHash aur file names nahi bheje jate)
+// Database wale driver ko frontend ke format me badalta hai (file names nahi bheje jate)
 function toDriverResponse(driver: DriverRecord): DriverResponse {
   const uploadedDocuments: string[] = [];
   for (const key of DRIVER_DOCUMENT_KEYS) {
@@ -78,11 +76,9 @@ export async function createDriverApplication(input: DriverInput, documents: Dri
     throw new AppError("Selected vehicle type was not found", 400);
   }
 
-  const pinHash = await bcrypt.hash(input.pin, SALT_ROUNDS);
   const driver = await createDriver({
     fullName: input.fullName,
     phone: input.phone,
-    pinHash: pinHash,
     email: input.email,
     city: input.city,
     preferredLanguage: input.preferredLanguage,
@@ -96,6 +92,25 @@ export async function createDriverApplication(input: DriverInput, documents: Dri
     documents: documents,
   });
   return toDriverResponse(driver.toObject() as unknown as DriverRecord);
+}
+
+// Driver ki application aur us ki saari 7 document files delete karta hai
+export async function deleteDriver(id: string): Promise<void> {
+  if (!isValidObjectId(id)) {
+    throw new AppError("Driver not found", 404);
+  }
+
+  const deletedDriver = (await deleteDriverById(id)) as unknown as DriverRecord | null;
+  if (!deletedDriver) {
+    throw new AppError("Driver not found", 404);
+  }
+
+  for (const key of DRIVER_DOCUMENT_KEYS) {
+    const fileName = deletedDriver.documents[key];
+    if (fileName) {
+      await deleteFile(path.join(driverDocumentsFolder, fileName));
+    }
+  }
 }
 
 // Ek driver ke ek document ki file ka poora path (admin ko dikhane ke liye)

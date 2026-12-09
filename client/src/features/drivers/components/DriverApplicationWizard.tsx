@@ -13,8 +13,6 @@ const EMPTY_APPLICATION: DriverApplication = {
   personal: {
     fullName: '',
     phone: '',
-    pin: '',
-    confirmPin: '',
     email: '',
     city: '',
     preferredLanguage: '',

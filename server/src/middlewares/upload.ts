@@ -70,6 +70,10 @@ fs.mkdirSync(cityRouteImagesFolder, { recursive: true });
 export const eventImagesFolder = path.join(env.uploadsFolder, "events");
 fs.mkdirSync(eventImagesFolder, { recursive: true });
 
+// Partner logos is folder me jaengi: uploads/partners
+export const partnerLogosFolder = path.join(env.uploadsFolder, "partners");
+fs.mkdirSync(partnerLogosFolder, { recursive: true });
+
 // Tour images is folder me jaengi: uploads/tours
 export const tourImagesFolder = path.join(env.uploadsFolder, "tours");
 fs.mkdirSync(tourImagesFolder, { recursive: true });
@@ -164,6 +168,13 @@ export const uploadEventImages = multer({
   limits: { fileSize: MAX_IMAGE_SIZE_MB * 1024 * 1024, files: MAX_EVENT_IMAGES },
 });
 
+// Partner ki sirf ek logo
+export const uploadPartnerLogo = multer({
+  storage: createStorage(partnerLogosFolder),
+  fileFilter: checkImageType,
+  limits: { fileSize: MAX_IMAGE_SIZE_MB * 1024 * 1024, files: 1 },
+});
+
 export const uploadTourImages = multer({
   storage: createStorage(tourImagesFolder),
   fileFilter: checkImageType,
@@ -184,7 +195,7 @@ export const uploadBlogImage = multer({
 // ---------- Driver documents ----------
 // Documents (licence, MOT, PCO...) private hain: yeh folder "uploads" ke bahar hai, is liye
 // browser me seedha link se nahi khulte. Sirf admin login ke saath khol sakta hai
-export const MAX_DRIVER_DOCUMENT_SIZE_MB = 5;
+export const MAX_DRIVER_DOCUMENT_SIZE_MB = 30;
 const allowedDocumentTypes = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 
 export const driverDocumentsFolder = path.resolve(process.cwd(), "private-uploads", "drivers");

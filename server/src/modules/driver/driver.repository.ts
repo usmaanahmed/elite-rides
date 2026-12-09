@@ -17,3 +17,8 @@ export function createDriver(data: Record<string, unknown>) {
 export function findDriverById(id: string) {
   return Driver.findById(id).lean();
 }
+
+// Driver delete karta hai aur delete hua driver wapis deta hai (taake us ki files hatai ja saken)
+export function deleteDriverById(id: string) {
+  return Driver.findByIdAndDelete(id).lean();
+}

@@ -30,7 +30,7 @@ const milesField = z
   .string()
   .trim()
   .min(1, 'Enter the miles')
-  .regex(/^d+$/, 'Use a whole number, e.g. 20')
+  .regex(/^\d+$/, 'Use a whole number, e.g. 20')
   .refine((value) => Number(value) >= 1, 'Must be at least 1')
 
 // A price above £0, e.g. 12.50
@@ -38,7 +38,7 @@ const bandPriceField = z
   .string()
   .trim()
   .min(1, 'Enter an amount')
-  .regex(/^d+(.d{1,2})?$/, 'Use an amount like 10 or 12.50')
+  .regex(/^\d+(\.\d{1,2})?$/, 'Use an amount like 10 or 12.50')
   .refine((value) => Number(value) > 0, 'Must be more than £0')
   .refine((value) => Number(value) <= MAX_PRICE, `Cannot be more than £${MAX_PRICE.toLocaleString()}`)
 

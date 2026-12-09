@@ -22,6 +22,8 @@ import {
 import { getAllDropdownAddresses } from "../dropdownAddress/dropdownAddress.service.js";
 import { createCheckoutSession, isCardPaymentReady } from "../payment/payment.service.js";
 import { getAllFaqs } from "../faq/faq.service.js";
+import { getAllPartners } from "../partner/partner.service.js";
+import { PartnerResponse } from "../partner/partner.types.js";
 import { FaqGroupResponse } from "../faq/faq.types.js";
 import { getAllCities, getCityById } from "../city/city.service.js";
 import { CityResponse } from "../city/city.types.js";
@@ -729,4 +731,9 @@ export async function startPublicCardPayment(reference: string): Promise<CardChe
 // Privacy Policy page ke sections
 export async function getPublicPrivacyPolicy(): Promise<PrivacyPolicyResponse> {
   return getPrivacyPolicy();
+}
+
+// Home page ke "Partner With Us" section ke liye partners (naam + logo)
+export async function getPublicPartners(): Promise<PartnerResponse[]> {
+  return getAllPartners();
 }

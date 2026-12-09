@@ -70,8 +70,6 @@ export interface DriverInput {
   // Step 1: personal details
   fullName: string;
   phone: string;
-  pin: string;
-  confirmPin: string;
   email: string;
   city: string;
   preferredLanguage: string;
@@ -85,12 +83,11 @@ export interface DriverInput {
   registrationNumber: string;
 }
 
-// Driver jaisa database me save hota hai (pin ki jagah pinHash)
+// Driver jaisa database me save hota hai
 export interface DriverRecord {
   _id: Types.ObjectId;
   fullName: string;
   phone: string;
-  pinHash: string;
   email: string;
   city: string;
   preferredLanguage: string;
@@ -106,7 +103,7 @@ export interface DriverRecord {
   createdAt: Date;
 }
 
-// Driver jaisa frontend ko bheja jaata hai (pin kabhi nahi bheja jaata)
+// Driver jaisa frontend ko bheja jaata hai
 export interface DriverResponse {
   id: string;
   fullName: string;

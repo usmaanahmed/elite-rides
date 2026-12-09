@@ -24,7 +24,7 @@ export type Supplier = {
   acceptPaymentToDriver: boolean
   areasServed: string
   fleetInformation: string
-  // "pending", "approved" or "rejected"
+  // "pending", "approved", "rejected" or "blocked"
   status: string
   // Date and time the registration was sent (ISO text)
   createdAt: string

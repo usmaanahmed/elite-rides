@@ -21,7 +21,7 @@ const priceSchema = z.object({
 const routeFields = {
   stationId: z.string().trim().min(1, "Choose a station"),
   name: z.string().trim().min(2, "Route name must be at least 2 characters").max(100, "Route name must be 100 characters or fewer"),
-  description: z.string().trim().max(1000, "Description must be 1000 characters or fewer").default(""),
+  description: z.string().trim().max(5000, "Description must be 5000 characters or fewer").default(""),
   address: z.string().trim().min(1, "Enter the route address").max(300, "Address must be 300 characters or fewer"),
   prices: z.preprocess(readJsonText, z.array(priceSchema)).default([]),
 };

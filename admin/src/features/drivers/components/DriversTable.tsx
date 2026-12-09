@@ -1,4 +1,4 @@
-import { Eye } from 'lucide-react'
+import { Eye, Trash2 } from 'lucide-react'
 import { IconButton } from '../../../shared/components/buttons/IconButton'
 import { DataTable, type DataTableColumn } from '../../../shared/components/tables/DataTable'
 import type { Driver } from '../types/driver'
@@ -6,6 +6,7 @@ import type { Driver } from '../types/driver'
 type DriversTableProps = {
   drivers: Driver[]
   onView: (driver: Driver) => void
+  onDelete: (driver: Driver) => void
 }
 
 // Turns an ISO date into "25 Dec 2026"
@@ -14,7 +15,7 @@ function formatApplyDate(isoDate: string): string {
 }
 
 // All drivers as a searchable, sortable table
-export function DriversTable({ drivers, onView }: DriversTableProps) {
+export function DriversTable({ drivers, onView, onDelete }: DriversTableProps) {
   const columns: DataTableColumn<Driver>[] = [
     {
       key: 'name',
@@ -85,8 +86,13 @@ export function DriversTable({ drivers, onView }: DriversTableProps) {
     {
       key: 'action',
       header: 'Action',
-      render: (row) => <IconButton icon={Eye} label={`View ${row.fullName}`} onClick={() => onView(row)} />,
-      className: 'w-20',
+      render: (row) => (
+        <div className="flex items-center gap-1">
+          <IconButton icon={Eye} label={`View ${row.fullName}`} onClick={() => onView(row)} />
+          <IconButton icon={Trash2} label={`Delete ${row.fullName}`} onClick={() => onDelete(row)} />
+        </div>
+      ),
+      className: 'w-24',
     },
   ]
 

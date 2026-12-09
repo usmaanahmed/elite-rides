@@ -21,6 +21,7 @@ import { DashboardPage } from './features/dashboard/pages/DashboardPage'
 import { DriversPage } from './features/drivers/pages/DriversPage'
 import { SuppliersPage } from './features/suppliers/pages/SuppliersPage'
 import { EventsPage } from './features/events/pages/EventsPage'
+import { PartnersPage } from './features/partners/pages/PartnersPage'
 import { FaqsPage } from './features/faqs/pages/FaqsPage'
 import { FixedPricePage } from './features/pricing/pages/FixedPricePage'
 import { SettingsPage } from './features/settings/pages/SettingsPage'
@@ -75,6 +76,7 @@ export const router = createBrowserRouter([
           { path: ROUTES.newBlog, element: <NewBlogPage /> },
           { path: ROUTES.editBlog, element: <EditBlogPage /> },
           { path: ROUTES.events, element: <EventsPage /> },
+          { path: ROUTES.partners, element: <PartnersPage /> },
           { path: ROUTES.tours, element: <ToursPage /> },
           { path: ROUTES.drivers, element: <DriversPage /> },
           { path: ROUTES.suppliers, element: <SuppliersPage /> },

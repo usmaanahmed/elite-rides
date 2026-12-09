@@ -22,8 +22,6 @@ const driverSchema = new Schema(
     fullName: { type: String, required: true, trim: true },
     // Ek phone number se sirf ek application
     phone: { type: String, required: true, trim: true, unique: true },
-    // PIN hamesha hash karke save hota hai, asli PIN kahin save nahi hota
-    pinHash: { type: String, required: true },
     email: { type: String, required: true, trim: true, lowercase: true },
     city: { type: String, required: true, trim: true },
     preferredLanguage: { type: String, required: true, trim: true },

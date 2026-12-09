@@ -9,6 +9,7 @@ import {
   CircleHelp,
   UserRound,
   FileText,
+  Handshake,
   Gauge,
   House,
   LifeBuoy,
@@ -90,6 +91,7 @@ export const mainNavigation: NavSection[] = [
     items: [
       { path: ROUTES.blogs, label: 'Blogs', icon: Newspaper },
       { path: ROUTES.events, label: 'Events', icon: PartyPopper },
+      { path: ROUTES.partners, label: 'Partners', icon: Handshake },
       { path: ROUTES.tours, label: 'Tours', icon: MapPinned },
       { path: ROUTES.faqs, label: 'FAQs', icon: CircleHelp },
       { path: ROUTES.termsAndConditions, label: 'Terms & Conditions', icon: FileText },
@@ -139,6 +141,7 @@ export const quickActions: QuickAction[] = [
   { path: ROUTES.coupons, label: 'Coupon', hint: 'Coupons', icon: Ticket },
   { path: ROUTES.newBlog, label: 'Blog post', hint: 'Content', icon: Newspaper },
   { path: ROUTES.events, label: 'Event', hint: 'Content', icon: PartyPopper },
+  { path: ROUTES.partners, label: 'Partner', hint: 'Content', icon: Handshake },
   { path: ROUTES.tours, label: 'Tour', hint: 'Content', icon: MapPinned },
   { path: ROUTES.faqs, label: 'FAQ', hint: 'Content', icon: CircleHelp },
   { path: ROUTES.termsAndConditions, label: 'Terms & Conditions', hint: 'Content', icon: FileText },

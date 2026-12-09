@@ -1,7 +1,14 @@
 // Supplier ki business logic
 import bcrypt from "bcryptjs";
+import { isValidObjectId } from "mongoose";
 import { AppError } from "../../utils/AppError.js";
-import { createSupplier, findAllSuppliers, findSupplierByReservationsEmail } from "./supplier.repository.js";
+import {
+  createSupplier,
+  deleteSupplierById,
+  findAllSuppliers,
+  findSupplierByReservationsEmail,
+  updateSupplierStatusById,
+} from "./supplier.repository.js";
 import { SupplierInput, SupplierRecord, SupplierResponse } from "./supplier.types.js";
 
 const SALT_ROUNDS = 10;
@@ -40,6 +47,31 @@ function toSupplierResponse(supplier: SupplierRecord): SupplierResponse {
 export async function getAllSuppliers(): Promise<SupplierResponse[]> {
   const suppliers = await findAllSuppliers();
   return suppliers.map((supplier) => toSupplierResponse(supplier as unknown as SupplierRecord));
+}
+
+// Supplier ka status badalta hai (block karna ya unblock karna)
+export async function updateSupplierStatus(id: string, status: string): Promise<SupplierResponse> {
+  if (!isValidObjectId(id)) {
+    throw new AppError("Supplier not found", 404);
+  }
+
+  const supplier = await updateSupplierStatusById(id, status);
+  if (!supplier) {
+    throw new AppError("Supplier not found", 404);
+  }
+  return toSupplierResponse(supplier as unknown as SupplierRecord);
+}
+
+// Supplier ko hamesha ke liye delete karta hai
+export async function deleteSupplier(id: string): Promise<void> {
+  if (!isValidObjectId(id)) {
+    throw new AppError("Supplier not found", 404);
+  }
+
+  const deletedSupplier = await deleteSupplierById(id);
+  if (!deletedSupplier) {
+    throw new AppError("Supplier not found", 404);
+  }
 }
 
 // Website se aayi nayi supplier registration save karta hai

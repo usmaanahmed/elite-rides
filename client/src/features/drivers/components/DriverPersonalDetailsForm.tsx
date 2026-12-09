@@ -51,44 +51,18 @@ export function DriverPersonalDetailsForm({ defaultValues, onNext }: DriverPerso
         <DriverFormField label="Phone" inputId="driver-phone" isRequired error={errors.phone?.message}>
           <input id="driver-phone" type="tel" {...register('phone')} placeholder="Enter your phone number" className={DRIVER_INPUT_CLASSES} />
         </DriverFormField>
-        <DriverFormField label="6-Digit PIN" inputId="driver-pin" isRequired error={errors.pin?.message}>
-          <input
-            id="driver-pin"
-            type="password"
-            inputMode="numeric"
-            maxLength={6}
-            autoComplete="new-password"
-            {...register('pin')}
-            placeholder="Enter 6 digit PIN"
-            className={DRIVER_INPUT_CLASSES}
-          />
+        <DriverFormField label="Email Address" inputId="driver-email" isRequired error={errors.email?.message}>
+          <div className="relative">
+            <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/60" />
+            <input
+              id="driver-email"
+              type="email"
+              {...register('email')}
+              placeholder="Enter your email address"
+              className={DRIVER_INPUT_CLASSES + ' pl-11'}
+            />
+          </div>
         </DriverFormField>
-        <DriverFormField label="Confirm PIN" inputId="driver-confirm-pin" isRequired error={errors.confirmPin?.message}>
-          <input
-            id="driver-confirm-pin"
-            type="password"
-            inputMode="numeric"
-            maxLength={6}
-            autoComplete="new-password"
-            {...register('confirmPin')}
-            placeholder="Confirm 6 digit PIN"
-            className={DRIVER_INPUT_CLASSES}
-          />
-        </DriverFormField>
-        <div className="sm:col-span-2 sm:max-w-sm">
-          <DriverFormField label="Email Address" inputId="driver-email" isRequired error={errors.email?.message}>
-            <div className="relative">
-              <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/60" />
-              <input
-                id="driver-email"
-                type="email"
-                {...register('email')}
-                placeholder="Enter your email address"
-                className={DRIVER_INPUT_CLASSES + ' pl-11'}
-              />
-            </div>
-          </DriverFormField>
-        </div>
       </div>
 
       <div className="mt-8 flex items-center gap-2 border-t border-accent/60 pt-6 text-sm font-bold uppercase tracking-wide text-white">

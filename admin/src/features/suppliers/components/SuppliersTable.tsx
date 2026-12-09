@@ -1,4 +1,4 @@
-import { Eye } from 'lucide-react'
+import { Ban, CircleCheck, Eye, Trash2 } from 'lucide-react'
 import { IconButton } from '../../../shared/components/buttons/IconButton'
 import { DataTable, type DataTableColumn } from '../../../shared/components/tables/DataTable'
 import type { Supplier } from '../types/supplier'
@@ -6,6 +6,9 @@ import type { Supplier } from '../types/supplier'
 type SuppliersTableProps = {
   suppliers: Supplier[]
   onView: (supplier: Supplier) => void
+  onBlock: (supplier: Supplier) => void
+  onUnblock: (supplier: Supplier) => void
+  onDelete: (supplier: Supplier) => void
 }
 
 // Turns an ISO date into "25 Dec 2026"
@@ -14,7 +17,7 @@ function formatRegisterDate(isoDate: string): string {
 }
 
 // All suppliers as a searchable, sortable table (only the main columns, the rest is in the details window)
-export function SuppliersTable({ suppliers, onView }: SuppliersTableProps) {
+export function SuppliersTable({ suppliers, onView, onBlock, onUnblock, onDelete }: SuppliersTableProps) {
   const columns: DataTableColumn<Supplier>[] = [
     {
       key: 'company',
@@ -55,6 +58,9 @@ export function SuppliersTable({ suppliers, onView }: SuppliersTableProps) {
         if (row.status === 'approved') {
           return <span className="rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">Approved</span>
         }
+        if (row.status === 'blocked') {
+          return <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-semibold text-danger">Blocked</span>
+        }
         if (row.status === 'rejected') {
           return <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-semibold text-danger">Rejected</span>
         }
@@ -70,8 +76,18 @@ export function SuppliersTable({ suppliers, onView }: SuppliersTableProps) {
     {
       key: 'action',
       header: 'Action',
-      render: (row) => <IconButton icon={Eye} label={`View ${row.companyName}`} onClick={() => onView(row)} />,
-      className: 'w-20',
+      render: (row) => (
+        <div className="flex items-center gap-1">
+          <IconButton icon={Eye} label={`View ${row.companyName}`} onClick={() => onView(row)} />
+          {row.status === 'blocked' ? (
+            <IconButton icon={CircleCheck} label={`Unblock ${row.companyName}`} onClick={() => onUnblock(row)} />
+          ) : (
+            <IconButton icon={Ban} label={`Block ${row.companyName}`} onClick={() => onBlock(row)} />
+          )}
+          <IconButton icon={Trash2} label={`Delete ${row.companyName}`} onClick={() => onDelete(row)} />
+        </div>
+      ),
+      className: 'w-36',
     },
   ]
 

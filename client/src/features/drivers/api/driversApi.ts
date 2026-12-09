@@ -10,8 +10,6 @@ export async function sendDriverApplication(application: DriverApplication): Pro
   const { personal, driving } = application
   formData.append('fullName', personal.fullName)
   formData.append('phone', personal.phone)
-  formData.append('pin', personal.pin)
-  formData.append('confirmPin', personal.confirmPin)
   formData.append('email', personal.email)
   formData.append('city', personal.city)
   formData.append('preferredLanguage', personal.preferredLanguage)

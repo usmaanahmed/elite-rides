@@ -1,6 +1,11 @@
 // Supplier form ke input ko check karne wali Zod rules
 import { z } from "zod";
-import { SUPPLIER_CURRENCIES, SUPPLIER_DISTANCE_UNITS } from "./supplier.types.js";
+import { SUPPLIER_CURRENCIES, SUPPLIER_DISTANCE_UNITS, SUPPLIER_STATUSES } from "./supplier.types.js";
+
+// Admin supplier ka status badalta hai (e.g. block / unblock)
+export const updateSupplierStatusSchema = z.object({
+  status: z.enum(SUPPLIER_STATUSES, { message: "Select a valid status" }),
+});
 
 const phoneRule = z.string().trim().regex(/^\+?[0-9 ]{8,15}$/, "Enter a valid phone number");
 // Optional phone: khali chhod sakte hain

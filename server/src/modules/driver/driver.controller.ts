@@ -2,7 +2,7 @@
 import { Request, Response } from "express";
 import path from "path";
 import { deleteFile } from "../../utils/deleteFile.js";
-import { createDriverApplication, getAllDrivers, getDriverDocumentPath } from "./driver.service.js";
+import { createDriverApplication, deleteDriver, getAllDrivers, getDriverDocumentPath } from "./driver.service.js";
 import { DRIVER_DOCUMENT_KEYS, DriverDocumentFiles } from "./driver.types.js";
 
 // GET /api/drivers (admin)
@@ -15,6 +15,12 @@ export async function getDrivers(req: Request, res: Response) {
 export async function getDriverDocument(req: Request<{ id: string; documentKey: string }>, res: Response) {
   const filePath = await getDriverDocumentPath(req.params.id, req.params.documentKey);
   res.sendFile(filePath);
+}
+
+// DELETE /api/drivers/:id (admin) - driver aur us ke documents delete karta hai
+export async function removeDriver(req: Request<{ id: string }>, res: Response) {
+  await deleteDriver(req.params.id);
+  res.json({ message: "Driver deleted" });
 }
 
 // Multer ki uploaded files se { licenceFront: "file-name.jpg", ... } banata hai

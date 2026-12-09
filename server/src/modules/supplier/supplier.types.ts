@@ -7,8 +7,8 @@ export const SUPPLIER_CURRENCIES = ["GBP", "EUR", "USD", "AED", "SAR", "PKR", "I
 // Distance ki units
 export const SUPPLIER_DISTANCE_UNITS = ["Kilometer", "Mile"] as const;
 
-// Registration ka status. Nayi registration hamesha "pending" hoti hai
-export const SUPPLIER_STATUSES = ["pending", "approved", "rejected"] as const;
+// Registration ka status. Nayi registration hamesha "pending" hoti hai. "blocked" admin block karta hai
+export const SUPPLIER_STATUSES = ["pending", "approved", "rejected", "blocked"] as const;
 
 // Form se aane wali values (validation ke baad)
 export interface SupplierInput {

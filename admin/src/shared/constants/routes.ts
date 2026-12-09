@@ -27,6 +27,7 @@ export const ROUTES = {
   // ":blogId" is filled in with the real id, see getEditBlogPath
   editBlog: '/blogs/:blogId/edit',
   events: '/events',
+  partners: '/partners',
   tours: '/tours',
   drivers: '/drivers',
   suppliers: '/suppliers',

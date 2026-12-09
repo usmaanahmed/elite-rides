@@ -8,7 +8,7 @@ import {
 const MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024
 
 export const NAME_MAX_LENGTH = 100
-export const DESCRIPTION_MAX_LENGTH = 1000
+export const DESCRIPTION_MAX_LENGTH = 5000
 export const ADDRESS_MAX_LENGTH = 300
 export const MAX_PRICE = 100000
 // Image limits are the same as the station images (and the server)

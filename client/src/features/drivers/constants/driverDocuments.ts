@@ -38,7 +38,7 @@ export const DRIVER_DOCUMENT_GROUPS: DriverDocumentGroup[] = [
 ]
 
 // A file can be at most this big (same limit as the server)
-export const MAX_DOCUMENT_SIZE_MB = 5
+export const MAX_DOCUMENT_SIZE_MB = 30
 
 // File types the server accepts
 export const ALLOWED_DOCUMENT_TYPES: string[] = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']

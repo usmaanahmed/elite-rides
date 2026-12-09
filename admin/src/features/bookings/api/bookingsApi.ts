@@ -38,12 +38,6 @@ export async function changeBookingStatus(bookingId: string, status: Exclude<Boo
   return (await readJsonResponse(response)) as Booking
 }
 
-// Cancels a booking
-export async function cancelBooking(bookingId: string): Promise<Booking> {
-  const response = await apiFetch(`/bookings/${bookingId}/cancel`, { method: 'POST' })
-  return (await readJsonResponse(response)) as Booking
-}
-
 // Sets how long the driver waited. The server adds the charge to the total.
 export async function setWaitingTime(bookingId: string, minutes: number): Promise<Booking> {
   const response = await apiFetch(`/bookings/${bookingId}/waiting`, {

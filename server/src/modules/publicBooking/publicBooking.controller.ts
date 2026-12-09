@@ -16,6 +16,7 @@ import {
   getPublicEvent,
   getPublicEvents,
   getPublicFaqs,
+  getPublicPartners,
   getPublicQuote,
   getPublicSettings,
   getPublicPort,
@@ -190,4 +191,10 @@ export async function addPublicBlogView(req: Request<{ slug: string }>, res: Res
 export async function readPublicPrivacyPolicy(req: Request, res: Response) {
   const privacyPolicy = await getPublicPrivacyPolicy();
   res.json(privacyPolicy);
+}
+
+// GET /api/public/partners
+export async function readPublicPartners(req: Request, res: Response) {
+  const partners = await getPublicPartners();
+  res.json(partners);
 }

@@ -26,6 +26,7 @@ import {
   readPublicEvent,
   readPublicEvents,
   readPublicFaqs,
+  readPublicPartners,
   readPublicPort,
   readPublicPorts,
   readPublicSettings,
@@ -51,6 +52,7 @@ router.get("/ports/:id", readPublicPort);
 router.get("/cities", readPublicCities);
 router.get("/cities/:id", readPublicCity);
 router.get("/faqs", readPublicFaqs);
+router.get("/partners", readPublicPartners);
 router.get("/terms", readPublicTerms);
 router.get("/privacy-policy", readPublicPrivacyPolicy);
 router.get("/blogs", readPublicBlogs);

@@ -14,12 +14,9 @@ function readLanguagesText(value: unknown): unknown {
   }
 }
 
-export const driverSchema = z
-  .object({
+export const driverSchema = z.object({
     fullName: z.string().trim().min(2, "Enter your full name").max(100, "Name must be 100 characters or fewer"),
     phone: z.string().trim().regex(/^\+?[0-9 ]{8,15}$/, "Enter a valid phone number"),
-    pin: z.string().regex(/^[0-9]{6}$/, "PIN must be exactly 6 digits"),
-    confirmPin: z.string(),
     // Email zaroori hai
     email: z.email("Enter a valid email address"),
     city: z.string().trim().min(1, "Select your city").max(100, "City must be 100 characters or fewer"),
@@ -32,8 +29,4 @@ export const driverSchema = z
     vehicleColour: z.string().trim().min(2, "Enter your vehicle colour").max(30, "Colour must be 30 characters or fewer"),
     vehicleYear: z.string().trim().regex(/^(19|20)[0-9]{2}$/, "Enter a valid year, e.g. 2020"),
     registrationNumber: z.string().trim().min(2, "Enter your registration number").max(10, "Registration number must be 10 characters or fewer"),
-  })
-  .refine((values) => values.pin === values.confirmPin, {
-    message: "PINs do not match",
-    path: ["confirmPin"],
-  });
+});

@@ -2,8 +2,6 @@
 export type DriverPersonalValues = {
   fullName: string
   phone: string
-  pin: string
-  confirmPin: string
   email: string
   city: string
   preferredLanguage: string

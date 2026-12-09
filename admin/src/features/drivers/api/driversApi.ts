@@ -8,6 +8,12 @@ export async function getDrivers(): Promise<Driver[]> {
   return (await readJsonResponse(response)) as Driver[]
 }
 
+// Deletes a driver application (and its uploaded documents)
+export async function deleteDriver(driverId: string): Promise<void> {
+  const response = await apiFetch(`/drivers/${driverId}`, { method: 'DELETE' })
+  await readJsonResponse(response)
+}
+
 // Downloads one document of a driver and opens it in a new tab.
 // Documents are private, so they can only be fetched with the admin's login (a plain link would not work).
 export async function openDriverDocument(driverId: string, documentKey: string): Promise<void> {

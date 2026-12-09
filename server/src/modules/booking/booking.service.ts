@@ -9,6 +9,8 @@ import { getAirportRouteById } from "../airportRoute/airportRoute.service.js";
 import { roundMoney } from "../../utils/roundMoney.js";
 import { recordCouponUsage } from "../coupon/coupon.service.js";
 import { createQuote } from "../quote/quote.service.js";
+import { sendBookingConfirmedEmail } from "../email/email.service.js";
+import { getDistanceInMiles } from "../quote/distance.service.js";
 import { getSettings } from "../setting/setting.service.js";
 import { getPortRouteById } from "../portRoute/portRoute.service.js";
 import { getStationRouteById } from "../stationRoute/stationRoute.service.js";
@@ -165,7 +167,12 @@ async function saveNewBooking(newBooking: NewBookingData): Promise<BookingRespon
     }
   }
 
-  return toBookingResponse(record);
+  const response = toBookingResponse(record);
+  if (record.status === "confirmed") {
+    // Email ka intezar nahi karte: customer ko foran jawab milta hai
+    void sendBookingConfirmedEmail(response);
+  }
+  return response;
 }
 
 // Tour ki booking. Price tour me chuni hui vehicle ki price hoti hai (frontend se price nahi aati)
@@ -272,6 +279,20 @@ async function getFixedPriceSource(
   return { name: airportRoute.name, prices: airportRoute.prices };
 }
 
+// Fixed price booking ka distance (miles) Google se nikalta hai.
+// Agar Google na de sake to booking nahi rukti, distance 0 rehta hai
+async function getFixedPriceDistance(pickup: string, dropoff: string): Promise<number> {
+  if (pickup === "" || dropoff === "") {
+    return 0;
+  }
+  try {
+    return await getDistanceInMiles(pickup, [], dropoff);
+  } catch (error) {
+    console.log("Could not find distance for fixed price booking", error);
+    return 0;
+  }
+}
+
 // Fixed price booking (airport route, station route ya port route). Price us jagah ki chuni hui vehicle ki price hoti hai (frontend se price nahi aati).
 // Trip type "one_way" hai kyunke pickup se drop-off tak ek hi safar hai
 export async function createFixedPriceBooking(input: CreateFixedPriceBookingInput): Promise<BookingResponse> {
@@ -291,6 +312,10 @@ export async function createFixedPriceBooking(input: CreateFixedPriceBookingInpu
     throw new AppError(`This vehicle takes up to ${vehicle.luggageCapacity} large bags. Please choose a bigger vehicle.`, 400);
   }
 
+  const pickupAddress = source.pickup || input.pickup;
+  const dropoffAddress = source.dropoff || input.dropoff;
+  const distanceMiles = await getFixedPriceDistance(pickupAddress, dropoffAddress);
+
   const newBooking: NewBookingData = {
     bookingNumber: await createNextBookingNumber(),
     status: await getStartingStatus(input.paymentMethod),
@@ -298,9 +323,9 @@ export async function createFixedPriceBooking(input: CreateFixedPriceBookingInpu
     tripType: "one_way",
     tourId: "",
     tourName: "",
-    pickup: source.pickup || input.pickup,
+    pickup: pickupAddress,
     via: [],
-    dropoff: source.dropoff || input.dropoff,
+    dropoff: dropoffAddress,
     pickupDate: input.date,
     pickupTime: input.pickupTime,
     returnDate: "",
@@ -321,7 +346,7 @@ export async function createFixedPriceBooking(input: CreateFixedPriceBookingInpu
     },
     flightNo: "",
     arrivalFrom: "",
-    distanceMiles: 0,
+    distanceMiles: distanceMiles,
     priceLines: [{ label: source.name + " fixed price (" + vehicle.name + ")", amount: sourcePrice.price }],
     total: sourcePrice.price,
     couponCode: "",
@@ -471,7 +496,11 @@ export async function changeBookingStatus(id: string, newStatus: BookingStatus):
   }
 
   const updated = await updateBookingById(id, fieldsToChange);
-  return toBookingResponse(updated as unknown as BookingRecord);
+  const response = toBookingResponse(updated as unknown as BookingRecord);
+  if (newStatus === "confirmed") {
+    void sendBookingConfirmedEmail(response);
+  }
+  return response;
 }
 
 export async function cancelBooking(id: string): Promise<BookingResponse> {
@@ -561,5 +590,9 @@ export async function recordCardPayment(id: string, amount: number, paymentId: s
     fieldsToChange.couponUsageRecorded = await recordCouponUsageOnce(booking);
   }
 
-  await updateBookingById(id, fieldsToChange);
+  const updated = await updateBookingById(id, fieldsToChange);
+
+  if (booking.status === "pending") {
+    void sendBookingConfirmedEmail(toBookingResponse(updated as unknown as BookingRecord));
+  }
 }

@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   addBooking,
-  cancelBooking,
   changeBookingStatus,
   getBookings,
   setWaitingTime,
@@ -37,16 +36,6 @@ export function useChangeBookingStatus() {
   return useMutation({
     mutationFn: ({ bookingId, status }: { bookingId: string; status: Exclude<BookingStatus, 'quote_requested'> }) =>
       changeBookingStatus(bookingId, status),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: BOOKINGS_QUERY_KEY }),
-  })
-}
-
-// Cancels a booking, then reloads the list
-export function useCancelBooking() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: cancelBooking,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: BOOKINGS_QUERY_KEY }),
   })
 }

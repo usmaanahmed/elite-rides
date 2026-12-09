@@ -50,6 +50,7 @@ export function DriverReviewStep({ application, onBack, onSubmit, isSubmitting, 
       isSubmitting={isSubmitting}
       errorMessage={errorMessage}
     >
+
       <h3 className="text-sm font-bold uppercase tracking-wide text-accent-bright">Personal Details</h3>
       <dl className="mb-6 mt-2">
         <ReviewRow label="Full name" value={personal.fullName} />
@@ -78,6 +79,12 @@ export function DriverReviewStep({ application, onBack, onSubmit, isSubmitting, 
           )),
         )}
       </dl>
+
+      {isSubmitting && (
+        <p role="status" className="mt-6 rounded-xl border border-accent/50 bg-accent/10 px-4 py-3 text-sm text-white">
+          Uploading your documents. This can take a minute or two for large files. Please keep this page open.
+        </p>
+      )}
     </DriverStepCard>
   )
 }

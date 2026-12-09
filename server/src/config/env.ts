@@ -31,4 +31,11 @@ export const env = {
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || "",
   // Stripe ko currency ka code chahiye (e.g. "gbp"), symbol "£" nahi
   stripeCurrency: process.env.STRIPE_CURRENCY || "gbp",
+  // Email (SMTP) settings. smtpHost khaali ho to emails nahi jaati (server phir bhi chalta hai)
+  smtpHost: process.env.SMTP_HOST || "",
+  smtpPort: Number(process.env.SMTP_PORT) || 587,
+  smtpUser: process.env.SMTP_USER || "",
+  smtpPassword: process.env.SMTP_PASSWORD || "",
+  // "From" address, e.g. Elite Rides <bookings@eliterides.com>
+  emailFrom: process.env.EMAIL_FROM || "",
 };
