@@ -190,7 +190,11 @@ async function buildBaseFareLines(params: LegParams): Promise<LegResult> {
   }
 
   // Fixed price route mile to mileage calculation skip, aur premium bhi nahi lagta
-  const fixedRouteFare = await findFixedPrice(params.pickup, params.dropoff, vehicle.id);
+  let fixedRouteFare = await findFixedPrice(params.pickup, params.dropoff, vehicle.id);
+  // Return leg par ulti direction ki fixed price na mile to jaane wali direction ki price use hoti hai
+  if (fixedRouteFare === null && params.isReturnLeg) {
+    fixedRouteFare = await findFixedPrice(params.dropoff, params.pickup, vehicle.id);
+  }
   if (fixedRouteFare !== null) {
     lines.push({ label: `${labelPrefix}Fixed price route`, amount: roundMoney(fixedRouteFare) });
     return { lines: lines, unavailableReason: "" };
