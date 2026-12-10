@@ -32,20 +32,37 @@ export async function sendBookingConfirmedEmail(booking: BookingResponse): Promi
       auth: env.smtpUser !== "" ? { user: env.smtpUser, pass: env.smtpPassword } : undefined,
     });
 
+    const emailText =
+      "Hello " + booking.customer.name + ",\n\n" +
+      "Your booking " + booking.bookingNumber + " is confirmed.\n" +
+      "Pickup: " + booking.pickup + " on " + booking.pickupDate + " at " + booking.pickupTime + ".\n\n" +
+      "Your booking details are attached as a PDF.\n\n" +
+      "Thank you,\n" + companyName;
+    const attachments = [{ filename: "booking-" + booking.bookingNumber + ".pdf", content: pdf }];
+
+    // Customer ko email
     await transporter.sendMail({
       from: env.emailFrom,
       to: booking.customer.email,
-      // Company ko bhi wahi email (PDF ke saath) jati hai, customer ko nazar nahi aata
-      bcc: env.smtpUser !== "" ? env.smtpUser : undefined,
       subject: "Booking confirmed - " + booking.bookingNumber,
-      text:
-        "Hello " + booking.customer.name + ",\n\n" +
-        "Your booking " + booking.bookingNumber + " is confirmed.\n" +
-        "Pickup: " + booking.pickup + " on " + booking.pickupDate + " at " + booking.pickupTime + ".\n\n" +
-        "Your booking details are attached as a PDF.\n\n" +
-        "Thank you,\n" + companyName,
-      attachments: [{ filename: "booking-" + booking.bookingNumber + ".pdf", content: pdf }],
+      text: emailText,
+      attachments: attachments,
     });
+
+    // Company ko alag email (wahi PDF). Fail ho to sirf log hota hai
+    if (env.companyEmail !== "") {
+      try {
+        await transporter.sendMail({
+          from: env.emailFrom,
+          to: env.companyEmail,
+          subject: "New confirmed booking - " + booking.bookingNumber,
+          text: "Copy of the confirmation sent to " + booking.customer.email + ".\n\n" + emailText,
+          attachments: attachments,
+        });
+      } catch (error) {
+        console.log("Could not send company copy for " + booking.bookingNumber, error);
+      }
+    }
   } catch (error) {
     console.log("Could not send confirmation email for " + booking.bookingNumber, error);
   }

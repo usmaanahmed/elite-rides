@@ -38,4 +38,6 @@ export const env = {
   smtpPassword: process.env.SMTP_PASSWORD || "",
   // "From" address, e.g. Elite Rides <bookings@eliterides.com>
   emailFrom: process.env.EMAIL_FROM || "",
+  // Company ka address jahan har confirmed booking ki copy (PDF ke saath) jati hai. Khaali ho to SMTP_USER use hota hai
+  companyEmail: process.env.COMPANY_EMAIL || process.env.SMTP_USER || "",
 };
