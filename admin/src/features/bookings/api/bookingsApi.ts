@@ -38,6 +38,17 @@ export async function changeBookingStatus(bookingId: string, status: Exclude<Boo
   return (await readJsonResponse(response)) as Booking
 }
 
+// Deletes many bookings at once. Returns how many were deleted.
+export async function deleteBookings(bookingIds: string[]): Promise<number> {
+  const response = await apiFetch('/bookings/delete-many', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ids: bookingIds }),
+  })
+  const result = (await readJsonResponse(response)) as { deletedCount: number }
+  return result.deletedCount
+}
+
 // Sets how long the driver waited. The server adds the charge to the total.
 export async function setWaitingTime(bookingId: string, minutes: number): Promise<Booking> {
   const response = await apiFetch(`/bookings/${bookingId}/waiting`, {

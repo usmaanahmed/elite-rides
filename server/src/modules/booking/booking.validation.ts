@@ -63,6 +63,11 @@ export const bookingStatusSchema = z.object({
   status: z.enum(["pending", "confirmed", "completed", "cancelled"]),
 });
 
+// Bohat si bookings ek saath delete karne ke liye ids ki list
+export const deleteBookingsSchema = z.object({
+  ids: z.array(z.string().trim().min(1)).min(1, "Select at least one booking").max(1000),
+});
+
 export const waitingTimeSchema = z.object({
   minutes: z.coerce.number().int("Minutes must be a whole number").min(0).max(600, "Maximum 600 minutes"),
 });

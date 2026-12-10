@@ -44,6 +44,10 @@ type DataTableProps<Row extends RowData> = {
   pageSizeOptions?: number[]
   searchPlaceholder?: string
   className?: string
+  // Optional: pass both of these to show a checkbox on every row (and "select all" in the header).
+  // selectedKeys holds the getRowKey value of every ticked row.
+  selectedKeys?: string[]
+  onSelectionChange?: (keys: string[]) => void
 }
 
 // The TanStack Table features this table uses: searching, sorting and pagination
@@ -118,6 +122,8 @@ export function DataTable<Row extends RowData>({
   pageSizeOptions = [10, 25, 50, 100],
   searchPlaceholder = 'Search…',
   className = '',
+  selectedKeys = [],
+  onSelectionChange,
 }: DataTableProps<Row>) {
   const [search, setSearch] = useState('')
 
@@ -154,6 +160,39 @@ export function DataTable<Row extends RowData>({
   function handlePageSizeChange(value: string) {
     table.setPageSize(Number(value))
     table.setPageIndex(0)
+  }
+
+  // ----- Row selection (only used when onSelectionChange is given) -----
+  const hasSelection = onSelectionChange !== undefined
+
+  // Keys of every row that matches the search (all pages), used by "select all"
+  const matchingKeys = table.getPrePaginatedRowModel().rows.map((row) => row.id)
+  let selectedMatchingCount = 0
+  for (const key of matchingKeys) {
+    if (selectedKeys.includes(key)) selectedMatchingCount++
+  }
+  const allMatchingSelected = matchingKeys.length > 0 && selectedMatchingCount === matchingKeys.length
+  const someMatchingSelected = selectedMatchingCount > 0 && !allMatchingSelected
+
+  function handleSelectAllChange() {
+    if (!onSelectionChange) return
+    if (allMatchingSelected) {
+      // Untick every matching row, keep any other selected rows
+      onSelectionChange(selectedKeys.filter((key) => !matchingKeys.includes(key)))
+    } else {
+      // Tick every matching row
+      const keysToAdd = matchingKeys.filter((key) => !selectedKeys.includes(key))
+      onSelectionChange([...selectedKeys, ...keysToAdd])
+    }
+  }
+
+  function handleRowSelectChange(rowKey: string) {
+    if (!onSelectionChange) return
+    if (selectedKeys.includes(rowKey)) {
+      onSelectionChange(selectedKeys.filter((key) => key !== rowKey))
+    } else {
+      onSelectionChange([...selectedKeys, rowKey])
+    }
   }
 
   // Finds the extra classes (like a width) a column asked for
@@ -196,6 +235,20 @@ export function DataTable<Row extends RowData>({
           <thead className="border-y border-line bg-surface-muted">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
+                {hasSelection && (
+                  <th scope="col" className="w-10 py-3 pl-5 pr-0">
+                    <input
+                      type="checkbox"
+                      aria-label="Select all rows"
+                      checked={allMatchingSelected}
+                      ref={(element) => {
+                        if (element) element.indeterminate = someMatchingSelected
+                      }}
+                      onChange={handleSelectAllChange}
+                      className="size-4 cursor-pointer accent-accent"
+                    />
+                  </th>
+                )}
                 {headerGroup.headers.map((header) => {
                   const sortDirection = header.column.getIsSorted()
                   let SortIcon = ArrowUpDown
@@ -238,7 +291,21 @@ export function DataTable<Row extends RowData>({
           </thead>
           <tbody className="divide-y divide-line">
             {pageRows.map((row) => (
-              <tr key={row.id} className="transition-colors hover:bg-surface-muted">
+              <tr
+                key={row.id}
+                className={`transition-colors hover:bg-surface-muted ${selectedKeys.includes(row.id) ? 'bg-accent/5' : ''}`}
+              >
+                {hasSelection && (
+                  <td className="w-10 py-3 pl-5 pr-0 align-middle">
+                    <input
+                      type="checkbox"
+                      aria-label="Select row"
+                      checked={selectedKeys.includes(row.id)}
+                      onChange={() => handleRowSelectChange(row.id)}
+                      className="size-4 cursor-pointer accent-accent"
+                    />
+                  </td>
+                )}
                 {row.getAllCells().map((cell) => (
                   <td
                     key={cell.id}
@@ -251,7 +318,7 @@ export function DataTable<Row extends RowData>({
             ))}
             {pageRows.length === 0 && (
               <tr>
-                <td colSpan={columns.length} className="px-5 py-12 text-center text-muted">
+                <td colSpan={hasSelection ? columns.length + 1 : columns.length} className="px-5 py-12 text-center text-muted">
                   {rows.length === 0 ? 'No data available' : 'No matching records found'}
                 </td>
               </tr>

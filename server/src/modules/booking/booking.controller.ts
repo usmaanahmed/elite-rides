@@ -5,6 +5,7 @@ import {
   cancelBooking,
   changeBookingStatus,
   createBooking,
+  deleteManyBookings,
   getBookingDetails,
   getBookingList,
   setWaitingTime,
@@ -32,6 +33,12 @@ export async function getBooking(req: Request<{ id: string }>, res: Response) {
 export async function addBooking(req: Request, res: Response) {
   const booking = await createBooking(req.body);
   res.status(201).json(booking);
+}
+
+// POST /api/bookings/delete-many  body: { ids: [...] }
+export async function deleteBookings(req: Request, res: Response) {
+  const deletedCount = await deleteManyBookings(req.body.ids);
+  res.json({ deletedCount });
 }
 
 // PATCH /api/bookings/:id/status

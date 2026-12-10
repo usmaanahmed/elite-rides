@@ -38,6 +38,11 @@ export function updateBookingById(id: string, fieldsToChange: Record<string, unk
   return Booking.findByIdAndUpdate(id, { $set: fieldsToChange }, { returnDocument: "after" }).lean();
 }
 
+// Diye hue ids ki saari bookings delete karta hai
+export function deleteBookingsByIds(ids: string[]) {
+  return Booking.deleteMany({ _id: { $in: ids } });
+}
+
 // Is vehicle ki kitni bookings abhi active hain (quote requested, pending ya confirmed)
 export function countActiveBookingsByVehicle(vehicleId: string) {
   return Booking.countDocuments({

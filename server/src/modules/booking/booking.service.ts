@@ -19,6 +19,7 @@ import { getAllVehicles } from "../vehicle/vehicle.service.js";
 import {
   countBookings,
   createBooking as saveBooking,
+  deleteBookingsByIds,
   findBookingByAccessToken,
   findBookingById,
   findBookings,
@@ -505,6 +506,16 @@ export async function changeBookingStatus(id: string, newStatus: BookingStatus):
 
 export async function cancelBooking(id: string): Promise<BookingResponse> {
   return changeBookingStatus(id, "cancelled");
+}
+
+// Selected bookings delete karta hai. Galat ids ignore hoti hain. Kitni delete hui wo number wapas deta hai
+export async function deleteManyBookings(ids: string[]): Promise<number> {
+  const validIds = ids.filter((id) => isValidObjectId(id));
+  if (validIds.length === 0) {
+    throw new AppError("No valid bookings selected", 400);
+  }
+  const result = await deleteBookingsByIds(validIds);
+  return result.deletedCount;
 }
 
 // ---------- Waiting time ----------

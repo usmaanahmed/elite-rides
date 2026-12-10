@@ -9,9 +9,12 @@ import { BookingStatusBadge } from './BookingStatusBadge'
 type BookingsTableProps = {
   bookings: Booking[]
   onView: (booking: Booking) => void
+  // Ids of the ticked bookings, and what to do when the ticks change
+  selectedIds: string[]
+  onSelectionChange: (ids: string[]) => void
 }
 
-export function BookingsTable({ bookings, onView }: BookingsTableProps) {
+export function BookingsTable({ bookings, onView, selectedIds, onSelectionChange }: BookingsTableProps) {
   const columns: DataTableColumn<Booking>[] = [
     {
       key: 'bookingNumber',
@@ -91,6 +94,8 @@ export function BookingsTable({ bookings, onView }: BookingsTableProps) {
       getRowKey={(row) => row.id}
       initialSort={{ columnKey: 'pickupAt', direction: 'desc' }}
       searchPlaceholder="Search bookings…"
+      selectedKeys={selectedIds}
+      onSelectionChange={onSelectionChange}
     />
   )
 }
