@@ -1,5 +1,6 @@
 // Fare engine: customer ki journey ka price (breakdown ke saath) nikalta hai.
 // Yeh module doosre modules ki services use karta hai (unke repository/model nahi).
+import { CURRENCY_SYMBOL } from "../../config/company.js";
 import { AppError } from "../../utils/AppError.js";
 import { extractPostcode } from "../../utils/extractPostcode.js";
 import { isTimeInWindow } from "../../utils/isTimeInWindow.js";
@@ -426,7 +427,7 @@ export async function createQuote(input: QuoteInput): Promise<QuoteResponse> {
   return {
     tripType: input.tripType,
     distanceMiles: miles,
-    currency: settings.office.currency,
+    currency: CURRENCY_SYMBOL,
     couponCode: input.couponCode,
     vehicles: vehicleQuotes,
   };

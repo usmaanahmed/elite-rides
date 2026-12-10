@@ -14,12 +14,6 @@ export type SingleRatesFormValues = {
 
 // Settings exactly jaisi server par saved hain (numbers asli numbers hain)
 export type Settings = {
-  office: {
-    companyName: string
-    currency: string
-    companyEmail: string
-    fromEmail: string
-  }
   pricing: {
     mileageBySlabs: boolean
     roundOff: boolean
@@ -62,7 +56,6 @@ export type Settings = {
 
 // Settings form ki values: numbers typing ke waqt text rehte hain
 export type SettingsFormValues = {
-  office: Settings['office']
   pricing: {
     mileageBySlabs: boolean
     roundOff: boolean

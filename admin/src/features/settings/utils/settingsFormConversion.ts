@@ -3,7 +3,6 @@ import type { Settings, SettingsFormValues } from '../types/settings'
 // Turns the saved settings into form values (numbers become text for the inputs)
 export function settingsToFormValues(settings: Settings): SettingsFormValues {
   return {
-    office: settings.office,
     pricing: {
       mileageBySlabs: settings.pricing.mileageBySlabs,
       roundOff: settings.pricing.roundOff,
@@ -50,7 +49,6 @@ export function settingsToFormValues(settings: Settings): SettingsFormValues {
 // Turns the form values back into settings ready to send to the server (text becomes numbers)
 export function formValuesToSettings(values: SettingsFormValues): Settings {
   return {
-    office: values.office,
     pricing: {
       mileageBySlabs: values.pricing.mileageBySlabs,
       roundOff: values.pricing.roundOff,

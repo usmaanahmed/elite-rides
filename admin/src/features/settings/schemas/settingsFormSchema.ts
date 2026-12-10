@@ -18,13 +18,6 @@ function isEmptyOrLink(value: string): boolean {
 
 const optionalLink = z.string().trim().refine(isEmptyOrLink, 'Enter a full link starting with https://')
 
-const officeSchema = z.object({
-  companyName: z.string().trim().min(1, 'Enter the company name').max(100, 'Must be 100 characters or fewer'),
-  currency: z.string().trim().min(1, 'Enter the currency symbol').max(5, 'Must be 5 characters or fewer'),
-  companyEmail: z.string().trim().min(1, 'Enter the company email').pipe(z.email('Enter a valid email')),
-  fromEmail: z.string().trim().min(1, 'Enter the from email').pipe(z.email('Enter a valid email')),
-})
-
 // A whole number of miles, e.g. "1" or "20"
 const milesField = z
   .string()
@@ -168,7 +161,6 @@ const discountSchema = z.object({
 })
 
 export const settingsFormSchema = z.object({
-  office: officeSchema,
   pricing: pricingSchema,
   extras: extrasSchema,
   general: generalSchema,

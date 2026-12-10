@@ -1,4 +1,5 @@
 // Website (customer) ke liye business logic. Yeh module doosre modules ki services hi use karta hai
+import { COMPANY_NAME, CURRENCY_SYMBOL } from "../../config/company.js";
 import { AppError } from "../../utils/AppError.js";
 import { getAirportById, getAllAirports } from "../airport/airport.service.js";
 import { AirportResponse } from "../airport/airport.types.js";
@@ -137,7 +138,7 @@ function toPublicBooking(booking: BookingResponse, settings: SettingsResponse): 
     paymentStatus: booking.paymentStatus,
     amountPaid: booking.amountPaid,
     balanceDue: booking.balanceDue,
-    currency: settings.office.currency,
+    currency: CURRENCY_SYMBOL,
     canPayByCard: canPayByCard(booking, settings),
   };
 }
@@ -157,8 +158,8 @@ export async function getPublicSettings(): Promise<PublicSettingsResponse> {
   const settings = await getSettings();
 
   return {
-    companyName: settings.office.companyName,
-    currency: settings.office.currency,
+    companyName: COMPANY_NAME,
+    currency: CURRENCY_SYMBOL,
     maxPassengers: settings.general.maxPassengers,
     hourlyRateStatus: settings.general.hourlyRateStatus,
     guestLogin: settings.general.guestLogin,

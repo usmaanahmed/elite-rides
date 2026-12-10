@@ -8,7 +8,6 @@ import { PageHeader } from '../../../shared/components/PageHeader'
 import { DiscountSettingsSection } from '../components/DiscountSettingsSection'
 import { ExtrasSettingsSection } from '../components/ExtrasSettingsSection'
 import { GeneralSettingsSection } from '../components/GeneralSettingsSection'
-import { OfficeSettingsSection } from '../components/OfficeSettingsSection'
 import { PricingSettingsSection } from '../components/PricingSettingsSection'
 import { useSaveSettings, useSettings } from '../hooks/useSettings'
 import { settingsFormSchema } from '../schemas/settingsFormSchema'
@@ -98,7 +97,6 @@ export function SettingsPage() {
       {/* noValidate turns off the browser's own validation popups, so only our messages show */}
       <FormProvider {...form}>
         <form id={FORM_ID} onSubmit={handleSubmit(saveAllSettings)} noValidate className="mt-8 space-y-6">
-          <OfficeSettingsSection />
           <PricingSettingsSection />
           <ExtrasSettingsSection />
           <GeneralSettingsSection />

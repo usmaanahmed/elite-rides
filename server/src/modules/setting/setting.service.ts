@@ -5,7 +5,6 @@ import { SettingsInput, SettingsRecord, SettingsResponse } from "./setting.types
 // Database ke extra fields (_id, createdAt...) hata kar sirf settings wapas karta hai
 function toSettingsResponse(record: SettingsRecord): SettingsResponse {
   return {
-    office: record.office,
     // singleRates purane documents me nahi hota, isliye missing ho to khaali rates maante hain
     pricing: {
       ...record.pricing,

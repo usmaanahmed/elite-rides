@@ -2,14 +2,6 @@
 import { Types } from "mongoose";
 import { MileageBand, SlabBand } from "../vehicle/vehicle.types.js";
 
-// Office / company ki info
-export interface OfficeSettings {
-  companyName: string;
-  currency: string;
-  companyEmail: string;
-  fromEmail: string;
-}
-
 // Single price mode ka shared rate table (saari vehicles ke liye)
 export interface SingleRates {
   fixedPrice: number;
@@ -68,7 +60,6 @@ export interface DiscountSettings {
 
 // Poori settings (jo client bhejta hai aur server wapas deta hai)
 export interface SettingsInput {
-  office: OfficeSettings;
   pricing: PricingSettings;
   extras: ExtrasSettings;
   general: GeneralSettings;

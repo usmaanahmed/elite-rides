@@ -23,12 +23,6 @@ const slabBandSchema = new Schema(
 
 const settingSchema = new Schema(
   {
-    office: {
-      companyName: { type: String, default: "Elite London Rides" },
-      currency: { type: String, default: "£" },
-      companyEmail: { type: String, default: "" },
-      fromEmail: { type: String, default: "" },
-    },
     pricing: {
       mileageBySlabs: { type: Boolean, default: false },
       roundOff: { type: Boolean, default: false },

@@ -20,13 +20,6 @@ function isEmptyOrUrl(value: string): boolean {
   return URL.canParse(value) && (value.startsWith("http://") || value.startsWith("https://"));
 }
 
-const officeSchema = z.object({
-  companyName: z.string().trim().min(1, "Enter the company name").max(100),
-  currency: z.string().trim().min(1, "Enter the currency symbol").max(5),
-  companyEmail: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email")),
-  fromEmail: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email")),
-});
-
 const mileageBandSchema = z.object({
   fromMiles: z.number().min(1),
   toMiles: z.number().min(1),
@@ -114,7 +107,6 @@ const discountSchema = z.object({
 });
 
 export const settingsSchema = z.object({
-  office: officeSchema,
   pricing: pricingSchema,
   extras: extrasSchema,
   general: generalSchema,

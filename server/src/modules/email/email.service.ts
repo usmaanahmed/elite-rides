@@ -2,7 +2,7 @@
 import nodemailer from "nodemailer";
 import { env } from "../../config/env.js";
 import { BookingResponse } from "../booking/booking.types.js";
-import { getSettings } from "../setting/setting.service.js";
+import { COMPANY_NAME, CURRENCY_SYMBOL } from "../../config/company.js";
 import { LOGO_PATH, hasLogo } from "./email.content.js";
 import { createBookingPdf } from "./email.pdf.js";
 import { createBookingEmailHtml, createBookingEmailText } from "./email.template.js";
@@ -27,9 +27,8 @@ export async function sendBookingConfirmedEmail(booking: BookingResponse): Promi
   }
 
   try {
-    const settings = await getSettings();
-    const companyName = settings.office.companyName;
-    const currency = settings.office.currency;
+    const companyName = COMPANY_NAME;
+    const currency = CURRENCY_SYMBOL;
     const pdf = await createBookingPdf(booking, companyName, currency);
 
     const transporter = nodemailer.createTransport({
