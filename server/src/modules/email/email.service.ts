@@ -3,7 +3,13 @@ import nodemailer from "nodemailer";
 import { env } from "../../config/env.js";
 import { BookingResponse } from "../booking/booking.types.js";
 import { getSettings } from "../setting/setting.service.js";
+import { LOGO_PATH, hasLogo } from "./email.content.js";
 import { createBookingPdf } from "./email.pdf.js";
+import { createBookingEmailHtml, createBookingEmailText } from "./email.template.js";
+import { EmailAttachment } from "./email.types.js";
+
+// Email ke andar logo ki id (HTML me src="cid:elite-logo")
+const LOGO_CID = "elite-logo";
 
 // SMTP ki settings .env me hon tabhi email bheji ja sakti hai
 function isEmailSetUp(): boolean {
@@ -23,7 +29,8 @@ export async function sendBookingConfirmedEmail(booking: BookingResponse): Promi
   try {
     const settings = await getSettings();
     const companyName = settings.office.companyName;
-    const pdf = await createBookingPdf(booking, companyName, settings.office.currency);
+    const currency = settings.office.currency;
+    const pdf = await createBookingPdf(booking, companyName, currency);
 
     const transporter = nodemailer.createTransport({
       host: env.smtpHost,
@@ -32,13 +39,18 @@ export async function sendBookingConfirmedEmail(booking: BookingResponse): Promi
       auth: env.smtpUser !== "" ? { user: env.smtpUser, pass: env.smtpPassword } : undefined,
     });
 
-    const emailText =
-      "Hello " + booking.customer.name + ",\n\n" +
-      "Your booking " + booking.bookingNumber + " is confirmed.\n" +
-      "Pickup: " + booking.pickup + " on " + booking.pickupDate + " at " + booking.pickupTime + ".\n\n" +
-      "Your booking details are attached as a PDF.\n\n" +
-      "Thank you,\n" + companyName;
-    const attachments = [{ filename: "booking-" + booking.bookingNumber + ".pdf", content: pdf }];
+    // Logo email ke andar (inline) jata hai, PDF attachment ke taur par
+    let logoCid = "";
+    const attachments: EmailAttachment[] = [
+      { filename: "booking-" + booking.bookingNumber + ".pdf", content: pdf },
+    ];
+    if (hasLogo()) {
+      logoCid = LOGO_CID;
+      attachments.push({ filename: "elite-logo.png", path: LOGO_PATH, cid: LOGO_CID });
+    }
+
+    const emailHtml = createBookingEmailHtml(booking, companyName, currency, logoCid);
+    const emailText = createBookingEmailText(booking, companyName, currency);
 
     // Customer ko email
     await transporter.sendMail({
@@ -46,6 +58,7 @@ export async function sendBookingConfirmedEmail(booking: BookingResponse): Promi
       to: booking.customer.email,
       subject: "Booking confirmed - " + booking.bookingNumber,
       text: emailText,
+      html: emailHtml,
       attachments: attachments,
     });
 
@@ -57,6 +70,7 @@ export async function sendBookingConfirmedEmail(booking: BookingResponse): Promi
           to: env.companyEmail,
           subject: "New confirmed booking - " + booking.bookingNumber,
           text: "Copy of the confirmation sent to " + booking.customer.email + ".\n\n" + emailText,
+          html: emailHtml,
           attachments: attachments,
         });
       } catch (error) {
