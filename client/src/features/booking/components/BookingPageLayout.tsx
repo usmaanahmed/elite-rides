@@ -4,8 +4,8 @@ import { SiteHeader } from '../../../shared/components/layout/SiteHeader'
 import { BookingSteps } from './BookingSteps'
 
 type BookingPageLayoutProps = {
-  // Page heading. Leave out when the page shows its own big heading (e.g. the thank-you page).
-  title?: string
+  // Page heading (text, or text with a styled word). Leave out when the page shows its own big heading (e.g. the thank-you page).
+  title?: ReactNode
   // Short line under the title (optional)
   subtitle?: string
   // Which booking step this page is (2 = vehicle, 3 = details). Leave out on the thank-you page.

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { JourneyDetails } from '../types/journey'
 import { formatDisplayDate } from '../utils/formatDisplayDate'
+import { getTripLabel } from '../utils/getTripLabel'
 import { JourneyRouteList } from './JourneyRouteList'
 
 type JourneySummaryProps = {
@@ -13,9 +14,7 @@ type JourneySummaryProps = {
 
 // A white card with the journey the customer entered, and a link back to change it
 export function JourneySummary({ journey, distanceMiles }: JourneySummaryProps) {
-  let tripLabel = 'One way'
-  if (journey.tripType === 'return') tripLabel = 'Return journey'
-  if (journey.tripType === 'hourly') tripLabel = `By the hour · ${journey.hourlyDuration} hours`
+  const tripLabel = getTripLabel(journey)
 
   let showDistance = false
   if (distanceMiles !== undefined && distanceMiles > 0) {
