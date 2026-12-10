@@ -35,6 +35,8 @@ export async function sendBookingConfirmedEmail(booking: BookingResponse): Promi
     await transporter.sendMail({
       from: env.emailFrom,
       to: booking.customer.email,
+      // Company ko bhi wahi email (PDF ke saath) jati hai, customer ko nazar nahi aata
+      bcc: env.smtpUser !== "" ? env.smtpUser : undefined,
       subject: "Booking confirmed - " + booking.bookingNumber,
       text:
         "Hello " + booking.customer.name + ",\n\n" +

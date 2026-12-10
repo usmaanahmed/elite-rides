@@ -3,14 +3,23 @@ import { formatPostcode, UK_POSTCODE_PATTERN } from '../../../shared/utils/forma
 
 const MAX_PRICE = 10000
 
-// A UK postcode or postcode area. When valid it is tidied up, e.g. "lu13qf" -> "LU1 3QF".
+// If the text looks like a UK postcode, tidy it ("lu13qf" -> "LU1 3QF").
+// Otherwise it is a place keyword like "HEATHROW", so keep it as typed.
+function tidyPickup(value: string): string {
+  if (UK_POSTCODE_PATTERN.test(value)) {
+    return formatPostcode(value)
+  }
+  return value
+}
+
+// A UK postcode, a postcode area, or a place keyword (e.g. "HEATHROW")
 function postcodeField(fieldName: string) {
   return z
     .string()
     .trim()
     .min(1, `Enter the ${fieldName} postcode`)
-    .regex(UK_POSTCODE_PATTERN, 'Enter a UK postcode like LU1 3QF, or an area like LU1')
-    .transform(formatPostcode)
+    .max(50, 'Pickup must be 50 characters or fewer')
+    .transform(tidyPickup)
 }
 
 // A free-text keyword matched against the customer's drop-off address, e.g. "heathrow"
