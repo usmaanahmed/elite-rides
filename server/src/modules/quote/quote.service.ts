@@ -191,8 +191,8 @@ async function buildBaseFareLines(params: LegParams): Promise<LegResult> {
 
   // Fixed price route mile to mileage calculation skip, aur premium bhi nahi lagta
   let fixedRouteFare = await findFixedPrice(params.pickup, params.dropoff, vehicle.id);
-  // Return leg par ulti direction ki fixed price na mile to jaane wali direction ki price use hoti hai
-  if (fixedRouteFare === null && params.isReturnLeg) {
+  // A -> B ki fixed price na ho to B -> A ki price use hoti hai (dono directions ki price same)
+  if (fixedRouteFare === null) {
     fixedRouteFare = await findFixedPrice(params.dropoff, params.pickup, vehicle.id);
   }
   if (fixedRouteFare !== null) {
