@@ -1,7 +1,9 @@
-import type { JourneyDetails } from '../types/journey'
-
 type JourneyRouteListProps = {
-  journey: JourneyDetails
+  pickup: string
+  // Stops on the way (can be empty)
+  via: string[]
+  // "" for hourly hire (no drop-off)
+  dropoff: string
 }
 
 type RouteStop = {
@@ -12,16 +14,16 @@ type RouteStop = {
 }
 
 // Builds the list of places in order: pickup, stops on the way, then drop-off
-function buildRouteStops(journey: JourneyDetails): RouteStop[] {
+function buildRouteStops(pickup: string, via: string[], dropoff: string): RouteStop[] {
   const stops: RouteStop[] = []
 
   stops.push({
     label: 'Pick-up',
-    address: journey.pickup,
+    address: pickup,
     markerClasses: 'size-3 rounded-full border-[3px] border-accent bg-surface',
   })
 
-  for (const stop of journey.via) {
+  for (const stop of via) {
     stops.push({
       label: 'Stop',
       address: stop,
@@ -29,10 +31,10 @@ function buildRouteStops(journey: JourneyDetails): RouteStop[] {
     })
   }
 
-  if (journey.dropoff) {
+  if (dropoff) {
     stops.push({
       label: 'Drop-off',
-      address: journey.dropoff,
+      address: dropoff,
       markerClasses: 'size-3 rounded-[3px] bg-ink',
     })
   }
@@ -41,8 +43,8 @@ function buildRouteStops(journey: JourneyDetails): RouteStop[] {
 }
 
 // The journey's places shown on a dotted line: orange ring = pickup, grey dot = stop, dark square = drop-off
-export function JourneyRouteList({ journey }: JourneyRouteListProps) {
-  const stops = buildRouteStops(journey)
+export function JourneyRouteList({ pickup, via, dropoff }: JourneyRouteListProps) {
+  const stops = buildRouteStops(pickup, via, dropoff)
 
   return (
     <ol className="space-y-4">

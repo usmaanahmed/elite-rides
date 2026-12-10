@@ -1,18 +1,18 @@
 import { apiFetch } from '../../../shared/api/apiFetch'
 import { readJsonResponse } from '../../../shared/api/readJsonResponse'
-import type { Booking, BookingFilters, BookingList, BookingStatus, NewBooking, PaymentStatus } from '../types/booking'
+import type { Booking, BookingDateRange, BookingList, BookingStatus, NewBooking, PaymentStatus } from '../types/booking'
 
 // The newest bookings are loaded in one go and searched/sorted in the table.
-// Use the date filters to look further back.
+// Use the pickup date filter to look further back.
 const BOOKINGS_LIMIT = 1000
 
-// Loads bookings that match the filters
-export async function getBookings(filters: BookingFilters): Promise<BookingList> {
+// Loads the bookings with a pickup date inside the range.
+// The other filters (status, payment, vehicle…) are applied in the browser, so the
+// status tabs can show a count for every status from this one list.
+export async function getBookings(dateRange: BookingDateRange): Promise<BookingList> {
   const params = new URLSearchParams({ limit: String(BOOKINGS_LIMIT) })
-  if (filters.status) params.set('status', filters.status)
-  if (filters.paymentStatus) params.set('paymentStatus', filters.paymentStatus)
-  if (filters.dateFrom) params.set('dateFrom', filters.dateFrom)
-  if (filters.dateTo) params.set('dateTo', filters.dateTo)
+  if (dateRange.dateFrom) params.set('dateFrom', dateRange.dateFrom)
+  if (dateRange.dateTo) params.set('dateTo', dateRange.dateTo)
 
   const response = await apiFetch(`/bookings?${params.toString()}`)
   return (await readJsonResponse(response)) as BookingList

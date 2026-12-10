@@ -4,7 +4,8 @@ import { SiteHeader } from '../../../shared/components/layout/SiteHeader'
 import { BookingSteps } from './BookingSteps'
 
 type BookingPageLayoutProps = {
-  title: string
+  // Page heading. Leave out when the page shows its own big heading (e.g. the thank-you page).
+  title?: string
   // Short line under the title (optional)
   subtitle?: string
   // Which booking step this page is (2 = vehicle, 3 = details). Leave out on the thank-you page.
@@ -21,10 +22,14 @@ export function BookingPageLayout({ title, subtitle, currentStep, children }: Bo
       <SiteHeader />
       <main className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6 lg:px-8">
         {currentStep !== undefined && <BookingSteps currentStep={currentStep} />}
-        <div className="mt-8 motion-safe:animate-rise-in">
-          <h1 className="text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">{title}</h1>
-          {subtitle && <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/60 sm:text-base">{subtitle}</p>}
-        </div>
+        {title && (
+          <div className="mt-8 motion-safe:animate-rise-in">
+            <h1 className="text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">{title}</h1>
+            {subtitle && (
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/60 sm:text-base">{subtitle}</p>
+            )}
+          </div>
+        )}
         <div className="mt-8">{children}</div>
       </main>
       {/* No "Ready when you are" card here: the visitor is already booking */}

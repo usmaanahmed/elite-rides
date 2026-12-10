@@ -1,11 +1,13 @@
+import { Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '../../../shared/components/buttons/Button'
 import { Alert } from '../../../shared/components/feedback/Alert'
 import { SelectInput, type SelectOption } from '../../../shared/components/inputs/SelectInput'
 import { TextInput } from '../../../shared/components/inputs/TextInput'
-import { PAYMENT_STATUS_LABELS } from '../constants/paymentMethods'
+import { PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } from '../constants/paymentMethods'
 import { useUpdatePayment } from '../hooks/useBookings'
 import type { Booking, PaymentStatus } from '../types/booking'
+import { BookingSection } from './BookingSection'
 
 type BookingPaymentFormProps = {
   booking: Booking
@@ -43,34 +45,37 @@ export function BookingPaymentForm({ booking }: BookingPaymentFormProps) {
   }
 
   return (
-    <div className="space-y-2">
-      <h3 className="text-sm font-semibold text-ink">Payment</h3>
-      {fieldError && <Alert variant="error" title={fieldError} />}
-      {paymentMutation.isError && <Alert variant="error" title={paymentMutation.error.message} />}
-      <div className="flex flex-wrap items-start gap-2.5">
-        <div className="w-40">
-          <SelectInput
-            id="paymentStatus"
-            options={PAYMENT_STATUS_OPTIONS}
-            value={paymentStatus}
-            onChange={(event) => setPaymentStatus(event.target.value as PaymentStatus)}
-          />
-        </div>
+    <BookingSection title="Record payment" icon={Wallet}>
+      <p className="mb-3 text-xs text-muted">
+        Paying by <span className="font-semibold text-ink">{PAYMENT_METHOD_LABELS[booking.paymentMethod]}</span>
+      </p>
+
+      <div className="space-y-2.5">
+        {fieldError && <Alert variant="error" title={fieldError} />}
+        {paymentMutation.isError && <Alert variant="error" title={paymentMutation.error.message} />}
+
+        <SelectInput
+          id="paymentStatus"
+          aria-label="Payment status"
+          options={PAYMENT_STATUS_OPTIONS}
+          value={paymentStatus}
+          onChange={(event) => setPaymentStatus(event.target.value as PaymentStatus)}
+        />
         {paymentStatus === 'partially_paid' && (
-          <div className="w-36">
-            <TextInput
-              id="amountPaid"
-              inputMode="decimal"
-              prefix="£"
-              value={amountText}
-              onChange={(event) => setAmountText(event.target.value)}
-            />
-          </div>
+          <TextInput
+            id="amountPaid"
+            aria-label="Amount paid so far"
+            placeholder="Amount paid so far"
+            inputMode="decimal"
+            prefix="£"
+            value={amountText}
+            onChange={(event) => setAmountText(event.target.value)}
+          />
         )}
-        <Button variant="secondary" onClick={savePayment} isLoading={paymentMutation.isPending}>
-          Save
+        <Button variant="secondary" onClick={savePayment} isLoading={paymentMutation.isPending} className="w-full">
+          Save payment
         </Button>
       </div>
-    </div>
+    </BookingSection>
   )
 }

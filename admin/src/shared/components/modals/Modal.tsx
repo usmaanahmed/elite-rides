@@ -17,11 +17,13 @@ type ModalProps = {
   size?: ModalSize
 }
 
-type ModalSize = 'small' | 'large'
+type ModalSize = 'small' | 'large' | 'extraLarge'
 
 const sizeClasses = {
   small: 'sm:max-w-lg',
   large: 'sm:max-w-2xl',
+  // For modals with two columns of content, e.g. booking details
+  extraLarge: 'sm:max-w-4xl',
 }
 
 // Centred dialog on tablets and desktops; slides up from the bottom like a sheet on phones.

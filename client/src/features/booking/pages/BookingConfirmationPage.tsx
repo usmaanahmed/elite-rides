@@ -1,12 +1,15 @@
-import { CreditCard } from 'lucide-react'
+import { ArrowLeft, CreditCard } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { COMPANY } from '../../../shared/constants/company'
 import { formatMoney } from '../../../shared/utils/formatMoney'
 import { BookingPageLayout } from '../components/BookingPageLayout'
-import { BookingStatusCard } from '../components/BookingStatusCard'
-import { ConfirmationDetailsList } from '../components/ConfirmationDetailsList'
-import { PriceBreakdown } from '../components/PriceBreakdown'
+import { ConfirmationHelpCard } from '../components/ConfirmationHelpCard'
+import { ConfirmationHero } from '../components/ConfirmationHero'
+import { ConfirmationPaymentCard } from '../components/ConfirmationPaymentCard'
+import { ConfirmationSkeleton } from '../components/ConfirmationSkeleton'
+import { ConfirmationTripCard } from '../components/ConfirmationTripCard'
 import { useBookingByReference, usePublicSettings, useStartCardPayment } from '../hooks/usePublicData'
 import { buildSuccessRedirectUrl } from '../utils/buildSuccessRedirectUrl'
 import { getBookingStatusText } from '../utils/getBookingStatusText'
@@ -45,44 +48,36 @@ export function BookingConfirmationPage() {
 
   if (reference === '') {
     return (
-      <BookingPageLayout title="Thank you">
-        <div className="rounded-3xl bg-surface p-6 text-sm text-ink">
-          <p>
-            Your booking has been received. If you have any questions, call us on{' '}
-            <a href={COMPANY.phoneLink} className="font-semibold underline">
-              {COMPANY.phoneDisplay}
-            </a>
-            .
-          </p>
-          <Link to="/" className="mt-4 inline-block font-semibold text-accent-ink hover:text-ink">
-            Back to home
-          </Link>
-        </div>
+      <BookingPageLayout>
+        <MessageCard title="Thank you, your booking has been received">
+          If you have any questions, call us on{' '}
+          <a href={COMPANY.phoneLink} className="font-semibold text-white hover:text-accent-bright">
+            {COMPANY.phoneDisplay}
+          </a>
+          .
+        </MessageCard>
       </BookingPageLayout>
     )
   }
 
   if (bookingQuery.isPending) {
     return (
-      <BookingPageLayout title="Your booking">
-        <div className="mx-auto max-w-2xl rounded-3xl bg-surface p-6 text-sm text-muted">Loading your booking…</div>
+      <BookingPageLayout>
+        <ConfirmationSkeleton />
       </BookingPageLayout>
     )
   }
 
   if (bookingQuery.isError) {
     return (
-      <BookingPageLayout title="Your booking">
-        <div className="mx-auto max-w-2xl rounded-3xl bg-surface p-6 text-sm text-ink">
-          <p className="font-semibold">We couldn't find this booking</p>
-          <p className="mt-1 text-muted">
-            Please check the link, or call us on{' '}
-            <a href={COMPANY.phoneLink} className="font-semibold underline">
-              {COMPANY.phoneDisplay}
-            </a>{' '}
-            with your booking number.
-          </p>
-        </div>
+      <BookingPageLayout>
+        <MessageCard title="We couldn't find this booking">
+          Please check the link, or call us on{' '}
+          <a href={COMPANY.phoneLink} className="font-semibold text-white hover:text-accent-bright">
+            {COMPANY.phoneDisplay}
+          </a>{' '}
+          with your booking number.
+        </MessageCard>
       </BookingPageLayout>
     )
   }
@@ -108,43 +103,73 @@ export function BookingConfirmationPage() {
   }
 
   return (
-    <BookingPageLayout title="Thank you">
-      <div className="mx-auto max-w-2xl space-y-4">
-        <BookingStatusCard statusText={statusText} bookingNumber={loadedBooking.bookingNumber}>
+    <BookingPageLayout>
+      <div className="pt-6 sm:pt-10">
+        <ConfirmationHero
+          statusText={statusText}
+          bookingNumber={loadedBooking.bookingNumber}
+          customerName={loadedBooking.customerName}
+        >
           {paymentResult === 'cancelled' && showPayButton && (
-            <p className="mt-5 text-sm font-medium text-danger">Your payment was not completed.</p>
+            <p className="mt-6 text-sm font-medium text-red-400">Your payment was not completed.</p>
           )}
           {showPayButton && (
-            <button
-              type="button"
-              onClick={handlePayNow}
-              disabled={startPayment.isPending || isOpeningPayment}
-              className="mt-5 inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-accent px-6 text-sm font-semibold text-white transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <CreditCard className="size-4" strokeWidth={2} />
-              {payButtonLabel}
-            </button>
+            <div className="mt-6">
+              <button
+                type="button"
+                onClick={handlePayNow}
+                disabled={startPayment.isPending || isOpeningPayment}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-accent-bright to-accent px-7 text-sm font-semibold text-white shadow-[0_16px_40px_-12px_rgba(252,98,3,0.75)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <CreditCard className="size-4" strokeWidth={2} />
+                {payButtonLabel}
+              </button>
+            </div>
           )}
-          {startPayment.isError && (
-            <p className="mt-3 text-sm font-medium text-danger">{startPayment.error.message}</p>
-          )}
-        </BookingStatusCard>
+          {startPayment.isError && <p className="mt-3 text-sm font-medium text-red-400">{startPayment.error.message}</p>}
+        </ConfirmationHero>
 
-        <div className="rounded-3xl bg-surface p-6 text-sm text-ink">
-          <ConfirmationDetailsList booking={loadedBooking} />
+        <div className="mx-auto mt-14 grid max-w-5xl gap-5 [animation-delay:150ms] motion-safe:animate-rise-in lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
+          <ConfirmationTripCard booking={loadedBooking} />
+          <div className="space-y-5">
+            <ConfirmationPaymentCard booking={loadedBooking} />
+            <ConfirmationHelpCard />
+          </div>
         </div>
 
-        <div className="rounded-3xl bg-surface p-6 text-ink">
-          <PriceBreakdown lines={loadedBooking.priceLines} total={loadedBooking.total} />
+        <div className="mx-auto mt-10 flex max-w-5xl flex-col items-center gap-4 text-center">
+          <p className="text-sm text-white/50">Bookmark this page to check your booking at any time.</p>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-white/80 transition hover:text-white"
+          >
+            <ArrowLeft className="size-4" strokeWidth={2} />
+            Back to home
+          </Link>
         </div>
-
-        <p className="text-center text-sm text-white/60">
-          Keep this page's link to check your booking later. Questions? Call us on{' '}
-          <a href={COMPANY.phoneLink} className="font-semibold text-white hover:text-accent-bright">
-            {COMPANY.phoneDisplay}
-          </a>
-        </p>
       </div>
     </BookingPageLayout>
+  )
+}
+
+type MessageCardProps = {
+  title: string
+  children: ReactNode
+}
+
+// Simple centred glass card for the "no link" and "not found" cases
+function MessageCard({ title, children }: MessageCardProps) {
+  return (
+    <div className="mx-auto mt-10 max-w-xl rounded-[28px] border border-white/10 bg-white/[0.03] p-8 text-center backdrop-blur">
+      <h1 className="text-2xl font-semibold tracking-[-0.02em] text-white">{title}</h1>
+      <p className="mt-3 text-sm leading-relaxed text-white/60">{children}</p>
+      <Link
+        to="/"
+        className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-accent-bright transition hover:text-white"
+      >
+        <ArrowLeft className="size-4" strokeWidth={2} />
+        Back to home
+      </Link>
+    </div>
   )
 }

@@ -8,6 +8,9 @@ export type BookingStatus = 'quote_requested' | 'pending' | 'confirmed' | 'compl
 
 export type TripType = 'one_way' | 'return' | 'hourly'
 
+// The trip types a saved booking can have. "tour" = booked from a tour on the website.
+export type BookingTripType = TripType | 'tour'
+
 // A short booking used by the dashboard's sample data (it is not loaded from the server yet)
 export type BookingSummary = {
   id: string
@@ -47,8 +50,7 @@ export type Booking = {
   bookingNumber: string
   status: BookingStatus
   customer: { name: string; email: string; phone: string; customerId: string }
-  // "tour" = booked from a tour on the website
-  tripType: TripType | 'tour'
+  tripType: BookingTripType
   // Name of the tour (only for tour bookings, otherwise "")
   tourName: string
   pickup: string
@@ -84,13 +86,50 @@ export type Booking = {
   createdAt: string
 }
 
-// The filters above the bookings table. Empty text = no filter.
-export type BookingFilters = {
-  status: BookingStatus | ''
-  paymentStatus: PaymentStatus | ''
-  // "YYYY-MM-DD" range of the pickup date
+// Quick choices for the pickup date filter. "custom" = the admin picks both dates.
+export type DatePreset = 'all' | 'today' | 'tomorrow' | 'next7Days' | 'thisMonth' | 'last30Days' | 'custom'
+
+// A "YYYY-MM-DD" range of the pickup date. Empty text = no limit on that side.
+export type BookingDateRange = {
   dateFrom: string
   dateTo: string
+}
+
+// The status tabs and filters above the bookings table. Empty text = no filter.
+export type BookingFilters = {
+  status: BookingStatus | ''
+  datePreset: DatePreset
+  dateFrom: string
+  dateTo: string
+  paymentStatus: PaymentStatus | ''
+  paymentMethod: PaymentMethod | ''
+  tripType: BookingTripType | ''
+  vehicleId: string
+}
+
+// How many bookings have each status (shown on the status tabs)
+export type BookingStatusCounts = {
+  all: number
+  quote_requested: number
+  pending: number
+  confirmed: number
+  completed: number
+  cancelled: number
+}
+
+// The numbers shown in the stat cards at the top of the bookings page
+export type BookingStats = {
+  totalBookings: number
+  // Quotes, pending and confirmed bookings with a pickup today or later
+  upcomingBookings: number
+  // Money totals in pounds. Quotes and cancelled bookings are left out.
+  revenue: number
+  averageFare: number
+  amountCollected: number
+  balanceDue: number
+  quoteRequests: number
+  // Bookings with the "pending" status, waiting to be confirmed
+  awaitingConfirmation: number
 }
 
 export type BookingList = {

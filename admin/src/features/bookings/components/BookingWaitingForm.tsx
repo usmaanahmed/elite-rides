@@ -1,9 +1,12 @@
+import { Timer } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '../../../shared/components/buttons/Button'
 import { Alert } from '../../../shared/components/feedback/Alert'
 import { TextInput } from '../../../shared/components/inputs/TextInput'
 import { useSetWaitingTime } from '../hooks/useBookings'
 import type { Booking } from '../types/booking'
+import { formatFare } from '../utils/formatBookingValues'
+import { BookingSection } from './BookingSection'
 
 type BookingWaitingFormProps = {
   booking: Booking
@@ -30,24 +33,31 @@ export function BookingWaitingForm({ booking }: BookingWaitingFormProps) {
   }
 
   return (
-    <div className="space-y-2">
-      <h3 className="text-sm font-semibold text-ink">Waiting time</h3>
-      {fieldError && <Alert variant="error" title={fieldError} />}
-      {waitingMutation.isError && <Alert variant="error" title={waitingMutation.error.message} />}
-      <div className="flex items-start gap-2.5">
-        <div className="w-36">
-          <TextInput
-            id="waitingMinutes"
-            inputMode="numeric"
-            suffix="min"
-            value={minutesText}
-            onChange={(event) => setMinutesText(event.target.value)}
-          />
-        </div>
-        <Button variant="secondary" onClick={saveWaitingTime} isLoading={waitingMutation.isPending}>
-          Save
+    <BookingSection title="Waiting time" icon={Timer}>
+      <p className="mb-3 text-xs text-muted">How long the driver waited. The charge is added to the total.</p>
+
+      <div className="space-y-2.5">
+        {fieldError && <Alert variant="error" title={fieldError} />}
+        {waitingMutation.isError && <Alert variant="error" title={waitingMutation.error.message} />}
+
+        <TextInput
+          id="waitingMinutes"
+          aria-label="Waiting time in minutes"
+          inputMode="numeric"
+          suffix="min"
+          value={minutesText}
+          onChange={(event) => setMinutesText(event.target.value)}
+        />
+        <Button variant="secondary" onClick={saveWaitingTime} isLoading={waitingMutation.isPending} className="w-full">
+          Save waiting time
         </Button>
       </div>
-    </div>
+
+      {booking.waitingCharge > 0 && (
+        <p className="mt-3 text-xs text-muted">
+          Current charge: <span className="font-semibold tabular-nums text-ink">{formatFare(booking.waitingCharge)}</span>
+        </p>
+      )}
+    </BookingSection>
   )
 }

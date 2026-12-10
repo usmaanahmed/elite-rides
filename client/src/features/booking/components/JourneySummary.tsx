@@ -42,7 +42,7 @@ export function JourneySummary({ journey, distanceMiles }: JourneySummaryProps) 
       </div>
 
       <div className="mt-5">
-        <JourneyRouteList journey={journey} />
+        <JourneyRouteList pickup={journey.pickup} via={journey.via} dropoff={journey.dropoff} />
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-line ring-1 ring-line">

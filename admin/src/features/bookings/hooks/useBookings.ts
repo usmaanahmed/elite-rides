@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   addBooking,
   changeBookingStatus,
@@ -7,16 +7,18 @@ import {
   setWaitingTime,
   updatePayment,
 } from '../api/bookingsApi'
-import type { BookingFilters, BookingStatus, PaymentStatus } from '../types/booking'
+import type { BookingDateRange, BookingStatus, PaymentStatus } from '../types/booking'
 
 // The name React Query uses to store the bookings in its cache
 export const BOOKINGS_QUERY_KEY = ['bookings']
 
-// Loads the bookings that match the filters. Reloads when a filter changes.
-export function useBookings(filters: BookingFilters) {
+// Loads the bookings with a pickup date inside the range. Reloads when the range changes.
+export function useBookings(dateRange: BookingDateRange) {
   return useQuery({
-    queryKey: [...BOOKINGS_QUERY_KEY, filters],
-    queryFn: () => getBookings(filters),
+    queryKey: [...BOOKINGS_QUERY_KEY, dateRange],
+    queryFn: () => getBookings(dateRange),
+    // While a new date range loads, keep showing the old list instead of a blank page
+    placeholderData: keepPreviousData,
   })
 }
 
