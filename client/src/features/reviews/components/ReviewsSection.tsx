@@ -1,10 +1,10 @@
 import { usePublicReviews } from '../hooks/usePublicReviews'
 import type { PublicReview } from '../types/review'
-import { ReviewCard } from './ReviewCard'
+import { ReviewsRow } from './ReviewsRow'
 import { ReviewsSummary } from './ReviewsSummary'
 
-// "Reviews" section on the home page: an auto slider of customer review cards.
-// The cards move right to left in a loop and stop while the mouse is over them.
+// "Reviews" section on the home page: two auto sliders of customer review cards.
+// The rows move in opposite directions in a loop and stop while the mouse is over them.
 // The section stays hidden while loading, on error and when there are no reviews, so the page has no empty gap.
 export function ReviewsSection() {
   const reviewsQuery = usePublicReviews()
@@ -24,15 +24,8 @@ export function ReviewsSection() {
     return null
   }
 
-  // Repeat the reviews until one set is wide enough to fill the screen (at least 8 cards),
-  // then put that set twice in a row so the slider can loop without a gap.
-  const oneSet: PublicReview[] = []
-  while (oneSet.length < 8) {
-    for (const review of reviewsWithText) {
-      oneSet.push(review)
-    }
-  }
-  const sliderReviews = [...oneSet, ...oneSet]
+  // The second row shows the same reviews in reverse order, so the two rows look different
+  const reversedReviews = [...reviewsWithText].reverse()
 
   return (
     <section
@@ -40,6 +33,9 @@ export function ReviewsSection() {
       aria-labelledby="reviews-heading"
       className="relative isolate overflow-hidden border-t border-white/10 py-24 sm:py-28 lg:py-32"
     >
+      {/* Soft orange glow behind the section */}
+      <div className="pointer-events-none absolute left-1/2 top-1/3 -z-10 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-accent/10 blur-[120px]" />
+
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center text-center">
           <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-accent-bright">
@@ -61,15 +57,10 @@ export function ReviewsSection() {
         </div>
       </div>
 
-      {/* Auto slider: the edges fade out, and the row pauses when the mouse is over it */}
-      <div className="group mt-14 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
-        <ul className="flex w-max animate-marquee items-stretch group-hover:[animation-play-state:paused]">
-          {sliderReviews.map((review, index) => (
-            <li key={`${review.id}-${index}`} className="mr-6 w-80 shrink-0 sm:w-96">
-              <ReviewCard review={review} />
-            </li>
-          ))}
-        </ul>
+      {/* Two sliders: the top row moves right to left, the bottom row left to right. Both pause on hover. */}
+      <div className="mt-14 flex flex-col gap-3">
+        <ReviewsRow reviews={reviewsWithText} moveRight={false} loopSeconds={70} />
+        <ReviewsRow reviews={reversedReviews} moveRight={true} loopSeconds={85} />
       </div>
     </section>
   )
