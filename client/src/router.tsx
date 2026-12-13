@@ -25,6 +25,7 @@ import { TermsPage } from './features/terms/pages/TermsPage'
 import { PrivacyPolicyPage } from './features/privacyPolicy/pages/PrivacyPolicyPage'
 import { TourBookingPage } from './features/tours/pages/TourBookingPage'
 import { TourDetailsPage } from './features/tours/pages/TourDetailsPage'
+import { SitemapPage } from './features/sitemap/pages/SitemapPage'
 import { RootLayout } from './shared/components/layout/RootLayout'
 import { ROUTES } from './shared/constants/routes'
 
@@ -55,6 +56,7 @@ const pages = [
   { path: ROUTES.faqs, element: <FaqsPage /> },
   { path: ROUTES.termsAndConditions, element: <TermsPage /> },
   { path: ROUTES.privacyPolicy, element: <PrivacyPolicyPage /> },
+  { path: ROUTES.sitemap, element: <SitemapPage /> },
   { path: ROUTES.tourBooking, element: <TourBookingPage /> },
   { path: ROUTES.fixedPriceBooking, element: <FixedPriceBookingPage /> },
   { path: '*', element: <HomePage /> },

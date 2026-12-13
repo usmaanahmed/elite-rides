@@ -1,0 +1,8 @@
+# Search engines ke liye rules. Booking steps index nahi hone chahiye.
+User-agent: *
+Allow: /
+Disallow: /booking/
+Disallow: /tour-booking
+Disallow: /fixed-price-booking
+
+Sitemap: https://elitelondonrides.co.uk/sitemap.xml

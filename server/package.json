@@ -10,7 +10,8 @@
     "seed:developer": "tsx src/scripts/seedDeveloper.ts",
     "migrate:airport-routes": "tsx src/scripts/moveAirportDataToRoutes.ts",
     "migrate:port-routes": "tsx src/scripts/movePortDataToRoutes.ts",
-    "migrate:station-routes": "tsx src/scripts/moveStationDataToRoutes.ts"
+    "migrate:station-routes": "tsx src/scripts/moveStationDataToRoutes.ts",
+    "sitemap": "tsx src/scripts/generateSitemap.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

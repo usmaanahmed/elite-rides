@@ -30,6 +30,7 @@ export const FOOTER_LEGAL_LINKS: NavLink[] = [
   { label: 'Privacy policy', href: '/privacy-policy' },
   { label: 'Terms & conditions', href: '/terms-and-conditions' },
   { label: 'Cookie policy', href: '/cookie-policy' },
+  { label: 'Sitemap', href: '/sitemap' },
 ]
 
 // Round social buttons under the footer logo.

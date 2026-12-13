@@ -43,6 +43,8 @@ export const ROUTES = {
   termsAndConditions: '/terms-and-conditions',
   // Privacy Policy (sections written in the admin panel)
   privacyPolicy: '/privacy-policy',
+  // Sitemap: a link to every page of the website
+  sitemap: '/sitemap',
   // "Drive with us": driver application form
   driveWithUs: '/drive-with-us',
   // "Register as a supplier": supplier account registration form
