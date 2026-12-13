@@ -35,14 +35,14 @@ export function PartnersSection() {
         <div className="flex flex-col items-center text-center">
           <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-accent-bright">
             <span className="h-px w-8 bg-accent" />
-            Our partners
+            Our Trusted Travel Partners
             <span className="h-px w-8 bg-accent" />
           </p>
           <h2
             id="partners-heading"
             className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-white sm:text-5xl lg:text-6xl"
           >
-            Partner with us.
+            Trusted by the world's leading travel brands
           </h2>
         </div>
 

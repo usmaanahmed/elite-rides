@@ -1,4 +1,4 @@
-import { Anchor, CarFront, MapPinned, Plane, TrainFront } from 'lucide-react'
+import { Anchor, Building2, CarFront, MapPinned, Plane, TrainFront } from 'lucide-react'
 import type { MegaMenuInfo, MegaMenuItem, NavLink } from '../types/navigation'
 
 // Header buttons that open a mega menu, in the order they are shown
@@ -8,14 +8,13 @@ export const MEGA_MENU_ITEMS: MegaMenuItem[] = [
   { id: 'ports', label: 'Ports' },
   { id: 'tours', label: 'Tours' },
   { id: 'fleet', label: 'Fleet' },
+  { id: 'cities', label: 'Cities' },
 ]
 
 // Plain menu links (header), shown after the mega menu buttons. They point to sections of the home page.
 // Home, Services, Blogs, FAQs, About Us and Contact Us are in the footer ("Company" column).
 export const NAV_LINKS: NavLink[] = [
-  { label: 'Cities', href: '/#cities' },
   { label: 'Drive With Us', href: '/drive-with-us' },
-  { label: 'Register as a Supplier', href: '/register-as-supplier' },
 ]
 
 // How many cards the slider inside a mega menu shows at once
@@ -47,6 +46,12 @@ export const TOURS_MENU_INFO: MegaMenuInfo = {
   icon: MapPinned,
   viewAllLabel: 'All tours',
   viewAllHref: '/#tours',
+}
+
+export const CITIES_MENU_INFO: MegaMenuInfo = {
+  icon: Building2,
+  viewAllLabel: 'All cities',
+  viewAllHref: '/cities',
 }
 
 export const FLEET_MENU_INFO: MegaMenuInfo = {

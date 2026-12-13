@@ -8,7 +8,7 @@ export type NavLink = {
 }
 
 // Which mega menu is open in the header. '' = none is open.
-export type MegaMenuId = '' | 'airports' | 'stations' | 'ports' | 'tours' | 'fleet'
+export type MegaMenuId = '' | 'airports' | 'stations' | 'ports' | 'tours' | 'fleet' | 'cities'
 
 // One header button that opens a mega menu
 export type MegaMenuItem = {

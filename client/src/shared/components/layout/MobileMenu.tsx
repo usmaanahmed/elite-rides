@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { usePublicAirports } from '../../../features/airports/hooks/usePublicAirports'
 import { buildAirportLink } from '../../../features/airports/utils/buildAirportLink'
 import { buildAirportMenuPlaces } from '../../../features/airports/utils/buildAirportMenuPlaces'
+import { usePublicCities } from '../../../features/cities/hooks/usePublicCities'
+import { buildAllCitiesLink } from '../../../features/cities/utils/buildCityLink'
 import { usePublicVehicles } from '../../../features/booking/hooks/usePublicData'
 import { usePublicPorts } from '../../../features/ports/hooks/usePublicPorts'
 import { buildPortMenuPlaces } from '../../../features/ports/utils/buildPortMenuPlaces'
@@ -15,6 +17,7 @@ import { buildTourLink } from '../../../features/tours/utils/buildTourLink'
 import { COMPANY } from '../../constants/company'
 import {
   AIRPORTS_MENU_INFO,
+  CITIES_MENU_INFO,
   FLEET_MENU_INFO,
   MAX_MOBILE_MENU_LINKS,
   NAV_LINKS,
@@ -140,6 +143,18 @@ function MobileFleet({ onClose }: MobileMenuProps) {
   return <MobileLinkList links={links} info={FLEET_MENU_INFO} onClose={onClose} />
 }
 
+// "Cities" section: the first cities with how many routes they have
+function MobileCities({ onClose }: MobileMenuProps) {
+  const citiesQuery = usePublicCities()
+  const links: MobileMenuLink[] = []
+  if (citiesQuery.data) {
+    for (const city of citiesQuery.data.slice(0, MAX_MOBILE_MENU_LINKS)) {
+      links.push({ label: city.name, href: buildAllCitiesLink(city.id), detail: city.routes.length + ' routes' })
+    }
+  }
+  return <MobileLinkList links={links} info={CITIES_MENU_INFO} onClose={onClose} />
+}
+
 // Drop-down menu for phones and tablets (the desktop header shows the mega menus instead).
 // Each item opens to show its first few links. It scrolls on its own if it is taller than the screen.
 export function MobileMenu({ onClose }: MobileMenuProps) {
@@ -163,6 +178,9 @@ export function MobileMenu({ onClose }: MobileMenuProps) {
         </MobileMenuSection>
         <MobileMenuSection title="Fleet">
           <MobileFleet onClose={onClose} />
+        </MobileMenuSection>
+        <MobileMenuSection title="Cities">
+          <MobileCities onClose={onClose} />
         </MobileMenuSection>
         <ul>
           {NAV_LINKS.map((link) => (

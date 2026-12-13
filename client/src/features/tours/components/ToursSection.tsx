@@ -89,7 +89,6 @@ export function FixedPriceToursSection() {
       id="fixed-price-tours"
       eyebrow="Fixed price tours"
       heading="One price. Any vehicle."
-      intro="These tours have a single fixed price, so you pay the same whichever vehicle you choose."
     >
       <ToursCarousel tours={fixedPriceTours} trackId="fixed-price-tours-track" label="Our fixed price tours" />
     </ToursFrame>
@@ -101,7 +100,7 @@ type ToursFrameProps = {
   id: string
   eyebrow: string
   heading: string
-  intro: string
+  intro?: string
   children: React.ReactNode
 }
 
@@ -136,7 +135,7 @@ function ToursFrame({ id, eyebrow, heading, intro, children }: ToursFrameProps) 
             </h2>
           </div>
 
-          <p className="max-w-md text-base leading-relaxed text-white/60 lg:pb-2">{intro}</p>
+          {intro ? <p className="max-w-md text-base leading-relaxed text-white/60 lg:pb-2">{intro}</p> : null}
         </div>
       </div>
 

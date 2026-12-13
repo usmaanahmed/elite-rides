@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { FocusEvent, PointerEvent } from 'react'
 import { MEGA_MENU_ITEMS, NAV_LINKS } from '../../../constants/navigation'
 import type { MegaMenuId } from '../../../types/navigation'
+import { CitiesMegaMenu } from './CitiesMegaMenu'
 import { FleetMegaMenu } from './FleetMegaMenu'
 import { MegaMenuPanel } from './MegaMenuPanel'
 import { MenuLink } from './MenuLink'
@@ -13,7 +14,7 @@ import { ToursMegaMenu } from './ToursMegaMenu'
 // so moving the mouse at an angle towards the menu box doesn't close it by accident
 const CLOSE_DELAY = 180
 
-// Desktop menu (large screens only): Airports, Stations, Ports, Tours and Fleet each open a mega menu
+// Desktop menu (large screens only): Airports, Stations, Ports, Tours, Fleet and Cities each open a mega menu
 // (with a card slider inside), the rest are plain links.
 // With a mouse the mega menu opens on hover. With touch or keyboard it opens on click / Enter.
 // It closes when the mouse leaves, on Escape, on a click outside, or when focus moves out of the menu.
@@ -182,6 +183,9 @@ function MegaMenuContent({ menuId, onLinkClick }: MegaMenuContentProps) {
   }
   if (menuId === 'fleet') {
     return <FleetMegaMenu onLinkClick={onLinkClick} />
+  }
+  if (menuId === 'cities') {
+    return <CitiesMegaMenu onLinkClick={onLinkClick} />
   }
   return null
 }

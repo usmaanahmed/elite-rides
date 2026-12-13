@@ -1,9 +1,5 @@
-import { ArrowRight, Phone } from 'lucide-react'
-import { COMPANY } from '../../../shared/constants/company'
-
-// Left side of the ports section: small "Sea port transfers" label, big heading, short intro
-// and two buttons (booking form and phone). On wide screens it stays in view while the
-// list of ports scrolls past.
+// Left side of the ports section: small "Sea port transfers" label, big heading and short intro.
+// On wide screens it stays in view while the list of ports scrolls past.
 export function PortsHeader() {
   return (
     <div>
@@ -25,27 +21,6 @@ export function PortsHeader() {
         Fixed-price Elite transfers to and from the ports listed here. Add meet & greet and your Elite
         will be waiting for you when you arrive.
       </p>
-
-      <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <a
-          href="#quote"
-          className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-white shadow-[0_14px_34px_-12px_rgba(252,98,3,0.7)] transition hover:bg-accent-bright"
-        >
-          Get a fixed price
-          <ArrowRight
-            aria-hidden="true"
-            className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
-            strokeWidth={2}
-          />
-        </a>
-        <a
-          href={COMPANY.phoneLink}
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-white/75 transition-colors hover:text-white"
-        >
-          <Phone aria-hidden="true" className="size-4 text-accent" strokeWidth={2} />
-          {COMPANY.phoneDisplay}
-        </a>
-      </div>
     </div>
   )
 }
