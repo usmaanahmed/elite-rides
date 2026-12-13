@@ -50,19 +50,15 @@ export function PartnersSection() {
 
       {/* Auto slider: the row moves right to left and pauses when the mouse is over it */}
       <div className="group mt-14 overflow-hidden">
-        <ul className="flex w-max animate-marquee gap-4 group-hover:[animation-play-state:paused]">
+        <ul className="flex w-max animate-marquee group-hover:[animation-play-state:paused]">
           {sliderPartners.map((partner, index) => (
-            <li
-              key={`${partner.id}-${index}`}
-              className="flex w-48 shrink-0 flex-col items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-6 sm:w-56"
-            >
+            <li key={`${partner.id}-${index}`} className="mr-12 w-40 shrink-0 sm:w-52">
               <img
                 src={getFileUrl(partner.logoUrl)}
                 alt={partner.name}
                 loading="lazy"
                 className="h-20 w-full object-contain"
               />
-              <p className="text-center text-sm font-semibold text-white">{partner.name}</p>
             </li>
           ))}
         </ul>
