@@ -1,26 +1,38 @@
-import { useEffect } from 'react'
+import { usePublicReviews } from '../hooks/usePublicReviews'
+import type { PublicReview } from '../types/review'
+import { ReviewCard } from './ReviewCard'
+import { ReviewsSummary } from './ReviewsSummary'
 
-// The script of the Blootrue reviews widget. It finds the widget div on the page and fills it with the reviews.
-const REVIEWS_SCRIPT_ID = 'blootrue-widget-script'
-const REVIEWS_SCRIPT_URL ='https://api.blootrue.com/api/widgets/platform.js'
-
-// "Reviews" section on the home page: shows our customer reviews using the Blootrue widget.
-// React pages do not run script tags written in JSX, so the script is added here when the section appears.
-// The script is added only once and never removed: it runs only one time per page load,
-// and after that it watches the page and fills any widget div that appears (also after moving between pages).
+// "Reviews" section on the home page: an auto slider of customer review cards.
+// The cards move right to left in a loop and stop while the mouse is over them.
+// The section stays hidden while loading, on error and when there are no reviews, so the page has no empty gap.
 export function ReviewsSection() {
-  useEffect(() => {
-    const oldScript = document.getElementById(REVIEWS_SCRIPT_ID)
-    if (oldScript) {
-      return
-    }
+  const reviewsQuery = usePublicReviews()
 
-    const script = document.createElement('script')
-    script.id = REVIEWS_SCRIPT_ID
-    script.src = REVIEWS_SCRIPT_URL
-    script.async = true
-    document.body.appendChild(script)
-  }, [])
+  if (reviewsQuery.isPending || reviewsQuery.isError) {
+    return null
+  }
+
+  // Only reviews that have some text are worth showing on a card
+  const reviewsWithText: PublicReview[] = []
+  for (const review of reviewsQuery.data.reviews) {
+    if (review.text.trim() !== '') {
+      reviewsWithText.push(review)
+    }
+  }
+  if (reviewsWithText.length === 0) {
+    return null
+  }
+
+  // Repeat the reviews until one set is wide enough to fill the screen (at least 8 cards),
+  // then put that set twice in a row so the slider can loop without a gap.
+  const oneSet: PublicReview[] = []
+  while (oneSet.length < 8) {
+    for (const review of reviewsWithText) {
+      oneSet.push(review)
+    }
+  }
+  const sliderReviews = [...oneSet, ...oneSet]
 
   return (
     <section
@@ -41,12 +53,23 @@ export function ReviewsSection() {
           >
             What our customers say.
           </h2>
+          <ReviewsSummary
+            averageRating={reviewsQuery.data.averageRating}
+            totalReviews={reviewsQuery.data.platformReviewCount}
+            reviewUrl={reviewsQuery.data.reviewUrl}
+          />
         </div>
+      </div>
 
-        {/* The widget fills this box. The class name must stay exactly as Blootrue gave it. */}
-        <div className="mt-14 min-h-[200px]">
-          <div className="blootrue-widget-dpMlBfO3enuF" />
-        </div>
+      {/* Auto slider: the edges fade out, and the row pauses when the mouse is over it */}
+      <div className="group mt-14 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+        <ul className="flex w-max animate-marquee items-stretch group-hover:[animation-play-state:paused]">
+          {sliderReviews.map((review, index) => (
+            <li key={`${review.id}-${index}`} className="mr-6 w-80 shrink-0 sm:w-96">
+              <ReviewCard review={review} />
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )
