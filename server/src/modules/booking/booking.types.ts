@@ -144,3 +144,33 @@ export interface BookingListResponse {
   page: number;
   limit: number;
 }
+
+// Dashboard / reports ke liye booking ka chhota roop (sirf woh fields jo hisaab me lagti hain)
+export interface ReportBooking {
+  id: string;
+  bookingNumber: string;
+  status: BookingStatus;
+  customerName: string;
+  customerEmail: string;
+  tripType: BookingTripType;
+  tourName: string;
+  pickup: string;
+  dropoff: string;
+  // "YYYY-MM-DD" aur "HH:mm"
+  pickupDate: string;
+  pickupTime: string;
+  passengers: number;
+  vehicleName: string;
+  extras: QuoteExtras;
+  flightNo: string;
+  distanceMiles: number;
+  total: number;
+  couponCode: string;
+  couponDiscount: number;
+  waitingCharge: number;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
+  amountPaid: number;
+  // Booking kis din bani, company ke time zone me "YYYY-MM-DD"
+  createdDay: string;
+}

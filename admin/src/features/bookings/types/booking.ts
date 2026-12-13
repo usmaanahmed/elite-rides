@@ -11,22 +11,6 @@ export type TripType = 'one_way' | 'return' | 'hourly'
 // The trip types a saved booking can have. "tour" = booked from a tour on the website.
 export type BookingTripType = TripType | 'tour'
 
-// A short booking used by the dashboard's sample data (it is not loaded from the server yet)
-export type BookingSummary = {
-  id: string
-  // The reference shown to customers, e.g. ELR001663
-  orderNo: string
-  passengerName: string
-  // Local date and time of the pickup, e.g. "2026-03-05T22:00"
-  pickupAt: string
-  pickupAddress: string
-  dropoffAddress: string
-  vehicleName: string
-  paymentMethod: PaymentMethod
-  // In pounds, e.g. 74 means £74.00
-  fare: number
-}
-
 // One line of the price breakdown. Discounts are negative.
 export type PriceLine = {
   label: string

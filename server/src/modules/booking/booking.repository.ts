@@ -50,3 +50,17 @@ export function countActiveBookingsByVehicle(vehicleId: string) {
     status: { $in: ["quote_requested", "pending", "confirmed"] },
   });
 }
+
+// Dashboard ko poori booking nahi chahiye, sirf yeh fields. Is se query halki aur tez rehti hai
+const REPORT_FIELDS =
+  "bookingNumber status customer tripType tourName pickup dropoff pickupDate pickupTime passengers vehicleName extras flightNo distanceMiles total couponCode couponDiscount waitingCharge paymentMethod paymentStatus amountPaid createdAt";
+
+// Report ke liye bookings, pickup ke din aur time ke hisaab se (pehle wali pehle). filter service banati hai
+export function findBookingsForReport(filter: Record<string, unknown>) {
+  return Booking.find(filter).select(REPORT_FIELDS).sort({ pickupDate: 1, pickupTime: 1 }).lean();
+}
+
+// Filter se milne wali bookings ke alag alag customer emails (har email ek dafa)
+export function findCustomerEmails(filter: Record<string, unknown>) {
+  return Booking.distinct("customer.email", filter);
+}

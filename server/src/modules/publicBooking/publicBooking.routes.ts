@@ -8,6 +8,8 @@ import { driverSchema } from "../driver/driver.validation.js";
 import { addSupplier } from "../supplier/supplier.controller.js";
 import { supplierSchema } from "../supplier/supplier.validation.js";
 import { quoteSchema } from "../quote/quote.validation.js";
+import { addHeartbeat, addPageView, removeLiveVisitor } from "../analytics/analytics.controller.js";
+import { heartbeatSchema, pageViewSchema } from "../analytics/analytics.validation.js";
 import {
   addPublicBlogView,
   addPublicBooking,
@@ -72,5 +74,10 @@ router.post("/bookings", validate(createBookingSchema), addPublicBooking);
 // :reference = thank-you link ka secret code (booking number nahi)
 router.get("/bookings/:reference", readPublicBooking);
 router.post("/bookings/:reference/checkout", payPublicBookingByCard);
+// Website analytics: page khola, abhi bhi site par hai, tab band kiya.
+// URL me "analytics" jaisa lafz nahi rakha, warna ad-blockers yeh requests rok dete hain
+router.post("/presence/page", validate(pageViewSchema), addPageView);
+router.post("/presence/ping", validate(heartbeatSchema), addHeartbeat);
+router.post("/presence/leave/:tabId", removeLiveVisitor);
 
 export default router;

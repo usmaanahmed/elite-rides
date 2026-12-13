@@ -1,4 +1,5 @@
 import {
+  Activity,
   Banknote,
   Briefcase,
   Building2,
@@ -41,6 +42,7 @@ export const mainNavigation: NavSection[] = [
     items: [
       { path: ROUTES.dashboard, label: 'Dashboard', icon: Gauge },
       { path: ROUTES.bookings, label: 'Bookings', icon: List },
+      { path: ROUTES.websiteTraffic, label: 'Website Traffic', icon: Activity },
     ],
   },
   {

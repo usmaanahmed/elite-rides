@@ -34,7 +34,7 @@ export function SegmentedControl({ options, value, onChange, label, className = 
             role="radio"
             aria-checked={isSelected}
             onClick={() => onChange(option.value)}
-            className={`h-full flex-1 rounded-lg px-3 text-xs font-semibold transition-all ${stateClasses}`}
+            className={`h-full flex-1 whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition-all ${stateClasses}`}
           >
             {option.label}
           </button>

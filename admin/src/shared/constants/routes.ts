@@ -3,6 +3,8 @@ export const ROUTES = {
   login: '/login',
   dashboard: '/',
   bookings: '/bookings',
+  // Live visitors and page view stats of the public website
+  websiteTraffic: '/website-traffic',
   newBooking: '/bookings/new',
   airports: '/airports',
   airportRoutes: '/airport-routes',

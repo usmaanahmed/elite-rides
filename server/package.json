@@ -5,7 +5,7 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "tsx --test src/modules/quote/quote.calculator.test.ts",
+    "test": "tsx --test src/modules/quote/quote.calculator.test.ts src/modules/analytics/analytics.test.ts",
     "seed:admin": "tsx src/scripts/seedAdmin.ts",
     "seed:developer": "tsx src/scripts/seedDeveloper.ts",
     "migrate:airport-routes": "tsx src/scripts/moveAirportDataToRoutes.ts",

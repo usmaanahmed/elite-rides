@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router'
 import { AirportsPage } from './features/airports/pages/AirportsPage'
+import { WebsiteTrafficPage } from './features/analytics/pages/WebsiteTrafficPage'
 import { AirportRoutesPage } from './features/airportRoutes/pages/AirportRoutesPage'
 import { PortRoutesPage } from './features/portRoutes/pages/PortRoutesPage'
 import { CitiesPage } from './features/cities/pages/CitiesPage'
@@ -55,6 +56,7 @@ export const router = createBrowserRouter([
           { index: true, element: <DashboardPage /> },
           { path: ROUTES.bookings, element: <BookingsPage /> },
           { path: ROUTES.newBooking, element: <NewBookingPage /> },
+          { path: ROUTES.websiteTraffic, element: <WebsiteTrafficPage /> },
           { path: ROUTES.airports, element: <AirportsPage /> },
           { path: ROUTES.airportRoutes, element: <AirportRoutesPage /> },
           { path: ROUTES.stations, element: <StationsPage /> },

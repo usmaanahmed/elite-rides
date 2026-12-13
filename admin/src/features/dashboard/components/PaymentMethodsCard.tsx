@@ -1,91 +1,108 @@
-import { Sparkles } from 'lucide-react'
+import { CircleCheck, CreditCard } from 'lucide-react'
 import { ChartCard } from '../../../shared/components/charts/ChartCard'
-import { CHART_COLORS } from '../../../shared/components/charts/chartStyles'
 import { formatCount, formatPercent, formatPounds } from '../../../shared/utils/formatNumbers'
 import { PAYMENT_METHOD_LABELS } from '../../bookings/constants/paymentMethods'
 import type { PaymentMethod } from '../../bookings/types/booking'
-import type { PaymentMethodTotals } from '../types/dashboard'
-import { getAverageFare } from '../utils/dashboardMath'
+import type { DashboardKpis, PaymentMethodStat } from '../types/dashboard'
+import { getShare } from '../utils/dashboardMath'
+import { CardEmptyState } from './CardEmptyState'
 
 type PaymentMethodsCardProps = {
-  paymentMethods: PaymentMethodTotals[]
+  paymentMethods: PaymentMethodStat[]
+  // The period's numbers, for the money collected so far
+  kpis: DashboardKpis
   className?: string
 }
 
-// Each payment method keeps the same colour everywhere
-const PAYMENT_METHOD_COLORS: Record<PaymentMethod, string> = {
-  pay_card: CHART_COLORS.primary,
-  pay_cash: CHART_COLORS.secondary,
+// Each payment method keeps the same colour everywhere (the two chart colours)
+const METHOD_COLOUR_CLASSES: Record<PaymentMethod, string> = {
+  pay_card: 'bg-chart-1',
+  pay_cash: 'bg-chart-2',
 }
 
-// Card vs cash split, shown as one bar divided into coloured segments
-export function PaymentMethodsCard({ paymentMethods, className = '' }: PaymentMethodsCardProps) {
-  const totalBookings = paymentMethods.reduce((sum, item) => sum + item.bookings, 0)
+// Card vs pay-in-car: how customers pay, and how much of the money has come in so far
+export function PaymentMethodsCard({ paymentMethods, kpis, className = '' }: PaymentMethodsCardProps) {
+  let totalBookings = 0
+  for (const item of paymentMethods) {
+    totalBookings = totalBookings + item.bookings
+  }
 
-  const card = paymentMethods.find((item) => item.method === 'pay_card')
-  const cash = paymentMethods.find((item) => item.method === 'pay_cash')
-  const cardShare = card && totalBookings > 0 ? card.bookings / totalBookings : 0
+  if (totalBookings === 0) {
+    return (
+      <ChartCard title="Payments" description="How customers pay and what has come in" className={className}>
+        <CardEmptyState icon={CreditCard} title="No payments yet" description="Paid and unpaid bookings will show here." />
+      </ChartCard>
+    )
+  }
 
-  // How much more card customers spend per trip than cash customers
-  const fareDifference =
-    card && cash ? getAverageFare(card.revenue, card.bookings) - getAverageFare(cash.revenue, cash.bookings) : 0
+  const cardStat = paymentMethods.find((item) => item.method === 'pay_card')
+  let cardShare = 0
+  if (cardStat) {
+    cardShare = getShare(cardStat.bookings, totalBookings)
+  }
 
   return (
-    <ChartCard title="Payment methods" description="How customers pay for their rides" className={className}>
+    <ChartCard title="Payments" description="How customers pay and what has come in" className={className}>
       <div className="flex items-baseline gap-2">
-        <p className="text-3xl font-semibold tracking-tight text-ink">{formatPercent(cardShare)}</p>
+        <p className="text-3xl font-semibold tracking-tight tabular-nums text-ink">{formatPercent(cardShare)}</p>
         <p className="text-xs text-muted">of bookings paid by card</p>
       </div>
 
-      {/* The split bar. The 2px gap between segments keeps them visually separate. */}
-      <div className="mt-4 flex h-3 gap-0.5" role="img" aria-label="Share of bookings by payment method">
+      {/* The split bar. The 2px gap between the parts keeps them apart. */}
+      <div className="mt-4 flex h-2.5 gap-0.5" role="img" aria-label="Share of bookings by payment method">
         {paymentMethods.map((item) => (
           <div
             key={item.method}
-            className="h-full rounded-full transition-[width] duration-500 ease-out"
-            style={{
-              width: `${totalBookings > 0 ? (item.bookings / totalBookings) * 100 : 0}%`,
-              backgroundColor: PAYMENT_METHOD_COLORS[item.method],
-            }}
+            className={`h-full rounded-[3px] transition-[width] duration-500 ease-out ${METHOD_COLOUR_CLASSES[item.method]}`}
+            style={{ width: `${getShare(item.bookings, totalBookings) * 100}%` }}
           />
         ))}
       </div>
 
-      <ul className="mt-6 space-y-4">
+      <ul className="mt-5 space-y-3.5">
         {paymentMethods.map((item) => (
           <li key={item.method} className="flex items-center gap-3">
-            <span
-              className="size-2.5 shrink-0 rounded-[3px]"
-              style={{ backgroundColor: PAYMENT_METHOD_COLORS[item.method] }}
-            />
+            <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-[3px] ${METHOD_COLOUR_CLASSES[item.method]}`} />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-ink">{PAYMENT_METHOD_LABELS[item.method]}</p>
               <p className="text-xs tabular-nums text-muted">
-                {formatCount(item.bookings)} bookings · {formatPercent(totalBookings > 0 ? item.bookings / totalBookings : 0)}
+                {formatCount(item.bookings)} bookings · {formatPercent(getShare(item.bookings, totalBookings))}
               </p>
             </div>
             <div className="text-right">
               <p className="text-sm font-semibold tabular-nums text-ink">{formatPounds(item.revenue)}</p>
-              <p className="text-xs tabular-nums text-muted">
-                avg {formatPounds(getAverageFare(item.revenue, item.bookings))}
-              </p>
+              <p className="text-xs tabular-nums text-muted">{formatPounds(item.collected)} collected</p>
             </div>
           </li>
         ))}
       </ul>
 
-      {fareDifference > 0 && (
-        // mt-auto pushes the tip to the bottom of the card; pt-6 keeps a gap above it
-        <div className="mt-auto pt-6">
-          <div className="flex items-start gap-2.5 rounded-xl bg-accent-soft/70 p-3">
-            <Sparkles className="mt-0.5 size-4 shrink-0 text-accent" strokeWidth={2} />
-            <p className="text-xs leading-relaxed text-ink/80">
-              Card customers spend <span className="font-semibold text-ink">{formatPounds(fareDifference)} more</span>{' '}
-              per trip on average than cash customers.
+      {/* How much of the period's revenue has actually been paid. mt-auto keeps it at the bottom. */}
+      <div className="mt-auto pt-5">
+        <div className="rounded-xl border border-line bg-surface-muted p-3.5">
+          <div className="flex items-center justify-between gap-3 text-xs">
+            <p className="inline-flex items-center gap-1.5 font-semibold text-ink">
+              <CircleCheck className="size-3.5 text-success" strokeWidth={2.25} />
+              Collected {formatPercent(kpis.collectionRate)}
+            </p>
+            <p className="tabular-nums text-muted">
+              {formatPounds(kpis.collected)} of {formatPounds(kpis.revenue)}
             </p>
           </div>
+          <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-ink/6">
+            <div
+              className="h-full rounded-full bg-success transition-[width] duration-500 ease-out"
+              style={{ width: `${Math.min(kpis.collectionRate, 1) * 100}%` }}
+            />
+          </div>
+          {kpis.outstanding > 0 && (
+            <p className="mt-2.5 text-xs text-muted">
+              <span className="font-semibold tabular-nums text-ink">{formatPounds(kpis.outstanding)}</span> still to
+              collect
+            </p>
+          )}
         </div>
-      )}
+      </div>
     </ChartCard>
   )
 }

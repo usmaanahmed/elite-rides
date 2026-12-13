@@ -5,6 +5,8 @@ export const COMPANY = {
   legalName: 'Elite London Rides',
   phoneDisplay: '+44 20 3355 1345',
   phoneLink: 'tel:+442033551345',
+  // WhatsApp chat link: same number as above, digits only (no + or spaces)
+  whatsappLink: 'https://wa.me/442033551345',
   email: 'admin@elitelondonrides.co.uk',
   emailLink: 'mailto:admin@elitelondonrides.co.uk',
   // Office address (shown in the footer)

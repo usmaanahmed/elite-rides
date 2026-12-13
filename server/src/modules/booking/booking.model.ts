@@ -73,6 +73,9 @@ const bookingSchema = new Schema(
   { timestamps: true }
 );
 
+// Bookings page aur dashboard pickup ke din se dhoondte hain, yeh index un queries ko tez rakhta hai
+bookingSchema.index({ pickupDate: 1 });
+
 export const Booking = model("Booking", bookingSchema);
 
 // Booking number ke liye counter. Ek hi document ("booking") jis ka seq har booking par +1 hota hai
