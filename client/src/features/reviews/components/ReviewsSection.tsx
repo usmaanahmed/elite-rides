@@ -1,22 +1,25 @@
 import { useEffect } from 'react'
 
 // The script of the Blootrue reviews widget. It finds the widget div on the page and fills it with the reviews.
-const REVIEWS_SCRIPT_URL = 'https://api.blootrue.com/api/widgets/platform.js'
+const REVIEWS_SCRIPT_ID = 'blootrue-widget-script'
+const REVIEWS_SCRIPT_URL ='https://api.blootrue.com/api/widgets/platform.js'
 
 // "Reviews" section on the home page: shows our customer reviews using the Blootrue widget.
 // React pages do not run script tags written in JSX, so the script is added here when the section appears.
-// It is added again every time the section appears, so the widget also shows after moving between pages.
+// The script is added only once and never removed: it runs only one time per page load,
+// and after that it watches the page and fills any widget div that appears (also after moving between pages).
 export function ReviewsSection() {
   useEffect(() => {
+    const oldScript = document.getElementById(REVIEWS_SCRIPT_ID)
+    if (oldScript) {
+      return
+    }
+
     const script = document.createElement('script')
+    script.id = REVIEWS_SCRIPT_ID
     script.src = REVIEWS_SCRIPT_URL
     script.async = true
     document.body.appendChild(script)
-
-    // When the section goes away, remove the script too
-    return () => {
-      document.body.removeChild(script)
-    }
   }, [])
 
   return (
