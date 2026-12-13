@@ -31,7 +31,7 @@ export function BookingStatusProgress({ status }: BookingStatusProgressProps) {
 
   let firstStepLabel = 'Received'
   if (status === 'quote_requested') {
-    firstStepLabel = 'Quote requested'
+    firstStepLabel = 'Pending (quotation)'
   }
   const stepLabels = [firstStepLabel, 'Confirmed', 'Completed']
   const reachedStep = getReachedStep(status)

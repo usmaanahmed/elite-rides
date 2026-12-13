@@ -22,8 +22,9 @@ export function getBookingStatusText(booking: ConfirmedBooking, isCheckingPaymen
 
   if (booking.status === 'quote_requested') {
     return {
-      title: 'Your quote request has been sent',
-      message: "We'll check your request and contact you to confirm the price and your booking.",
+      title: 'Your quotation has been sent',
+      message:
+        'Your booking is not confirmed yet. We have emailed you a quotation for this journey. Please wait for our confirmation email.',
       icon: 'waiting',
     }
   }

@@ -13,7 +13,7 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
 }
 
 export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
-  quote_requested: 'Quote requested',
+  quote_requested: 'Pending (quotation)',
   pending: 'Pending',
   confirmed: 'Confirmed',
   completed: 'Completed',

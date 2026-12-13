@@ -28,8 +28,13 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#39;");
 }
 
+// true ho to yeh quotation hai (booking abhi confirm nahi hui)
+function isQuotation(booking: BookingResponse): boolean {
+  return booking.status === "quote_requested";
+}
+
 // Upar ka dark header: logo + company ka naam
-function buildHeader(companyName: string, logoCid: string): string {
+function buildHeader(companyName: string, logoCid: string, headerLabel: string): string {
   let logoCell = "";
   if (logoCid !== "") {
     logoCell =
@@ -46,7 +51,7 @@ function buildHeader(companyName: string, logoCid: string): string {
           ${logoCell}
           <td valign="middle" style="font-family:${FONT};">
             <div style="color:${BRAND_COLORS.white};font-size:17px;font-weight:700;letter-spacing:3px;text-transform:uppercase;">${escapeHtml(companyName)}</div>
-            <div style="color:${BRAND_COLORS.accentBright};font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;margin-top:6px;">Booking Confirmation</div>
+            <div style="color:${BRAND_COLORS.accentBright};font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;margin-top:6px;">${escapeHtml(headerLabel)}</div>
           </td>
         </tr>
       </table>
@@ -58,6 +63,18 @@ function buildHeader(companyName: string, logoCid: string): string {
 // "Booking confirmed" badge aur customer ko shukriya
 function buildHero(booking: BookingResponse): string {
   const pickupWhen = formatTravelDate(booking.pickupDate) + " at " + formatPickupTime(booking.pickupTime);
+
+  if (isQuotation(booking)) {
+    return `
+  <tr>
+    <td style="padding:32px 32px 8px 32px;font-family:${FONT};">
+      <span style="display:inline-block;background:${BRAND_COLORS.accentSoft};color:${BRAND_COLORS.accentInk};font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:7px 14px;border-radius:999px;">Quotation sent</span>
+      <h1 style="margin:18px 0 8px 0;color:${BRAND_COLORS.ink};font-size:24px;line-height:32px;font-weight:700;">Thank you, ${escapeHtml(booking.customer.name)}.</h1>
+      <p style="margin:0;color:${BRAND_COLORS.muted};font-size:14px;line-height:22px;">Your journey is requested for <strong style="color:${BRAND_COLORS.ink};">${escapeHtml(pickupWhen)}</strong>. Your booking is not confirmed yet. We have sent you this quotation, and our team will review it shortly. <strong style="color:${BRAND_COLORS.ink};">Please wait for our confirmation email.</strong></p>
+    </td>
+  </tr>`;
+  }
+
   return `
   <tr>
     <td style="padding:32px 32px 8px 32px;font-family:${FONT};">
@@ -208,26 +225,35 @@ export function createBookingEmailHtml(
   currency: string,
   logoCid: string
 ): string {
+  let headerLabel = "Booking Confirmation";
+  let pageTitle = "Booking confirmed - ";
+  let instructionsHtml = buildInstructions();
+  if (isQuotation(booking)) {
+    headerLabel = "Quotation";
+    pageTitle = "Your quotation - ";
+    instructionsHtml = "";
+  }
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Booking confirmed - ${escapeHtml(booking.bookingNumber)}</title>
+  <title>${pageTitle}${escapeHtml(booking.bookingNumber)}</title>
 </head>
 <body style="margin:0;padding:0;background:${BRAND_COLORS.page};">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND_COLORS.page};">
     <tr>
       <td align="center" style="padding:24px 12px;">
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:${BRAND_COLORS.white};border-radius:18px;overflow:hidden;">
-          ${buildHeader(companyName, logoCid)}
+          ${buildHeader(companyName, logoCid, headerLabel)}
           ${buildHero(booking)}
           ${buildReferenceStrip(booking)}
           ${buildSection(getJourneySection(booking))}
           ${buildSection(getVehicleSection(booking))}
           ${buildSection(getPassengerSection(booking))}
           ${buildPriceSection(booking, currency)}
-          ${buildInstructions()}
+          ${instructionsHtml}
           ${buildFooter(companyName)}
         </table>
       </td>
@@ -241,6 +267,12 @@ export function createBookingEmailHtml(
 export function createBookingEmailText(booking: BookingResponse, companyName: string, currency: string): string {
   const sections = [getJourneySection(booking), getVehicleSection(booking), getPassengerSection(booking)];
   let text = "Hello " + booking.customer.name + ",\n\nYour booking is confirmed.\n\n";
+  if (isQuotation(booking)) {
+    text =
+      "Hello " + booking.customer.name + ",\n\n" +
+      "Your booking is not confirmed yet.\n" +
+      "We have sent you this quotation. Our team will review it shortly, so please wait for our confirmation email.\n\n";
+  }
 
   for (const field of getReferenceFields(booking)) {
     text = text + field.label + ": " + field.value + "\n";
@@ -259,6 +291,11 @@ export function createBookingEmailText(booking: BookingResponse, companyName: st
   text = text + "Total booking amount: " + formatMoney(currency, booking.total) + "\n";
   text = text + "Amount paid: " + formatMoney(currency, booking.amountPaid) + "\n";
   text = text + "Balance due: " + formatMoney(currency, booking.balanceDue) + "\n";
+
+  if (isQuotation(booking)) {
+    text = text + "\nThank you for choosing " + companyName + "\n" + COMPANY_INFO.websiteText + "\n";
+    return text;
+  }
 
   text = text + "\nIMPORTANT PICKUP INSTRUCTIONS\n";
   for (const instruction of PICKUP_INSTRUCTIONS) {
