@@ -10,6 +10,7 @@ import { FleetSection } from '../../fleet/components/FleetSection'
 import { PaymentsSection } from '../../payments/components/PaymentsSection'
 import { PartnersSection } from '../../partners/components/PartnersSection'
 import { PortsSection } from '../../ports/components/PortsSection'
+import { ReviewsSection } from '../../reviews/components/ReviewsSection'
 import { StationsSection } from '../../stations/components/StationsSection'
 import { FixedPriceToursSection, ToursSection } from '../../tours/components/ToursSection'
 import { HeroSection } from '../components/HeroSection'
@@ -43,6 +44,7 @@ export function HomePage() {
         <FixedPriceToursSection />
         <EventsSection />
         <BlogsSection />
+        <ReviewsSection />
         <FaqSection />
         <PartnersSection />
         <PaymentsSection />
