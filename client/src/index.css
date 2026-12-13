@@ -56,6 +56,18 @@
   --animate-route-flow: route-flow 1.6s linear infinite;
   --animate-menu-in: menu-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-menu-progress: menu-progress 4.5s linear both;
+  --animate-marquee: marquee 40s linear infinite;
+
+  /* Partner logos slider: moves right to left. The row holds the same logos twice,
+     so moving by half of its width (-50%) loops with no visible jump. */
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
 
   /* Mega menu slider: the active dot's orange bar fills up; when it is full the next cards slide in.
      (So 4.5s = how long each set of cards stays on screen.) */

@@ -27,7 +27,7 @@ export function SiteHeader() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-16 top-0 -z-10 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.7)_0%,rgba(0,0,0,0.55)_40%,rgba(0,0,0,0.3)_70%,rgba(0,0,0,0.1)_88%,transparent_100%)]" />
 
       {/* `relative` so the mega menu box lines up with this bar */}
-      <div className="relative mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
         {/* The glass bar. The thin white inner line at the top gives it a polished glass edge. */}
         <div className="flex h-16 items-center justify-between gap-4 rounded-2xl border border-white/10 bg-night/45 pl-2 pr-2 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.07)] backdrop-blur-xl sm:h-[72px] sm:pl-3 lg:h-[76px] lg:rounded-[26px] short:h-16">
           <div className="shrink-0">

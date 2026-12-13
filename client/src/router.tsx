@@ -25,10 +25,12 @@ import { TermsPage } from './features/terms/pages/TermsPage'
 import { PrivacyPolicyPage } from './features/privacyPolicy/pages/PrivacyPolicyPage'
 import { TourBookingPage } from './features/tours/pages/TourBookingPage'
 import { TourDetailsPage } from './features/tours/pages/TourDetailsPage'
+import { RootLayout } from './shared/components/layout/RootLayout'
 import { ROUTES } from './shared/constants/routes'
 
 // Every page of the website. Unknown URLs show the home page.
-export const router = createBrowserRouter([
+// RootLayout wraps every page and scrolls to the top on each page change.
+const pages = [
   { path: ROUTES.home, element: <HomePage /> },
   { path: ROUTES.chooseVehicle, element: <ChooseVehiclePage /> },
   { path: ROUTES.bookingDetails, element: <BookingDetailsPage /> },
@@ -56,4 +58,11 @@ export const router = createBrowserRouter([
   { path: ROUTES.tourBooking, element: <TourBookingPage /> },
   { path: ROUTES.fixedPriceBooking, element: <FixedPriceBookingPage /> },
   { path: '*', element: <HomePage /> },
+]
+
+export const router = createBrowserRouter([
+  {
+    element: <RootLayout />,
+    children: pages,
+  },
 ])

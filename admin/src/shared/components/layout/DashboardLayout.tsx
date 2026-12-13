@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../../auth/AuthContext'
 import {
   footerNavigation,
@@ -39,6 +39,11 @@ export function DashboardLayout() {
 
   // Push the content right by the sidebar's width (desktop only)
   const contentOffset = isSidebarCollapsed ? 'lg:pl-[84px]' : 'lg:pl-[272px]'
+
+  // Always start at the top when moving to a new page (also on back/forward)
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [location.pathname])
 
   function closeSheet() {
     setOpenSheet('none')
@@ -116,8 +121,6 @@ export function DashboardLayout() {
         onSignOut={handleSignOut}
       />
 
-      {/* Scrolls back to the top when moving to a new page, like switching tabs in an app */}
-      <ScrollRestoration />
     </div>
   )
 }

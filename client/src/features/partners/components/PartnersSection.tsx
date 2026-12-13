@@ -1,5 +1,6 @@
 import { getFileUrl } from '../../../shared/api/apiUrl'
 import { usePublicPartners } from '../hooks/usePublicPartners'
+import type { PublicPartner } from '../types/partner'
 
 // "Partner With Us" section on the home page: a grid of partner logos with their names.
 // The partners come from the server: the ones the office manages on the admin panel's "Partners" page.
@@ -13,6 +14,16 @@ export function PartnersSection() {
   if (partnersQuery.data.length === 0) {
     return null
   }
+
+  // Repeat the partners until one set is wide enough to fill the screen (at least 8 cards),
+  // then put that set twice in a row so the slider can loop without a gap.
+  const oneSet: PublicPartner[] = []
+  while (oneSet.length < 8) {
+    for (const partner of partnersQuery.data) {
+      oneSet.push(partner)
+    }
+  }
+  const sliderPartners = [...oneSet, ...oneSet]
 
   return (
     <section
@@ -35,20 +46,22 @@ export function PartnersSection() {
           </h2>
         </div>
 
-        <ul className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {partnersQuery.data.map((partner) => (
+      </div>
+
+      {/* Auto slider: the row moves right to left and pauses when the mouse is over it */}
+      <div className="group mt-14 overflow-hidden">
+        <ul className="flex w-max animate-marquee gap-4 group-hover:[animation-play-state:paused]">
+          {sliderPartners.map((partner, index) => (
             <li
-              key={partner.id}
-              className="flex flex-col items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-6"
+              key={`${partner.id}-${index}`}
+              className="flex w-48 shrink-0 flex-col items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-6 sm:w-56"
             >
-              <div className="grid h-20 w-full place-items-center rounded-xl bg-white p-3">
-                <img
-                  src={getFileUrl(partner.logoUrl)}
-                  alt={partner.name}
-                  loading="lazy"
-                  className="max-h-full max-w-full object-contain"
-                />
-              </div>
+              <img
+                src={getFileUrl(partner.logoUrl)}
+                alt={partner.name}
+                loading="lazy"
+                className="h-20 w-full object-contain"
+              />
               <p className="text-center text-sm font-semibold text-white">{partner.name}</p>
             </li>
           ))}
