@@ -10,7 +10,9 @@ import {
   createAirportRoute as saveAirportRoute,
   deleteAirportRouteById,
   findAirportRouteById,
+  countRoutesByAirportId,
   findAllAirportRoutes,
+  findRoutesPageByAirportId,
   findLastRouteOfAirport,
   updateSortOrderById,
   findRoutesByAirportId,
@@ -19,6 +21,7 @@ import {
 } from "./airportRoute.repository.js";
 import {
   AirportRouteInput,
+  AirportRoutesPageResponse,
   AirportRouteRecord,
   AirportRouteResponse,
   AirportRouteUpdateInput,
@@ -84,6 +87,40 @@ export async function getRoutesOfAirport(airportId: string): Promise<AirportRout
   }
   const routes = await findRoutesByAirportId(airportId);
   return routes.map((route) => toAirportRouteResponse(route as unknown as AirportRouteRecord));
+}
+
+// Ek airport ki routes ka ek page (page 1 se shuru hota hai)
+export async function getRoutesPageOfAirport(
+  airportId: string,
+  pageText: unknown,
+  limitText: unknown
+): Promise<AirportRoutesPageResponse> {
+  let page = Number(pageText);
+  if (!Number.isInteger(page) || page < 1) {
+    page = 1;
+  }
+  let limit = Number(limitText);
+  if (!Number.isInteger(limit) || limit < 1) {
+    limit = 5;
+  }
+  if (limit > 50) {
+    limit = 50;
+  }
+
+  if (!isValidObjectId(airportId)) {
+    return { items: [], total: 0, page: 1, limit: limit, totalPages: 1 };
+  }
+
+  const total = await countRoutesByAirportId(airportId);
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  // Aakhri page se aage maanga ho to aakhri page do
+  if (page > totalPages) {
+    page = totalPages;
+  }
+
+  const routes = await findRoutesPageByAirportId(airportId, (page - 1) * limit, limit);
+  const items = routes.map((route) => toAirportRouteResponse(route as unknown as AirportRouteRecord));
+  return { items: items, total: total, page: page, limit: limit, totalPages: totalPages };
 }
 
 // Ek route us ki id se (na mile to 404)
@@ -180,20 +217,30 @@ export async function updateAirportRoute(
   return toAirportRouteResponse(updatedRoute as unknown as AirportRouteRecord);
 }
 
-// Ek airport ki routes ki nayi tarteeb save karo (routeIds me pehli id sab se upar)
+// Ek airport ki routes ki nayi tarteeb save karo.
+// routeIds sirf ek page ki routes ho sakti hain: wo usi jagah (slots) me nayi tarteeb se baithti hain jo pehle unke paas thi
 export async function reorderAirportRoutes(input: ReorderAirportRoutesInput): Promise<void> {
-  const routes = await getRoutesOfAirport(input.airportId);
+  const allRoutes = await getRoutesOfAirport(input.airportId);
+  const allRouteIds = allRoutes.map((route) => route.id);
 
   // Har id is airport ki apni route ki honi chahiye
+  const slots: number[] = [];
   for (const routeId of input.routeIds) {
-    const belongsToAirport = routes.some((route) => route.id === routeId);
-    if (!belongsToAirport) {
+    const slot = allRouteIds.indexOf(routeId);
+    if (slot === -1) {
       throw new AppError("One of the routes does not belong to this airport. Reload the page and try again.", 400);
     }
+    slots.push(slot);
   }
 
-  for (let index = 0; index < input.routeIds.length; index++) {
-    await updateSortOrderById(input.routeIds[index], index);
+  // Slots chhote se bade, phir nayi tarteeb ki ids un me rakho
+  slots.sort((first, second) => first - second);
+  for (let index = 0; index < slots.length; index++) {
+    allRouteIds[slots[index]] = input.routeIds[index];
+  }
+
+  for (let position = 0; position < allRouteIds.length; position++) {
+    await updateSortOrderById(allRouteIds[position], position);
   }
 }
 

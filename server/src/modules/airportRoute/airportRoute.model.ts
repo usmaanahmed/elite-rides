@@ -27,4 +27,7 @@ const airportRouteSchema = new Schema(
   { timestamps: true }
 );
 
+// Airport ki routes tarteeb se (page by page) jaldi nikalne ke liye
+airportRouteSchema.index({ airportId: 1, sortOrder: 1, name: 1 });
+
 export const AirportRoute = model("AirportRoute", airportRouteSchema);

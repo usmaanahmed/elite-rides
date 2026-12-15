@@ -3,7 +3,7 @@ import { Request, Response } from "express";
 import {
   createAirportRoute,
   deleteAirportRoute,
-  getAllAirportRoutes,
+  getRoutesPageOfAirport,
   reorderAirportRoutes,
   updateAirportRoute,
 } from "./airportRoute.service.js";
@@ -19,10 +19,11 @@ function getUploadedFileNames(req: Request): string[] {
   return fileNames;
 }
 
-// GET /api/airport-routes
+// GET /api/airport-routes?airportId=...&page=1&limit=5 (ek airport ki routes ka ek page)
 export async function getAirportRoutes(req: Request, res: Response) {
-  const routes = await getAllAirportRoutes();
-  res.json(routes);
+  const airportId = String(req.query.airportId ?? "");
+  const routesPage = await getRoutesPageOfAirport(airportId, req.query.page, req.query.limit);
+  res.json(routesPage);
 }
 
 // POST /api/airport-routes (form data + images)

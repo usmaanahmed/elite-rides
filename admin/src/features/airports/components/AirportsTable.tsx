@@ -6,8 +6,6 @@ import { AirportCard } from './AirportCard'
 
 type AirportsTableProps = {
   airports: Airport[]
-  // The routes of every airport (each card picks its own)
-  routes: AirportRoute[]
   vehicles: Vehicle[]
   // Dragging only works when the whole list is shown (not when a filter hides some airports)
   canDrag: boolean
@@ -18,14 +16,13 @@ type AirportsTableProps = {
   onAddRoute: (airport: Airport) => void
   onEditRoute: (route: AirportRoute) => void
   onDeleteRoute: (route: AirportRoute) => void
-  onReorderRoutes: (airportId: string, routeIds: string[]) => void
+  onReorderRoutes: (airportId: string, routeIds: string[], page: number) => void
 }
 
 // All airports as cards, in the order the admin chose. Drag a card by its handle to change the order.
 // The website shows the airports (and their routes) in this same order.
 export function AirportsTable({
   airports,
-  routes,
   vehicles,
   canDrag,
   onEdit,
@@ -85,10 +82,6 @@ export function AirportsTable({
     onReorder(newIds)
   }
 
-  function getRoutesOfAirport(airportId: string): AirportRoute[] {
-    return routes.filter((route) => route.airportId === airportId)
-  }
-
   if (airports.length === 0) {
     return (
       <div className="rounded-2xl border border-line bg-surface px-5 py-12 text-center text-muted">
@@ -123,7 +116,6 @@ export function AirportsTable({
         >
           <AirportCard
             airport={airport}
-            routes={getRoutesOfAirport(airport.id)}
             vehicles={vehicles}
             canDrag={canDrag}
             isDragged={airport.id === draggedId}

@@ -6,11 +6,7 @@ import { Alert } from '../../../shared/components/feedback/Alert'
 import { ConfirmDeleteModal } from '../../../shared/components/modals/ConfirmDeleteModal'
 import { PageHeader } from '../../../shared/components/PageHeader'
 import { AirportRouteModal } from '../../airportRoutes/components/AirportRouteModal'
-import {
-  useAirportRoutes,
-  useDeleteAirportRoute,
-  useReorderAirportRoutes,
-} from '../../airportRoutes/hooks/useAirportRoutes'
+import { useDeleteAirportRoute, useReorderAirportRoutes } from '../../airportRoutes/hooks/useAirportRoutes'
 import type { AirportRoute } from '../../airportRoutes/types/airportRoute'
 import { useVehicles } from '../../vehicles/hooks/useVehicles'
 import { AirportFilters } from '../components/AirportFilters'
@@ -27,8 +23,6 @@ export function AirportsPage() {
   const airportsQuery = useAirports()
   const deleteMutation = useDeleteAirport()
   const reorderMutation = useReorderAirports()
-  // The routes of all airports (shown inside each airport card)
-  const routesQuery = useAirportRoutes()
   // The vehicles (their photo and name are shown next to the route prices)
   const vehiclesQuery = useVehicles()
   const deleteRouteMutation = useDeleteAirportRoute()
@@ -138,7 +132,7 @@ export function AirportsPage() {
 
   // Works out what the main part of the page should show
   function renderAirports() {
-    if (airportsQuery.isPending || routesQuery.isPending) {
+    if (airportsQuery.isPending) {
       return <div className="mt-8 h-48 animate-pulse rounded-2xl bg-surface-muted" />
     }
 
@@ -147,17 +141,6 @@ export function AirportsPage() {
         <div className="mt-8 space-y-3">
           <Alert variant="error" title="Airports could not be loaded" description={airportsQuery.error.message} />
           <Button variant="secondary" onClick={() => airportsQuery.refetch()} isLoading={airportsQuery.isFetching}>
-            Try again
-          </Button>
-        </div>
-      )
-    }
-
-    if (routesQuery.isError) {
-      return (
-        <div className="mt-8 space-y-3">
-          <Alert variant="error" title="Routes could not be loaded" description={routesQuery.error.message} />
-          <Button variant="secondary" onClick={() => routesQuery.refetch()} isLoading={routesQuery.isFetching}>
             Try again
           </Button>
         </div>
@@ -207,7 +190,6 @@ export function AirportsPage() {
         <div className="mt-4">
           <AirportsTable
             airports={filteredAirports}
-            routes={routesQuery.data}
             vehicles={vehiclesQuery.data ?? []}
             canDrag={!isFilterActive}
             onEdit={openEditModal}
@@ -216,7 +198,7 @@ export function AirportsPage() {
             onAddRoute={openAddRouteModal}
             onEditRoute={openEditRouteModal}
             onDeleteRoute={openDeleteRouteDialog}
-            onReorderRoutes={(airportId, routeIds) => reorderRoutesMutation.mutate({ airportId, routeIds })}
+            onReorderRoutes={(airportId, routeIds, page) => reorderRoutesMutation.mutate({ airportId, routeIds, page })}
           />
         </div>
       </>

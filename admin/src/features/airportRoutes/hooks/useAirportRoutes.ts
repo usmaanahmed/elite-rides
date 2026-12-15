@@ -1,22 +1,25 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   addAirportRoute,
   deleteAirportRoute,
   editAirportRoute,
-  getAirportRoutes,
+  getAirportRoutesPage,
   reorderAirportRoutes,
 } from '../api/airportRoutesApi'
-import type { AirportRoute, NewAirportRoute } from '../types/airportRoute'
-import { sortRoutesOfAirport } from '../utils/sortRoutesOfAirport'
+import type { AirportRoutesPage, NewAirportRoute } from '../types/airportRoute'
 
 // The name React Query uses to store the routes in its cache
 export const AIRPORT_ROUTES_QUERY_KEY = ['airport-routes']
 
-// Loads the routes. Gives back the list plus loading / error info.
-export function useAirportRoutes() {
+// How many routes each page of an airport shows
+export const ROUTES_PER_PAGE = 5
+
+// Loads one page of an airport's routes. While the next page loads, the old page stays on screen.
+export function useAirportRoutesPage(airportId: string, page: number) {
   return useQuery({
-    queryKey: AIRPORT_ROUTES_QUERY_KEY,
-    queryFn: getAirportRoutes,
+    queryKey: [...AIRPORT_ROUTES_QUERY_KEY, airportId, page],
+    queryFn: () => getAirportRoutesPage(airportId, page, ROUTES_PER_PAGE),
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -50,19 +53,27 @@ export function useDeleteAirportRoute() {
   })
 }
 
-// Saves a new order for one airport's routes.
-// The list on screen is changed straight away, so the row doesn't jump back while the server saves.
+// Saves a new order for the routes on one page of an airport.
+// The page on screen is changed straight away, so the row doesn't jump back while the server saves.
 export function useReorderAirportRoutes() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ airportId, routeIds }: { airportId: string; routeIds: string[] }) =>
+    mutationFn: ({ airportId, routeIds }: { airportId: string; routeIds: string[]; page: number }) =>
       reorderAirportRoutes(airportId, routeIds),
-    onMutate: ({ airportId, routeIds }) => {
-      const oldRoutes = queryClient.getQueryData<AirportRoute[]>(AIRPORT_ROUTES_QUERY_KEY)
-      if (oldRoutes) {
-        queryClient.setQueryData(AIRPORT_ROUTES_QUERY_KEY, sortRoutesOfAirport(oldRoutes, airportId, routeIds))
+    onMutate: ({ airportId, routeIds, page }) => {
+      const queryKey = [...AIRPORT_ROUTES_QUERY_KEY, airportId, page]
+      const oldPage = queryClient.getQueryData<AirportRoutesPage>(queryKey)
+      if (!oldPage) return
+
+      const newItems = []
+      for (const routeId of routeIds) {
+        const route = oldPage.items.find((item) => item.id === routeId)
+        if (route) {
+          newItems.push(route)
+        }
       }
+      queryClient.setQueryData(queryKey, { ...oldPage, items: newItems })
     },
     // Success or failure, reload from the server so the screen shows what is really saved
     onSettled: () => queryClient.invalidateQueries({ queryKey: AIRPORT_ROUTES_QUERY_KEY }),

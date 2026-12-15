@@ -16,6 +16,15 @@ export interface AirportRouteInput {
   prices: AirportRoutePrice[];
 }
 
+// Ek airport ki routes ka ek page, e.g. { items: [...5 routes], total: 15, page: 1, limit: 5, totalPages: 3 }
+export interface AirportRoutesPageResponse {
+  items: AirportRouteResponse[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
 // Routes ki nayi tarteeb (drag and drop ke baad)
 export interface ReorderAirportRoutesInput {
   airportId: string;

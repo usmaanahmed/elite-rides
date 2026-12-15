@@ -1,76 +1,54 @@
-import {
-  ExternalLink,
-  GripVertical,
-  ImageOff,
-  MapPin,
-  SquarePen,
-  TriangleAlert,
-  Trash2,
-} from "lucide-react";
-import { useState } from "react";
-import { IconButton } from "../../../shared/components/buttons/IconButton";
-import type { AirportRoute } from "../../airportRoutes/types/airportRoute";
-import type { Vehicle } from "../../vehicles/types/vehicle";
-import { moveRoute } from "../../airportRoutes/utils/moveRoute";
+import { ExternalLink, GripVertical, ImageOff, MapPin, SquarePen, TriangleAlert, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { IconButton } from '../../../shared/components/buttons/IconButton'
+import type { AirportRoute } from '../../airportRoutes/types/airportRoute'
+import type { Vehicle } from '../../vehicles/types/vehicle'
+import { moveRoute } from '../../airportRoutes/utils/moveRoute'
 
 type AirportRouteListProps = {
-  airportId: string;
+  airportId: string
   // The routes of this airport, in the order they are shown
-  routes: AirportRoute[];
+  routes: AirportRoute[]
   // All vehicles (used to show the name, photo and price of the vehicles priced on a route)
-  vehicles: Vehicle[];
+  vehicles: Vehicle[]
   // false = the rows can't be dragged (for example while a filter is active)
-  canDrag: boolean;
+  canDrag: boolean
   // Called with the route ids in their new order after a drop
-  onReorder: (airportId: string, routeIds: string[]) => void;
-  onEdit: (route: AirportRoute) => void;
-  onDelete: (route: AirportRoute) => void;
-};
+  onReorder: (airportId: string, routeIds: string[]) => void
+  onEdit: (route: AirportRoute) => void
+  onDelete: (route: AirportRoute) => void
+}
 
 // A link that opens the address in Google Maps (no API key needed)
 function getGoogleMapsLink(address: string): string {
-  return (
-    "https://www.google.com/maps/search/?api=1&query=" +
-    encodeURIComponent(address)
-  );
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address)
 }
 
 // Shows e.g. "£60.00"
 function formatPrice(price: number): string {
-  return "£" + price.toFixed(2);
+  return '£' + price.toFixed(2)
 }
 
 type PricedVehicle = {
-  vehicle: Vehicle;
-  price: number;
-};
+  vehicle: Vehicle
+  price: number
+}
 
 // The vehicles that have a price on this route, in the same order as the vehicles list
-function getPricedVehicles(
-  route: AirportRoute,
-  vehicles: Vehicle[],
-): PricedVehicle[] {
-  const pricedVehicles: PricedVehicle[] = [];
+function getPricedVehicles(route: AirportRoute, vehicles: Vehicle[]): PricedVehicle[] {
+  const pricedVehicles: PricedVehicle[] = []
   for (const vehicle of vehicles) {
-    const savedPrice = route.prices.find(
-      (item) => item.vehicleId === vehicle.id,
-    );
+    const savedPrice = route.prices.find((item) => item.vehicleId === vehicle.id)
     if (savedPrice) {
-      pricedVehicles.push({ vehicle: vehicle, price: savedPrice.price });
+      pricedVehicles.push({ vehicle: vehicle, price: savedPrice.price })
     }
   }
-  return pricedVehicles;
+  return pricedVehicles
 }
 
 // A small strip of the priced vehicles (photo, name and price), or a warning when there are none
-function RoutePrices({
-  route,
-  vehicles,
-}: {
-  route: AirportRoute;
-  vehicles: Vehicle[];
-}) {
-  const pricedVehicles = getPricedVehicles(route, vehicles);
+function RoutePrices({ route, vehicles }: { route: AirportRoute; vehicles: Vehicle[] }) {
+  const pricedVehicles = getPricedVehicles(route, vehicles)
 
   if (pricedVehicles.length === 0) {
     return (
@@ -78,40 +56,28 @@ function RoutePrices({
         <TriangleAlert className="size-3.5" strokeWidth={2} />
         No priced vehicle
       </span>
-    );
+    )
   }
 
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-2">
       {pricedVehicles.map((item) => (
-        <li
-          key={item.vehicle.id}
-          className="flex items-center gap-2.5 rounded-xl bg-surface-muted/70 px-2.5 py-1.5"
-        >
+        <li key={item.vehicle.id} className="flex items-center gap-2.5 rounded-xl bg-surface-muted/70 px-2.5 py-1.5">
           {item.vehicle.imageUrl ? (
-            <img
-              src={item.vehicle.imageUrl}
-              alt={item.vehicle.name}
-              className="h-7 w-11 shrink-0 object-contain"
-            />
+            <img loading="lazy" decoding="async" src={item.vehicle.imageUrl} alt={item.vehicle.name} className="h-7 w-11 shrink-0 object-contain" />
           ) : (
             <span className="h-7 w-11 shrink-0" />
           )}
           <span className="min-w-0 leading-tight">
-            <span
-              className="block truncate text-xs text-muted"
-              title={item.vehicle.name}
-            >
+            <span className="block truncate text-xs text-muted" title={item.vehicle.name}>
               {item.vehicle.name}
             </span>
-            <span className="block text-sm font-semibold tabular-nums text-ink">
-              {formatPrice(item.price)}
-            </span>
+            <span className="block text-sm font-semibold tabular-nums text-ink">{formatPrice(item.price)}</span>
           </span>
         </li>
       ))}
     </ul>
-  );
+  )
 }
 
 // The first image of a route (or a placeholder when it has none)
@@ -121,7 +87,7 @@ function RouteImage({ route }: { route: AirportRoute }) {
       <span className="grid h-14 w-20 shrink-0 place-items-center rounded-xl border border-line bg-surface-muted text-muted">
         <ImageOff className="size-4" strokeWidth={1.75} />
       </span>
-    );
+    )
   }
 
   return (
@@ -137,7 +103,7 @@ function RouteImage({ route }: { route: AirportRoute }) {
         </span>
       )}
     </div>
-  );
+  )
 }
 
 // The routes of one airport as a list of rows. Drag a row by its handle to change the order.
@@ -151,72 +117,62 @@ export function AirportRouteList({
   onDelete,
 }: AirportRouteListProps) {
   // The id of the route being dragged, and the id of the route it is currently over
-  const [draggedRouteId, setDraggedRouteId] = useState<string | null>(null);
-  const [dragOverRouteId, setDragOverRouteId] = useState<string | null>(null);
+  const [draggedRouteId, setDraggedRouteId] = useState<string | null>(null)
+  const [dragOverRouteId, setDragOverRouteId] = useState<string | null>(null)
 
-  function handleDragStart(
-    event: React.DragEvent<HTMLElement>,
-    routeId: string,
-  ) {
+  function handleDragStart(event: React.DragEvent<HTMLElement>, routeId: string) {
     // Firefox needs some data set, otherwise the drag does not start
-    event.dataTransfer.setData("text/plain", routeId);
-    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData('text/plain', routeId)
+    event.dataTransfer.effectAllowed = 'move'
     // Show the whole row as the drag picture (not just the small handle)
-    const row = event.currentTarget.closest("li");
+    const row = event.currentTarget.closest('li')
     if (row) {
-      event.dataTransfer.setDragImage(row, 20, 20);
+      event.dataTransfer.setDragImage(row, 20, 20)
     }
     // Stop the airport card from thinking an airport is being dragged
-    event.stopPropagation();
-    setDraggedRouteId(routeId);
+    event.stopPropagation()
+    setDraggedRouteId(routeId)
   }
 
-  function handleDragOver(
-    event: React.DragEvent<HTMLElement>,
-    routeId: string,
-  ) {
-    if (draggedRouteId === null) return;
+  function handleDragOver(event: React.DragEvent<HTMLElement>, routeId: string) {
+    if (draggedRouteId === null) return
     // Without this the browser does not allow dropping here
-    event.preventDefault();
-    event.stopPropagation();
-    setDragOverRouteId(routeId);
+    event.preventDefault()
+    event.stopPropagation()
+    setDragOverRouteId(routeId)
   }
 
   function resetDrag() {
-    setDraggedRouteId(null);
-    setDragOverRouteId(null);
+    setDraggedRouteId(null)
+    setDragOverRouteId(null)
   }
 
-  function handleDrop(
-    event: React.DragEvent<HTMLElement>,
-    targetRouteId: string,
-  ) {
-    if (draggedRouteId === null) return;
-    event.preventDefault();
-    event.stopPropagation();
+  function handleDrop(event: React.DragEvent<HTMLElement>, targetRouteId: string) {
+    if (draggedRouteId === null) return
+    event.preventDefault()
+    event.stopPropagation()
 
-    const fromIndex = routes.findIndex((route) => route.id === draggedRouteId);
-    const toIndex = routes.findIndex((route) => route.id === targetRouteId);
+    const fromIndex = routes.findIndex((route) => route.id === draggedRouteId)
+    const toIndex = routes.findIndex((route) => route.id === targetRouteId)
     if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex) {
-      resetDrag();
-      return;
+      resetDrag()
+      return
     }
 
-    const newRoutes = moveRoute(routes, fromIndex, toIndex);
-    const newRouteIds = newRoutes.map((route) => route.id);
-    resetDrag();
-    onReorder(airportId, newRouteIds);
+    const newRoutes = moveRoute(routes, fromIndex, toIndex)
+    const newRouteIds = newRoutes.map((route) => route.id)
+    resetDrag()
+    onReorder(airportId, newRouteIds)
   }
 
   return (
     <ul className="space-y-2">
       {routes.map((route) => {
-        let rowClassName =
-          "border-line bg-surface hover:border-accent/40 hover:shadow-sm";
+        let rowClassName = 'border-line bg-surface hover:border-accent/40 hover:shadow-sm'
         if (route.id === draggedRouteId) {
-          rowClassName = "border-line bg-surface opacity-40";
+          rowClassName = 'border-line bg-surface opacity-40'
         } else if (route.id === dragOverRouteId) {
-          rowClassName = "border-accent bg-accent/10";
+          rowClassName = 'border-accent bg-accent/10'
         }
 
         return (
@@ -231,13 +187,9 @@ export function AirportRouteList({
                 draggable={canDrag}
                 onDragStart={(event) => handleDragStart(event, route.id)}
                 onDragEnd={resetDrag}
-                title={
-                  canDrag ? "Drag to reorder" : "Clear the filters to reorder"
-                }
+                title={canDrag ? 'Drag to reorder' : 'Clear the filters to reorder'}
                 className={`grid size-8 shrink-0 place-items-center rounded-lg ${
-                  canDrag
-                    ? "cursor-grab text-muted hover:bg-nav-hover active:cursor-grabbing"
-                    : "text-muted/30"
+                  canDrag ? 'cursor-grab text-muted hover:bg-nav-hover active:cursor-grabbing' : 'text-muted/30'
                 }`}
               >
                 <GripVertical className="size-5" strokeWidth={1.75} />
@@ -247,11 +199,7 @@ export function AirportRouteList({
 
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold text-ink">{route.name}</p>
-                {route.description && (
-                  <p className="line-clamp-1 text-sm text-muted">
-                    {route.description}
-                  </p>
-                )}
+                {route.description && <p className="line-clamp-1 text-sm text-muted">{route.description}</p>}
                 <a
                   href={getGoogleMapsLink(route.address)}
                   target="_blank"
@@ -267,16 +215,8 @@ export function AirportRouteList({
               </div>
 
               <div className="flex shrink-0 items-center">
-                <IconButton
-                  icon={SquarePen}
-                  label={`Edit ${route.name}`}
-                  onClick={() => onEdit(route)}
-                />
-                <IconButton
-                  icon={Trash2}
-                  label={`Delete ${route.name}`}
-                  onClick={() => onDelete(route)}
-                />
+                <IconButton icon={SquarePen} label={`Edit ${route.name}`} onClick={() => onEdit(route)} />
+                <IconButton icon={Trash2} label={`Delete ${route.name}`} onClick={() => onDelete(route)} />
               </div>
             </div>
 
@@ -285,8 +225,8 @@ export function AirportRouteList({
               <RoutePrices route={route} vehicles={vehicles} />
             </div>
           </li>
-        );
+        )
       })}
     </ul>
-  );
+  )
 }

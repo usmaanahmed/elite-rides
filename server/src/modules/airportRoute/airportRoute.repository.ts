@@ -14,6 +14,16 @@ export function findRoutesByAirportId(airportId: string) {
   return AirportRoute.find({ airportId: airportId }).sort({ sortOrder: 1, name: 1 }).lean();
 }
 
+// Ek airport ki routes ka ek page (skip = kitni routes chhodni hain, limit = kitni leni hain)
+export function findRoutesPageByAirportId(airportId: string, skip: number, limit: number) {
+  return AirportRoute.find({ airportId: airportId }).sort({ sortOrder: 1, name: 1 }).skip(skip).limit(limit).lean();
+}
+
+// Ek airport ki kul routes
+export function countRoutesByAirportId(airportId: string) {
+  return AirportRoute.countDocuments({ airportId: airportId });
+}
+
 export function findAirportRouteById(id: string) {
   return AirportRoute.findById(id).lean();
 }

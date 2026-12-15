@@ -1,15 +1,15 @@
 import { ChevronDown, GripVertical, ImageOff, MapPin, Plane, Plus, SquarePen, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { IconButton } from '../../../shared/components/buttons/IconButton'
+import { ROUTES_PER_PAGE, useAirportRoutesPage } from '../../airportRoutes/hooks/useAirportRoutes'
 import type { AirportRoute } from '../../airportRoutes/types/airportRoute'
 import type { Vehicle } from '../../vehicles/types/vehicle'
 import type { Airport } from '../types/airport'
 import { AirportRouteList } from './AirportRouteList'
+import { AirportRoutesPagination } from './AirportRoutesPagination'
 
 type AirportCardProps = {
   airport: Airport
-  // The routes of this airport, in the order they are shown
-  routes: AirportRoute[]
   vehicles: Vehicle[]
   canDrag: boolean
   // True while this card is being dragged / while another card is dragged over it
@@ -23,7 +23,8 @@ type AirportCardProps = {
   onAddRoute: (airport: Airport) => void
   onEditRoute: (route: AirportRoute) => void
   onDeleteRoute: (route: AirportRoute) => void
-  onReorderRoutes: (airportId: string, routeIds: string[]) => void
+  // Called with the route ids of the page in their new order, and the page number
+  onReorderRoutes: (airportId: string, routeIds: string[], page: number) => void
 }
 
 // The airport photo (or a placeholder when it has none)
@@ -38,7 +39,11 @@ function AirportImage({ airport }: { airport: Airport }) {
 
   return (
     <div className="relative size-14 shrink-0">
-      <img src={airport.images[0].url} alt={airport.name} className="size-14 rounded-xl border border-line object-cover" />
+      <img
+        src={airport.images[0].url}
+        alt={airport.name}
+        className="size-14 rounded-xl border border-line object-cover"
+      />
       {airport.images.length > 1 && (
         <span className="absolute -bottom-1 -right-1 rounded-full bg-ink px-1.5 text-[10px] font-semibold text-white">
           +{airport.images.length - 1}
@@ -51,7 +56,6 @@ function AirportImage({ airport }: { airport: Airport }) {
 // One airport as a card: its details on top and its routes inside. The routes can be hidden with the arrow.
 export function AirportCard({
   airport,
-  routes,
   vehicles,
   canDrag,
   isDragged,
@@ -66,6 +70,11 @@ export function AirportCard({
   onReorderRoutes,
 }: AirportCardProps) {
   const [isOpen, setIsOpen] = useState(true)
+  // Only one page of routes (ROUTES_PER_PAGE) is loaded from the server at a time
+  const [page, setPage] = useState(1)
+  const routesQuery = useAirportRoutesPage(airport.id, page)
+  const routes = routesQuery.data?.items ?? []
+  const totalRoutes = routesQuery.data?.total ?? 0
 
   let cardClassName = 'border-line'
   if (isDragged) {
@@ -74,9 +83,67 @@ export function AirportCard({
     cardClassName = 'border-accent ring-4 ring-accent/10'
   }
 
-  let routeCountText = `${routes.length} routes`
-  if (routes.length === 1) {
+  let routeCountText = `${totalRoutes} routes`
+  if (totalRoutes === 1) {
     routeCountText = '1 route'
+  }
+
+  // Works out what the routes part of the card should show
+  function renderRoutes() {
+    if (routesQuery.isPending) {
+      return <div className="h-24 animate-pulse rounded-2xl bg-surface-muted" />
+    }
+
+    if (routesQuery.isError) {
+      return (
+        <p className="text-sm text-muted">
+          Routes could not be loaded.{' '}
+          <button
+            type="button"
+            onClick={() => routesQuery.refetch()}
+            className="font-medium text-accent-ink hover:underline"
+          >
+            Try again
+          </button>
+        </p>
+      )
+    }
+
+    if (totalRoutes === 0) {
+      return (
+        <button
+          type="button"
+          onClick={() => onAddRoute(airport)}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-line py-6 text-sm text-muted transition-colors hover:border-accent hover:text-accent-ink"
+        >
+          <Plus className="size-4" strokeWidth={2} />
+          No routes yet. Add the first route
+        </button>
+      )
+    }
+
+    return (
+      <>
+        <AirportRouteList
+          airportId={airport.id}
+          routes={routes}
+          vehicles={vehicles}
+          canDrag={canDrag}
+          onReorder={(airportId, routeIds) => onReorderRoutes(airportId, routeIds, page)}
+          onEdit={onEditRoute}
+          onDelete={onDeleteRoute}
+        />
+        <AirportRoutesPagination
+          // The server sends the last page when the asked page no longer exists (for example after deleting its last route)
+          page={routesQuery.data.page}
+          totalPages={routesQuery.data.totalPages}
+          total={totalRoutes}
+          pageSize={ROUTES_PER_PAGE}
+          isLoading={routesQuery.isFetching}
+          onPageChange={setPage}
+        />
+      </>
+    )
   }
 
   return (
@@ -140,30 +207,7 @@ export function AirportCard({
         </div>
       </header>
 
-      {isOpen && (
-        <div className="border-t border-line bg-surface-muted/40 p-4">
-          {routes.length === 0 ? (
-            <button
-              type="button"
-              onClick={() => onAddRoute(airport)}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-line py-6 text-sm text-muted transition-colors hover:border-accent hover:text-accent-ink"
-            >
-              <Plus className="size-4" strokeWidth={2} />
-              No routes yet. Add the first route
-            </button>
-          ) : (
-            <AirportRouteList
-              airportId={airport.id}
-              routes={routes}
-              vehicles={vehicles}
-              canDrag={canDrag}
-              onReorder={onReorderRoutes}
-              onEdit={onEditRoute}
-              onDelete={onDeleteRoute}
-            />
-          )}
-        </div>
-      )}
+      {isOpen && <div className="border-t border-line bg-surface-muted/40 p-4">{renderRoutes()}</div>}
     </section>
   )
 }

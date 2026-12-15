@@ -25,6 +25,16 @@ export type AirportRoute = {
   images: AirportImage[]
 }
 
+// One page of an airport's routes, as sent by the server
+export type AirportRoutesPage = {
+  items: AirportRoute[]
+  // How many routes the airport has in total
+  total: number
+  page: number
+  limit: number
+  totalPages: number
+}
+
 // A route ready to be sent to the server
 export type NewAirportRoute = {
   airportId: string
