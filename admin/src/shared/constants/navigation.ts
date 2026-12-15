@@ -49,7 +49,6 @@ export const mainNavigation: NavSection[] = [
     title: 'Addresses',
     items: [
       { path: ROUTES.airports, label: 'Airports', icon: Plane },
-      { path: ROUTES.airportRoutes, label: 'Airport Routes', icon: Route },
       { path: ROUTES.stations, label: 'Stations', icon: TrainFront },
       { path: ROUTES.stationRoutes, label: 'Station Routes', icon: Route },
       { path: ROUTES.ports, label: 'Ports', icon: Ship },
@@ -124,7 +123,6 @@ export const mobileTabs: MobileTab[] = [
 export const quickActions: QuickAction[] = [
   { path: ROUTES.newBooking, label: 'New booking', hint: 'Bookings', icon: CalendarPlus },
   { path: ROUTES.airports, label: 'Airport', hint: 'Addresses', icon: Plane },
-  { path: ROUTES.airportRoutes, label: 'Airport route', hint: 'Addresses', icon: Route },
   { path: ROUTES.stations, label: 'Station', hint: 'Addresses', icon: TrainFront },
   { path: ROUTES.stationRoutes, label: 'Station route', hint: 'Addresses', icon: Route },
   { path: ROUTES.ports, label: 'Port', hint: 'Addresses', icon: Ship },

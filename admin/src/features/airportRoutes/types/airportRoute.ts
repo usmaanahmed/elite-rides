@@ -51,11 +51,3 @@ export type AirportRouteFormValues = {
   // Newly picked images that are not uploaded yet
   newImages: File[]
 }
-
-// The values in the filter bar above the table
-export type AirportRouteFilterValues = {
-  // "" means all airports
-  airportId: string
-  name: string
-  address: string
-}

@@ -4,6 +4,7 @@ import {
   createAirportRoute,
   deleteAirportRoute,
   getAllAirportRoutes,
+  reorderAirportRoutes,
   updateAirportRoute,
 } from "./airportRoute.service.js";
 
@@ -40,4 +41,10 @@ export async function editAirportRoute(req: Request<{ id: string }>, res: Respon
 export async function removeAirportRoute(req: Request<{ id: string }>, res: Response) {
   await deleteAirportRoute(req.params.id);
   res.json({ message: "Route deleted" });
+}
+
+// PUT /api/airport-routes/reorder (ek airport ki routes ki nayi tarteeb)
+export async function reorderRoutes(req: Request, res: Response) {
+  await reorderAirportRoutes(req.body);
+  res.json({ message: "Routes reordered" });
 }

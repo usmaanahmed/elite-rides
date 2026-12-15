@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 import { LoginPage } from './features/auth/pages/LoginPage'
 import { DashboardLayout } from './shared/components/layout/DashboardLayout'
 import { ProtectedRoute } from './shared/components/routing/ProtectedRoute'
@@ -25,7 +25,8 @@ export const router = createBrowserRouter([
           { path: ROUTES.newBooking, lazy: () => import('./features/bookings/pages/NewBookingPage').then((module) => ({ Component: module.NewBookingPage })) },
           { path: ROUTES.websiteTraffic, lazy: () => import('./features/analytics/pages/WebsiteTrafficPage').then((module) => ({ Component: module.WebsiteTrafficPage })) },
           { path: ROUTES.airports, lazy: () => import('./features/airports/pages/AirportsPage').then((module) => ({ Component: module.AirportsPage })) },
-          { path: ROUTES.airportRoutes, lazy: () => import('./features/airportRoutes/pages/AirportRoutesPage').then((module) => ({ Component: module.AirportRoutesPage })) },
+          // The old Airport Routes page is now part of the Airports page
+          { path: '/airport-routes', element: <Navigate to={ROUTES.airports} replace /> },
           { path: ROUTES.stations, lazy: () => import('./features/stations/pages/StationsPage').then((module) => ({ Component: module.StationsPage })) },
           { path: ROUTES.stationRoutes, lazy: () => import('./features/stationRoutes/pages/StationRoutesPage').then((module) => ({ Component: module.StationRoutesPage })) },
           { path: ROUTES.ports, lazy: () => import('./features/ports/pages/PortsPage').then((module) => ({ Component: module.PortsPage })) },

@@ -16,6 +16,12 @@ export interface AirportRouteInput {
   prices: AirportRoutePrice[];
 }
 
+// Routes ki nayi tarteeb (drag and drop ke baad)
+export interface ReorderAirportRoutesInput {
+  airportId: string;
+  routeIds: string[];
+}
+
 // Edit form me purani images me se jo hatani hain, un ke file names
 export interface AirportRouteUpdateInput extends AirportRouteInput {
   removedImages: string[];
@@ -31,6 +37,8 @@ export interface AirportRouteRecord {
   // Purani routes me images nahi hoti
   imageFileNames?: string[];
   prices: AirportRoutePrice[];
+  // Purani routes me nahi hota
+  sortOrder?: number;
 }
 
 // Ek image jaisi frontend ko bheji jaati hai

@@ -21,6 +21,8 @@ const airportRouteSchema = new Schema(
     imageFileNames: { type: [String], default: [] },
     // Har vehicle ki is route par price (jis vehicle ki price nahi, wo is route par offer nahi hoti)
     prices: { type: [routePriceSchema], default: [] },
+    // Airport ke andar route ki jagah (chhota number pehle dikhta hai). Admin drag karke badalta hai
+    sortOrder: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

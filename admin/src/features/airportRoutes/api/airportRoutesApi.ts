@@ -49,3 +49,13 @@ export async function deleteAirportRoute(routeId: string): Promise<void> {
   const response = await apiFetch(`/airport-routes/${routeId}`, { method: 'DELETE' })
   await readJsonResponse(response)
 }
+
+// Saves the new order of one airport's routes (the first id is shown first)
+export async function reorderAirportRoutes(airportId: string, routeIds: string[]): Promise<void> {
+  const response = await apiFetch('/airport-routes/reorder', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ airportId, routeIds }),
+  })
+  await readJsonResponse(response)
+}

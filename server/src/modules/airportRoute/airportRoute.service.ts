@@ -11,6 +11,8 @@ import {
   deleteAirportRouteById,
   findAirportRouteById,
   findAllAirportRoutes,
+  findLastRouteOfAirport,
+  updateSortOrderById,
   findRoutesByAirportId,
   deleteRoutesByAirportId,
   updateAirportRouteById,
@@ -20,6 +22,7 @@ import {
   AirportRouteRecord,
   AirportRouteResponse,
   AirportRouteUpdateInput,
+  ReorderAirportRoutesInput,
 } from "./airportRoute.types.js";
 
 // Database wali route ko frontend ke format me badalta hai
@@ -104,7 +107,13 @@ export async function createAirportRoute(
 ): Promise<AirportRouteResponse> {
   try {
     await checkRouteInput(input);
-    const route = await saveAirportRoute({ ...input, imageFileNames: newImageFileNames });
+    // Nayi route airport ki routes me sab se aakhir me aati hai
+    const lastRoute = await findLastRouteOfAirport(input.airportId);
+    let sortOrder = 0;
+    if (lastRoute) {
+      sortOrder = (lastRoute.sortOrder ?? 0) + 1;
+    }
+    const route = await saveAirportRoute({ ...input, imageFileNames: newImageFileNames, sortOrder: sortOrder });
     return toAirportRouteResponse(route.toObject() as unknown as AirportRouteRecord);
   } catch (error) {
     // Route save nahi hui to upload ho chuki images disk par bekaar na padi rahein
@@ -169,6 +178,23 @@ export async function updateAirportRoute(
 
   await deleteImageFiles(removedFileNames);
   return toAirportRouteResponse(updatedRoute as unknown as AirportRouteRecord);
+}
+
+// Ek airport ki routes ki nayi tarteeb save karo (routeIds me pehli id sab se upar)
+export async function reorderAirportRoutes(input: ReorderAirportRoutesInput): Promise<void> {
+  const routes = await getRoutesOfAirport(input.airportId);
+
+  // Har id is airport ki apni route ki honi chahiye
+  for (const routeId of input.routeIds) {
+    const belongsToAirport = routes.some((route) => route.id === routeId);
+    if (!belongsToAirport) {
+      throw new AppError("One of the routes does not belong to this airport. Reload the page and try again.", 400);
+    }
+  }
+
+  for (let index = 0; index < input.routeIds.length; index++) {
+    await updateSortOrderById(input.routeIds[index], index);
+  }
 }
 
 // Route aur us ki saari images delete karo

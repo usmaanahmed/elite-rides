@@ -7,7 +7,6 @@ export const ROUTES = {
   websiteTraffic: '/website-traffic',
   newBooking: '/bookings/new',
   airports: '/airports',
-  airportRoutes: '/airport-routes',
   stations: '/stations',
   stationRoutes: '/station-routes',
   ports: '/ports',

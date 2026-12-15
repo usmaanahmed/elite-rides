@@ -33,3 +33,9 @@ export const updateAirportRouteSchema = z.object({
   ...routeFields,
   removedImages: z.array(z.string()).default([]),
 });
+
+// Ek airport ki routes ki nayi tarteeb: route ids ki list (pehli id sab se upar)
+export const reorderAirportRoutesSchema = z.object({
+  airportId: z.string().trim().min(1, "Choose an airport"),
+  routeIds: z.array(z.string().trim().min(1)).min(1, "No routes to reorder"),
+});

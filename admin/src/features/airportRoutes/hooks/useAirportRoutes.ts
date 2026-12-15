@@ -1,6 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { addAirportRoute, deleteAirportRoute, editAirportRoute, getAirportRoutes } from '../api/airportRoutesApi'
-import type { NewAirportRoute } from '../types/airportRoute'
+import {
+  addAirportRoute,
+  deleteAirportRoute,
+  editAirportRoute,
+  getAirportRoutes,
+  reorderAirportRoutes,
+} from '../api/airportRoutesApi'
+import type { AirportRoute, NewAirportRoute } from '../types/airportRoute'
+import { sortRoutesOfAirport } from '../utils/sortRoutesOfAirport'
 
 // The name React Query uses to store the routes in its cache
 export const AIRPORT_ROUTES_QUERY_KEY = ['airport-routes']
@@ -40,5 +47,24 @@ export function useDeleteAirportRoute() {
   return useMutation({
     mutationFn: deleteAirportRoute,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: AIRPORT_ROUTES_QUERY_KEY }),
+  })
+}
+
+// Saves a new order for one airport's routes.
+// The list on screen is changed straight away, so the row doesn't jump back while the server saves.
+export function useReorderAirportRoutes() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ airportId, routeIds }: { airportId: string; routeIds: string[] }) =>
+      reorderAirportRoutes(airportId, routeIds),
+    onMutate: ({ airportId, routeIds }) => {
+      const oldRoutes = queryClient.getQueryData<AirportRoute[]>(AIRPORT_ROUTES_QUERY_KEY)
+      if (oldRoutes) {
+        queryClient.setQueryData(AIRPORT_ROUTES_QUERY_KEY, sortRoutesOfAirport(oldRoutes, airportId, routeIds))
+      }
+    },
+    // Success or failure, reload from the server so the screen shows what is really saved
+    onSettled: () => queryClient.invalidateQueries({ queryKey: AIRPORT_ROUTES_QUERY_KEY }),
   })
 }
