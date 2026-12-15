@@ -1,15 +1,16 @@
 import { formatReviewAge } from '../utils/formatReviewAge'
-import type { PublicReview } from '../types/review'
-import { GoogleLogo } from './GoogleLogo'
+import type { PublicReview, ReviewPlatform } from '../types/review'
+import { PlatformLogo } from './PlatformLogo'
 import { ReviewStars } from './ReviewStars'
 
 type ReviewCardProps = {
   review: PublicReview
+  platform: ReviewPlatform
 }
 
-// One premium review card of the slider: stars with the Google logo, the review text,
+// One premium review card of the slider: stars with the platform logo, the review text,
 // and the reviewer (photo, name, date) at the bottom.
-export function ReviewCard({ review }: ReviewCardProps) {
+export function ReviewCard({ review, platform }: ReviewCardProps) {
   const firstLetter = review.fullName.charAt(0).toUpperCase()
 
   return (
@@ -27,7 +28,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
 
       <div className="relative flex items-center justify-between">
         <ReviewStars rating={review.rating} sizeClass="h-5 w-5" />
-        <GoogleLogo sizeClass="h-6 w-6" />
+        <PlatformLogo platform={platform} sizeClass="h-6 w-6" />
       </div>
 
       <p className="relative mt-6 line-clamp-6 text-base leading-relaxed text-white/85">{review.text}</p>

@@ -28,11 +28,14 @@ export const router = createBrowserRouter([
           // The old Airport Routes page is now part of the Airports page
           { path: '/airport-routes', element: <Navigate to={ROUTES.airports} replace /> },
           { path: ROUTES.stations, lazy: () => import('./features/stations/pages/StationsPage').then((module) => ({ Component: module.StationsPage })) },
-          { path: ROUTES.stationRoutes, lazy: () => import('./features/stationRoutes/pages/StationRoutesPage').then((module) => ({ Component: module.StationRoutesPage })) },
+          // The old Station Routes page is now part of the Stations page
+          { path: '/station-routes', element: <Navigate to={ROUTES.stations} replace /> },
           { path: ROUTES.ports, lazy: () => import('./features/ports/pages/PortsPage').then((module) => ({ Component: module.PortsPage })) },
-          { path: ROUTES.portRoutes, lazy: () => import('./features/portRoutes/pages/PortRoutesPage').then((module) => ({ Component: module.PortRoutesPage })) },
+          // The old Port Routes page is now part of the Ports page
+          { path: '/port-routes', element: <Navigate to={ROUTES.ports} replace /> },
           { path: ROUTES.cities, lazy: () => import('./features/cities/pages/CitiesPage').then((module) => ({ Component: module.CitiesPage })) },
-          { path: ROUTES.cityRoutes, lazy: () => import('./features/cityRoutes/pages/CityRoutesPage').then((module) => ({ Component: module.CityRoutesPage })) },
+          // The old City Routes page is now part of the Cities page
+          { path: '/city-routes', element: <Navigate to={ROUTES.cities} replace /> },
           { path: ROUTES.dropdownAddresses, lazy: () => import('./features/addresses/pages/DropdownAddressesPage').then((module) => ({ Component: module.DropdownAddressesPage })) },
           { path: ROUTES.banAddresses, lazy: () => import('./features/addresses/pages/BanAddressesPage').then((module) => ({ Component: module.BanAddressesPage })) },
           { path: ROUTES.congestionAddresses, lazy: () => import('./features/addresses/pages/CongestionAddressesPage').then((module) => ({ Component: module.CongestionAddressesPage })) },

@@ -3,7 +3,8 @@ import { Request, Response } from "express";
 import {
   createStationRoute,
   deleteStationRoute,
-  getAllStationRoutes,
+  getRoutesPageOfStation,
+  reorderStationRoutes,
   updateStationRoute,
 } from "./stationRoute.service.js";
 
@@ -18,10 +19,11 @@ function getUploadedFileNames(req: Request): string[] {
   return fileNames;
 }
 
-// GET /api/station-routes
+// GET /api/station-routes?stationId=...&page=1&limit=5 (ek station ki routes ka ek page)
 export async function getStationRoutes(req: Request, res: Response) {
-  const routes = await getAllStationRoutes();
-  res.json(routes);
+  const stationId = String(req.query.stationId ?? "");
+  const routesPage = await getRoutesPageOfStation(stationId, req.query.page, req.query.limit);
+  res.json(routesPage);
 }
 
 // POST /api/station-routes (form data + images)
@@ -40,4 +42,10 @@ export async function editStationRoute(req: Request<{ id: string }>, res: Respon
 export async function removeStationRoute(req: Request<{ id: string }>, res: Response) {
   await deleteStationRoute(req.params.id);
   res.json({ message: "Route deleted" });
+}
+
+// PUT /api/station-routes/reorder (ek station ki routes ki nayi tarteeb)
+export async function reorderRoutes(req: Request, res: Response) {
+  await reorderStationRoutes(req.body);
+  res.json({ message: "Routes reordered" });
 }

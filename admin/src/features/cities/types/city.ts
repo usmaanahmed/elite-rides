@@ -6,7 +6,7 @@ export type CityImage = {
   url: string
 }
 
-// A city as saved on the server (its routes and prices live on the City Routes page)
+// A city as saved on the server (its routes and prices are shown inside the city card)
 export type City = {
   id: string
   name: string

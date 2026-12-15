@@ -1,13 +1,20 @@
 import { usePublicReviews } from '../hooks/usePublicReviews'
-import type { PublicReview } from '../types/review'
+import type { PublicReview, ReviewPlatform } from '../types/review'
+import { getReviewPlatformInfo } from '../utils/reviewPlatforms'
 import { ReviewsRow } from './ReviewsRow'
 import { ReviewsSummary } from './ReviewsSummary'
 
-// "Reviews" section on the home page: two auto sliders of customer review cards.
+type ReviewsSectionProps = {
+  platform: ReviewPlatform
+}
+
+// "Reviews" section on the home page for one platform (Google, Tripadvisor or Trustpilot):
+// two auto sliders of customer review cards.
 // The rows move in opposite directions in a loop and stop while the mouse is over them.
 // The section stays hidden while loading, on error and when there are no reviews, so the page has no empty gap.
-export function ReviewsSection() {
-  const reviewsQuery = usePublicReviews()
+export function ReviewsSection({ platform }: ReviewsSectionProps) {
+  const platformInfo = getReviewPlatformInfo(platform)
+  const reviewsQuery = usePublicReviews(platform)
 
   if (reviewsQuery.isPending || reviewsQuery.isError) {
     return null
@@ -29,8 +36,8 @@ export function ReviewsSection() {
 
   return (
     <section
-      id="reviews"
-      aria-labelledby="reviews-heading"
+      id={platformInfo.sectionId}
+      aria-labelledby={`${platformInfo.sectionId}-heading`}
       className="relative isolate overflow-hidden border-t border-white/10 py-24 sm:py-28 lg:py-32"
     >
       {/* Soft orange glow behind the section */}
@@ -40,16 +47,17 @@ export function ReviewsSection() {
         <div className="flex flex-col items-center text-center">
           <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-accent-bright">
             <span className="h-px w-8 bg-accent" />
-            Reviews
+            {platformInfo.name} reviews
             <span className="h-px w-8 bg-accent" />
           </p>
           <h2
-            id="reviews-heading"
+            id={`${platformInfo.sectionId}-heading`}
             className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-white sm:text-5xl lg:text-6xl"
           >
-            What our customers say.
+            {platformInfo.heading}
           </h2>
           <ReviewsSummary
+            platform={platform}
             averageRating={reviewsQuery.data.averageRating}
             totalReviews={reviewsQuery.data.platformReviewCount}
             reviewUrl={reviewsQuery.data.reviewUrl}
@@ -59,8 +67,8 @@ export function ReviewsSection() {
 
       {/* Two sliders: the top row moves right to left, the bottom row left to right. Both pause on hover. */}
       <div className="mt-14 flex flex-col gap-3">
-        <ReviewsRow reviews={reviewsWithText} moveRight={false} loopSeconds={70} />
-        <ReviewsRow reviews={reversedReviews} moveRight={true} loopSeconds={85} />
+        <ReviewsRow reviews={reviewsWithText} platform={platform} moveRight={false} loopSeconds={110} />
+        <ReviewsRow reviews={reversedReviews} platform={platform} moveRight={true} loopSeconds={130} />
       </div>
     </section>
   )

@@ -16,6 +16,21 @@ export interface PortRouteInput {
   prices: PortRoutePrice[];
 }
 
+// Ek port ki routes ka ek page, e.g. { items: [...5 routes], total: 15, page: 1, limit: 5, totalPages: 3 }
+export interface PortRoutesPageResponse {
+  items: PortRouteResponse[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+// Routes ki nayi tarteeb (drag and drop ke baad)
+export interface ReorderPortRoutesInput {
+  portId: string;
+  routeIds: string[];
+}
+
 // Edit form me purani images me se jo hatani hain, un ke file names
 export interface PortRouteUpdateInput extends PortRouteInput {
   removedImages: string[];
@@ -31,6 +46,8 @@ export interface PortRouteRecord {
   // Purani routes me images nahi hoti
   imageFileNames?: string[];
   prices: PortRoutePrice[];
+  // Purani routes me nahi hota
+  sortOrder?: number;
 }
 
 // Ek image jaisi frontend ko bheji jaati hai

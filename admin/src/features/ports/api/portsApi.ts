@@ -45,3 +45,13 @@ export async function deletePort(portId: string): Promise<void> {
   const response = await apiFetch(`/ports/${portId}`, { method: 'DELETE' })
   await readJsonResponse(response)
 }
+
+// Saves the new order of the ports (the first id is shown first on the website)
+export async function reorderPorts(portIds: string[]): Promise<void> {
+  const response = await apiFetch('/ports/reorder', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ portIds: portIds }),
+  })
+  await readJsonResponse(response)
+}

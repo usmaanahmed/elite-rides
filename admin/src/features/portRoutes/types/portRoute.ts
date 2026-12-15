@@ -25,6 +25,16 @@ export type PortRoute = {
   images: PortImage[]
 }
 
+// One page of a port's routes, as sent by the server
+export type PortRoutesPage = {
+  items: PortRoute[]
+  // How many routes the port has in total
+  total: number
+  page: number
+  limit: number
+  totalPages: number
+}
+
 // A route ready to be sent to the server
 export type NewPortRoute = {
   portId: string
@@ -50,12 +60,4 @@ export type PortRouteFormValues = {
   existingImages: PortImage[]
   // Newly picked images that are not uploaded yet
   newImages: File[]
-}
-
-// The values in the filter bar above the table
-export type PortRouteFilterValues = {
-  // "" means all ports
-  portId: string
-  name: string
-  address: string
 }

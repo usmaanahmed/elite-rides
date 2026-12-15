@@ -33,3 +33,9 @@ export const updateStationRouteSchema = z.object({
   ...routeFields,
   removedImages: z.array(z.string()).default([]),
 });
+
+// Ek station ki routes ki nayi tarteeb: route ids ki list (pehli id sab se upar)
+export const reorderStationRoutesSchema = z.object({
+  stationId: z.string().trim().min(1, "Choose a station"),
+  routeIds: z.array(z.string().trim().min(1)).min(1, "No routes to reorder"),
+});

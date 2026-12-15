@@ -10,6 +10,8 @@ import {
   deleteCityById,
   findAllCities,
   findCityById,
+  findHighestSortOrder,
+  saveCityOrder,
   updateCityById,
 } from "./city.repository.js";
 import { CityInput, CityRecord, CityResponse, CityUpdateInput } from "./city.types.js";
@@ -41,6 +43,22 @@ export async function getAllCities(): Promise<CityResponse[]> {
   return cities.map((city) => toCityResponse(city as unknown as CityRecord));
 }
 
+// Admin ke drag karne ke baad nayi tarteeb save karo. List me saari cities honi chahiye
+export async function reorderCities(cityIds: string[]): Promise<void> {
+  const cities = await findAllCities();
+  if (cityIds.length !== cities.length) {
+    throw new AppError("The city list is out of date. Please refresh the page and try again.", 400);
+  }
+
+  for (const city of cities) {
+    if (!cityIds.includes(city._id.toString())) {
+      throw new AppError("The city list is out of date. Please refresh the page and try again.", 400);
+    }
+  }
+
+  await saveCityOrder(cityIds);
+}
+
 // Ek city us ki id se (na mile to 404)
 export async function getCityById(id: string): Promise<CityResponse> {
   if (!isValidObjectId(id)) {
@@ -58,7 +76,9 @@ export async function getCityById(id: string): Promise<CityResponse> {
 // Nayi city banao. newImageFileNames wo images hain jo multer ne save kar di hain
 export async function createCity(input: CityInput, newImageFileNames: string[]): Promise<CityResponse> {
   try {
-    const city = await saveCity({ ...input, imageFileNames: newImageFileNames });
+    // Nayi city list me sab se aakhir me aati hai
+    const highestSortOrder = await findHighestSortOrder();
+    const city = await saveCity({ ...input, imageFileNames: newImageFileNames, sortOrder: highestSortOrder + 1 });
     return toCityResponse(city.toObject() as unknown as CityRecord);
   } catch (error) {
     // City save nahi hui to upload ho chuki images disk par bekaar na padi rahein

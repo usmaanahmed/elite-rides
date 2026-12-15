@@ -1,6 +1,6 @@
 // Station ke requests lo, service se kaam karwao, response bhejo
 import { Request, Response } from "express";
-import { createStation, deleteStation, getAllStations, updateStation } from "./station.service.js";
+import { createStation, deleteStation, getAllStations, reorderStations, updateStation } from "./station.service.js";
 
 // Multer ki save ki hui files ke sirf naam nikalta hai
 function getUploadedFileNames(req: Request): string[] {
@@ -17,6 +17,12 @@ function getUploadedFileNames(req: Request): string[] {
 export async function getStations(req: Request, res: Response) {
   const stations = await getAllStations();
   res.json(stations);
+}
+
+// PUT /api/stations/reorder (drag karke nayi tarteeb)
+export async function changeStationOrder(req: Request, res: Response) {
+  await reorderStations(req.body.stationIds);
+  res.json({ message: "Station order saved" });
 }
 
 // POST /api/stations (form data + images)

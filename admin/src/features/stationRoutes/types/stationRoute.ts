@@ -25,6 +25,16 @@ export type StationRoute = {
   images: StationImage[]
 }
 
+// One page of a station's routes, as sent by the server
+export type StationRoutesPage = {
+  items: StationRoute[]
+  // How many routes the station has in total
+  total: number
+  page: number
+  limit: number
+  totalPages: number
+}
+
 // A route ready to be sent to the server
 export type NewStationRoute = {
   stationId: string
@@ -50,12 +60,4 @@ export type StationRouteFormValues = {
   existingImages: StationImage[]
   // Newly picked images that are not uploaded yet
   newImages: File[]
-}
-
-// The values in the filter bar above the table
-export type StationRouteFilterValues = {
-  // "" means all stations
-  stationId: string
-  name: string
-  address: string
 }

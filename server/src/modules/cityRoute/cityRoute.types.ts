@@ -16,6 +16,21 @@ export interface CityRouteInput {
   prices: CityRoutePrice[];
 }
 
+// Ek city ki routes ka ek page, e.g. { items: [...5 routes], total: 15, page: 1, limit: 5, totalPages: 3 }
+export interface CityRoutesPageResponse {
+  items: CityRouteResponse[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+// Routes ki nayi tarteeb (drag and drop ke baad)
+export interface ReorderCityRoutesInput {
+  cityId: string;
+  routeIds: string[];
+}
+
 // Edit form me purani images me se jo hatani hain, un ke file names
 export interface CityRouteUpdateInput extends CityRouteInput {
   removedImages: string[];
@@ -30,6 +45,8 @@ export interface CityRouteRecord {
   // Purani routes me images nahi hoti
   imageFileNames?: string[];
   prices: CityRoutePrice[];
+  // Purani routes me nahi hota
+  sortOrder?: number;
 }
 
 // Ek image jaisi frontend ko bheji jaati hai

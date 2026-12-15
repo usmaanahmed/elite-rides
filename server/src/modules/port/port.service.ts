@@ -10,6 +10,8 @@ import {
   deletePortById,
   findPortById,
   findAllPorts,
+  findHighestSortOrder,
+  savePortOrder,
   updatePortById,
 } from "./port.repository.js";
 import { PortInput, PortRecord, PortResponse, PortUpdateInput } from "./port.types.js";
@@ -41,6 +43,22 @@ export async function getAllPorts(): Promise<PortResponse[]> {
   return ports.map((port) => toPortResponse(port as unknown as PortRecord));
 }
 
+// Admin ke drag karne ke baad nayi tarteeb save karo. List me saari ports honi chahiye
+export async function reorderPorts(portIds: string[]): Promise<void> {
+  const ports = await findAllPorts();
+  if (portIds.length !== ports.length) {
+    throw new AppError("The port list is out of date. Please refresh the page and try again.", 400);
+  }
+
+  for (const port of ports) {
+    if (!portIds.includes(port._id.toString())) {
+      throw new AppError("The port list is out of date. Please refresh the page and try again.", 400);
+    }
+  }
+
+  await savePortOrder(portIds);
+}
+
 // Ek port us ki id se (na mile to 404)
 export async function getPortById(id: string): Promise<PortResponse> {
   if (!isValidObjectId(id)) {
@@ -58,7 +76,9 @@ export async function getPortById(id: string): Promise<PortResponse> {
 // Nayi port banao. newImageFileNames wo images hain jo multer ne save kar di hain
 export async function createPort(input: PortInput, newImageFileNames: string[]): Promise<PortResponse> {
   try {
-    const port = await savePort({ ...input, imageFileNames: newImageFileNames });
+    // Nayi port list me sab se aakhir me aati hai
+    const highestSortOrder = await findHighestSortOrder();
+    const port = await savePort({ ...input, imageFileNames: newImageFileNames, sortOrder: highestSortOrder + 1 });
     return toPortResponse(port.toObject() as unknown as PortRecord);
   } catch (error) {
     // Port save nahi hui to upload ho chuki images disk par bekaar na padi rahein

@@ -9,6 +9,11 @@ const cityFields = {
 
 export const createCitySchema = z.object(cityFields);
 
+// Drag karke nayi tarteeb: cities ki ids, pehli id sab se upar
+export const reorderCitiesSchema = z.object({
+  cityIds: z.array(z.string()).min(1, "Send the city ids in the new order"),
+});
+
 // Edit me purani images ke file names bhi aa sakte hain jo hatani hain ("removedImages[]" field)
 export const updateCitySchema = z.object({
   ...cityFields,

@@ -24,6 +24,16 @@ export type CityRoute = {
   images: CityImage[]
 }
 
+// One page of a city's routes, as sent by the server
+export type CityRoutesPage = {
+  items: CityRoute[]
+  // How many routes the city has in total
+  total: number
+  page: number
+  limit: number
+  totalPages: number
+}
+
 // A route ready to be sent to the server
 export type NewCityRoute = {
   cityId: string
@@ -47,12 +57,4 @@ export type CityRouteFormValues = {
   existingImages: CityImage[]
   // Newly picked images that are not uploaded yet
   newImages: File[]
-}
-
-// The values in the filter bar above the table
-export type CityRouteFilterValues = {
-  // "" means all cities
-  cityId: string
-  name: string
-  address: string
 }

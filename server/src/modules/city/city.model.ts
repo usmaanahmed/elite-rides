@@ -8,6 +8,8 @@ const citySchema = new Schema(
     address: { type: String, required: true, trim: true },
     description: { type: String, default: "", trim: true },
     imageFileNames: { type: [String], default: [] },
+    // Admin panel me drag karke jo tarteeb lagayi jaye (chhota number pehle dikhta hai)
+    sortOrder: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

@@ -3,7 +3,8 @@ import { Request, Response } from "express";
 import {
   createPortRoute,
   deletePortRoute,
-  getAllPortRoutes,
+  getRoutesPageOfPort,
+  reorderPortRoutes,
   updatePortRoute,
 } from "./portRoute.service.js";
 
@@ -18,10 +19,11 @@ function getUploadedFileNames(req: Request): string[] {
   return fileNames;
 }
 
-// GET /api/port-routes
+// GET /api/port-routes?portId=...&page=1&limit=5 (ek port ki routes ka ek page)
 export async function getPortRoutes(req: Request, res: Response) {
-  const routes = await getAllPortRoutes();
-  res.json(routes);
+  const portId = String(req.query.portId ?? "");
+  const routesPage = await getRoutesPageOfPort(portId, req.query.page, req.query.limit);
+  res.json(routesPage);
 }
 
 // POST /api/port-routes (form data + images)
@@ -40,4 +42,10 @@ export async function editPortRoute(req: Request<{ id: string }>, res: Response)
 export async function removePortRoute(req: Request<{ id: string }>, res: Response) {
   await deletePortRoute(req.params.id);
   res.json({ message: "Route deleted" });
+}
+
+// PUT /api/port-routes/reorder (ek port ki routes ki nayi tarteeb)
+export async function reorderRoutes(req: Request, res: Response) {
+  await reorderPortRoutes(req.body);
+  res.json({ message: "Routes reordered" });
 }

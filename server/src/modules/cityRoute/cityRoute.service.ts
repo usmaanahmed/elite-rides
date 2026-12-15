@@ -8,14 +8,25 @@ import { getCityById } from "../city/city.service.js";
 import { getAllVehicles } from "../vehicle/vehicle.service.js";
 import {
   createCityRoute as saveCityRoute,
+  countRoutesByCityId,
   deleteCityRouteById,
   deleteRoutesByCityId,
   findAllCityRoutes,
   findCityRouteById,
+  findLastRouteOfCity,
   findRoutesByCityId,
+  findRoutesPageByCityId,
   updateCityRouteById,
+  updateSortOrderById,
 } from "./cityRoute.repository.js";
-import { CityRouteInput, CityRouteRecord, CityRouteResponse, CityRouteUpdateInput } from "./cityRoute.types.js";
+import {
+  CityRouteInput,
+  CityRouteRecord,
+  CityRouteResponse,
+  CityRoutesPageResponse,
+  CityRouteUpdateInput,
+  ReorderCityRoutesInput,
+} from "./cityRoute.types.js";
 
 // Database wali route ko frontend ke format me badalta hai
 function toCityRouteResponse(route: CityRouteRecord): CityRouteResponse {
@@ -68,6 +79,49 @@ export async function getAllCityRoutes(): Promise<CityRouteResponse[]> {
   return routes.map((route) => toCityRouteResponse(route as unknown as CityRouteRecord));
 }
 
+// Ek city ki saari routes (admin ki tarteeb me)
+export async function getRoutesOfCity(cityId: string): Promise<CityRouteResponse[]> {
+  if (!isValidObjectId(cityId)) {
+    return [];
+  }
+  const routes = await findRoutesByCityId(cityId);
+  return routes.map((route) => toCityRouteResponse(route as unknown as CityRouteRecord));
+}
+
+// Ek city ki routes ka ek page (page 1 se shuru hota hai)
+export async function getRoutesPageOfCity(
+  cityId: string,
+  pageText: unknown,
+  limitText: unknown
+): Promise<CityRoutesPageResponse> {
+  let page = Number(pageText);
+  if (!Number.isInteger(page) || page < 1) {
+    page = 1;
+  }
+  let limit = Number(limitText);
+  if (!Number.isInteger(limit) || limit < 1) {
+    limit = 5;
+  }
+  if (limit > 50) {
+    limit = 50;
+  }
+
+  if (!isValidObjectId(cityId)) {
+    return { items: [], total: 0, page: 1, limit: limit, totalPages: 1 };
+  }
+
+  const total = await countRoutesByCityId(cityId);
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  // Aakhri page se aage maanga ho to aakhri page do
+  if (page > totalPages) {
+    page = totalPages;
+  }
+
+  const routes = await findRoutesPageByCityId(cityId, (page - 1) * limit, limit);
+  const items = routes.map((route) => toCityRouteResponse(route as unknown as CityRouteRecord));
+  return { items: items, total: total, page: page, limit: limit, totalPages: totalPages };
+}
+
 // Ek route us ki id se (na mile to 404)
 export async function getCityRouteById(id: string): Promise<CityRouteResponse> {
   if (!isValidObjectId(id)) {
@@ -89,7 +143,13 @@ export async function createCityRoute(
 ): Promise<CityRouteResponse> {
   try {
     await checkRouteInput(input);
-    const route = await saveCityRoute({ ...input, imageFileNames: newImageFileNames });
+    // Nayi route city ki routes me sab se aakhir me aati hai
+    const lastRoute = await findLastRouteOfCity(input.cityId);
+    let sortOrder = 0;
+    if (lastRoute) {
+      sortOrder = (lastRoute.sortOrder ?? 0) + 1;
+    }
+    const route = await saveCityRoute({ ...input, imageFileNames: newImageFileNames, sortOrder: sortOrder });
     return toCityRouteResponse(route.toObject() as unknown as CityRouteRecord);
   } catch (error) {
     // Route save nahi hui to upload ho chuki images disk par bekaar na padi rahein
@@ -153,6 +213,33 @@ export async function updateCityRoute(
 
   await deleteImageFiles(removedFileNames);
   return toCityRouteResponse(updatedRoute as unknown as CityRouteRecord);
+}
+
+// Ek city ki routes ki nayi tarteeb save karo.
+// routeIds sirf ek page ki routes ho sakti hain: wo usi jagah (slots) me nayi tarteeb se baithti hain jo pehle unke paas thi
+export async function reorderCityRoutes(input: ReorderCityRoutesInput): Promise<void> {
+  const allRoutes = await getRoutesOfCity(input.cityId);
+  const allRouteIds = allRoutes.map((route) => route.id);
+
+  // Har id is city ki apni route ki honi chahiye
+  const slots: number[] = [];
+  for (const routeId of input.routeIds) {
+    const slot = allRouteIds.indexOf(routeId);
+    if (slot === -1) {
+      throw new AppError("One of the routes does not belong to this city. Reload the page and try again.", 400);
+    }
+    slots.push(slot);
+  }
+
+  // Slots chhote se bade, phir nayi tarteeb ki ids un me rakho
+  slots.sort((first, second) => first - second);
+  for (let index = 0; index < slots.length; index++) {
+    allRouteIds[slots[index]] = input.routeIds[index];
+  }
+
+  for (let position = 0; position < allRouteIds.length; position++) {
+    await updateSortOrderById(allRouteIds[position], position);
+  }
 }
 
 // Route aur us ki saari images delete karo

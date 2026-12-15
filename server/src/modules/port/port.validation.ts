@@ -9,6 +9,11 @@ const portFields = {
 
 export const createPortSchema = z.object(portFields);
 
+// Drag karke nayi tarteeb: ports ki ids, pehli id sab se upar
+export const reorderPortsSchema = z.object({
+  portIds: z.array(z.string()).min(1, "Send the port ids in the new order"),
+});
+
 // Edit me purani images ke file names bhi aa sakte hain jo hatani hain ("removedImages[]" field)
 export const updatePortSchema = z.object({
   ...portFields,

@@ -10,6 +10,8 @@ import {
   deleteStationById,
   findStationById,
   findAllStations,
+  findHighestSortOrder,
+  saveStationOrder,
   updateStationById,
 } from "./station.repository.js";
 import { StationInput, StationRecord, StationResponse, StationUpdateInput } from "./station.types.js";
@@ -41,6 +43,22 @@ export async function getAllStations(): Promise<StationResponse[]> {
   return stations.map((station) => toStationResponse(station as unknown as StationRecord));
 }
 
+// Admin ke drag karne ke baad nayi tarteeb save karo. List me saari stations honi chahiye
+export async function reorderStations(stationIds: string[]): Promise<void> {
+  const stations = await findAllStations();
+  if (stationIds.length !== stations.length) {
+    throw new AppError("The station list is out of date. Please refresh the page and try again.", 400);
+  }
+
+  for (const station of stations) {
+    if (!stationIds.includes(station._id.toString())) {
+      throw new AppError("The station list is out of date. Please refresh the page and try again.", 400);
+    }
+  }
+
+  await saveStationOrder(stationIds);
+}
+
 // Ek station us ki id se (na mile to 404)
 export async function getStationById(id: string): Promise<StationResponse> {
   if (!isValidObjectId(id)) {
@@ -58,7 +76,9 @@ export async function getStationById(id: string): Promise<StationResponse> {
 // Nayi station banao. newImageFileNames wo images hain jo multer ne save kar di hain
 export async function createStation(input: StationInput, newImageFileNames: string[]): Promise<StationResponse> {
   try {
-    const station = await saveStation({ ...input, imageFileNames: newImageFileNames });
+    // Nayi station list me sab se aakhir me aati hai
+    const highestSortOrder = await findHighestSortOrder();
+    const station = await saveStation({ ...input, imageFileNames: newImageFileNames, sortOrder: highestSortOrder + 1 });
     return toStationResponse(station.toObject() as unknown as StationRecord);
   } catch (error) {
     // Station save nahi hui to upload ho chuki images disk par bekaar na padi rahein

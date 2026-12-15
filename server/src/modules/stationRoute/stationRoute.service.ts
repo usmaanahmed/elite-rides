@@ -10,16 +10,22 @@ import {
   createStationRoute as saveStationRoute,
   deleteStationRouteById,
   findStationRouteById,
+  countRoutesByStationId,
   findAllStationRoutes,
+  findRoutesPageByStationId,
+  findLastRouteOfStation,
+  updateSortOrderById,
   findRoutesByStationId,
   deleteRoutesByStationId,
   updateStationRouteById,
 } from "./stationRoute.repository.js";
 import {
   StationRouteInput,
+  StationRoutesPageResponse,
   StationRouteRecord,
   StationRouteResponse,
   StationRouteUpdateInput,
+  ReorderStationRoutesInput,
 } from "./stationRoute.types.js";
 
 // Database wali route ko frontend ke format me badalta hai
@@ -83,6 +89,40 @@ export async function getRoutesOfStation(stationId: string): Promise<StationRout
   return routes.map((route) => toStationRouteResponse(route as unknown as StationRouteRecord));
 }
 
+// Ek station ki routes ka ek page (page 1 se shuru hota hai)
+export async function getRoutesPageOfStation(
+  stationId: string,
+  pageText: unknown,
+  limitText: unknown
+): Promise<StationRoutesPageResponse> {
+  let page = Number(pageText);
+  if (!Number.isInteger(page) || page < 1) {
+    page = 1;
+  }
+  let limit = Number(limitText);
+  if (!Number.isInteger(limit) || limit < 1) {
+    limit = 5;
+  }
+  if (limit > 50) {
+    limit = 50;
+  }
+
+  if (!isValidObjectId(stationId)) {
+    return { items: [], total: 0, page: 1, limit: limit, totalPages: 1 };
+  }
+
+  const total = await countRoutesByStationId(stationId);
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  // Aakhri page se aage maanga ho to aakhri page do
+  if (page > totalPages) {
+    page = totalPages;
+  }
+
+  const routes = await findRoutesPageByStationId(stationId, (page - 1) * limit, limit);
+  const items = routes.map((route) => toStationRouteResponse(route as unknown as StationRouteRecord));
+  return { items: items, total: total, page: page, limit: limit, totalPages: totalPages };
+}
+
 // Ek route us ki id se (na mile to 404)
 export async function getStationRouteById(id: string): Promise<StationRouteResponse> {
   if (!isValidObjectId(id)) {
@@ -104,7 +144,13 @@ export async function createStationRoute(
 ): Promise<StationRouteResponse> {
   try {
     await checkRouteInput(input);
-    const route = await saveStationRoute({ ...input, imageFileNames: newImageFileNames });
+    // Nayi route station ki routes me sab se aakhir me aati hai
+    const lastRoute = await findLastRouteOfStation(input.stationId);
+    let sortOrder = 0;
+    if (lastRoute) {
+      sortOrder = (lastRoute.sortOrder ?? 0) + 1;
+    }
+    const route = await saveStationRoute({ ...input, imageFileNames: newImageFileNames, sortOrder: sortOrder });
     return toStationRouteResponse(route.toObject() as unknown as StationRouteRecord);
   } catch (error) {
     // Route save nahi hui to upload ho chuki images disk par bekaar na padi rahein
@@ -169,6 +215,33 @@ export async function updateStationRoute(
 
   await deleteImageFiles(removedFileNames);
   return toStationRouteResponse(updatedRoute as unknown as StationRouteRecord);
+}
+
+// Ek station ki routes ki nayi tarteeb save karo.
+// routeIds sirf ek page ki routes ho sakti hain: wo usi jagah (slots) me nayi tarteeb se baithti hain jo pehle unke paas thi
+export async function reorderStationRoutes(input: ReorderStationRoutesInput): Promise<void> {
+  const allRoutes = await getRoutesOfStation(input.stationId);
+  const allRouteIds = allRoutes.map((route) => route.id);
+
+  // Har id is station ki apni route ki honi chahiye
+  const slots: number[] = [];
+  for (const routeId of input.routeIds) {
+    const slot = allRouteIds.indexOf(routeId);
+    if (slot === -1) {
+      throw new AppError("One of the routes does not belong to this station. Reload the page and try again.", 400);
+    }
+    slots.push(slot);
+  }
+
+  // Slots chhote se bade, phir nayi tarteeb ki ids un me rakho
+  slots.sort((first, second) => first - second);
+  for (let index = 0; index < slots.length; index++) {
+    allRouteIds[slots[index]] = input.routeIds[index];
+  }
+
+  for (let position = 0; position < allRouteIds.length; position++) {
+    await updateSortOrderById(allRouteIds[position], position);
+  }
 }
 
 // Route aur us ki saari images delete karo

@@ -20,8 +20,13 @@ const cityRouteSchema = new Schema(
     imageFileNames: { type: [String], default: [] },
     // Har vehicle ki is route par price (jis vehicle ki price nahi, wo is route par offer nahi hoti)
     prices: { type: [routePriceSchema], default: [] },
+    // City ke andar route ki jagah (chhota number pehle dikhta hai). Admin drag karke badalta hai
+    sortOrder: { type: Number, default: 0 },
   },
   { timestamps: true }
 );
+
+// City ki routes tarteeb se (page by page) jaldi nikalne ke liye
+cityRouteSchema.index({ cityId: 1, sortOrder: 1, name: 1 });
 
 export const CityRoute = model("CityRoute", cityRouteSchema);

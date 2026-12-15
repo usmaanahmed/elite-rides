@@ -7,6 +7,8 @@ const stationSchema = new Schema(
     // Google Maps address of the station (e.g. "London Euston Station, UK"). Pickup suggestions stay inside this area
     address: { type: String, trim: true, default: "" },
     imageFileNames: { type: [String], default: [] },
+    // Admin panel me drag karke jo tarteeb lagayi jaye (chhota number pehle dikhta hai)
+    sortOrder: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

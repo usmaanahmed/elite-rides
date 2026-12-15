@@ -1,6 +1,6 @@
 import { apiFetch } from '../../../shared/api/apiFetch'
 import { readJsonResponse } from '../../../shared/api/readJsonResponse'
-import type { PortRoute, NewPortRoute } from '../types/portRoute'
+import type { PortRoute, PortRoutesPage, NewPortRoute } from '../types/portRoute'
 import { withFullImageUrls } from '../utils/withFullImageUrls'
 
 // Images mean the data has to be sent as FormData instead of JSON
@@ -23,29 +23,52 @@ function buildFormData(route: NewPortRoute): FormData {
   return formData
 }
 
-// Loads all routes (of every port)
-export async function getPortRoutes(): Promise<PortRoute[]> {
-  const response = await apiFetch('/port-routes')
-  const routes = (await readJsonResponse(response)) as PortRoute[]
-  return routes.map(withFullImageUrls)
+// Loads one page of the routes of one port
+export async function getPortRoutesPage(portId: string, page: number, limit: number): Promise<PortRoutesPage> {
+  const query = new URLSearchParams({
+    portId: portId,
+    page: String(page),
+    limit: String(limit),
+  })
+  const response = await apiFetch('/port-routes?' + query.toString())
+  const routesPage = (await readJsonResponse(response)) as PortRoutesPage
+  return { ...routesPage, items: routesPage.items.map(withFullImageUrls) }
 }
 
 // Saves a new route
 export async function addPortRoute(route: NewPortRoute): Promise<PortRoute> {
-  const response = await apiFetch('/port-routes', { method: 'POST', body: buildFormData(route) })
+  const response = await apiFetch('/port-routes', {
+    method: 'POST',
+    body: buildFormData(route),
+  })
   const savedRoute = (await readJsonResponse(response)) as PortRoute
   return withFullImageUrls(savedRoute)
 }
 
 // Saves changes to an existing route
 export async function editPortRoute(routeId: string, route: NewPortRoute): Promise<PortRoute> {
-  const response = await apiFetch(`/port-routes/${routeId}`, { method: 'PUT', body: buildFormData(route) })
+  const response = await apiFetch(`/port-routes/${routeId}`, {
+    method: 'PUT',
+    body: buildFormData(route),
+  })
   const savedRoute = (await readJsonResponse(response)) as PortRoute
   return withFullImageUrls(savedRoute)
 }
 
 // Deletes a route (and its images)
 export async function deletePortRoute(routeId: string): Promise<void> {
-  const response = await apiFetch(`/port-routes/${routeId}`, { method: 'DELETE' })
+  const response = await apiFetch(`/port-routes/${routeId}`, {
+    method: 'DELETE',
+  })
+  await readJsonResponse(response)
+}
+
+// Saves the new order of one port's routes (the first id is shown first)
+export async function reorderPortRoutes(portId: string, routeIds: string[]): Promise<void> {
+  const response = await apiFetch('/port-routes/reorder', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ portId, routeIds }),
+  })
   await readJsonResponse(response)
 }

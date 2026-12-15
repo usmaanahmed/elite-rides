@@ -1,8 +1,9 @@
-import type { PublicReview } from '../types/review'
+import type { PublicReview, ReviewPlatform } from '../types/review'
 import { ReviewCard } from './ReviewCard'
 
 type ReviewsRowProps = {
   reviews: PublicReview[]
+  platform: ReviewPlatform
   // true = the row moves left to right, false = right to left
   moveRight: boolean
   // How many seconds one full loop takes (bigger = slower)
@@ -10,7 +11,7 @@ type ReviewsRowProps = {
 }
 
 // One row of the reviews slider. The row pauses when the mouse is over it.
-export function ReviewsRow({ reviews, moveRight, loopSeconds }: ReviewsRowProps) {
+export function ReviewsRow({ reviews, platform, moveRight, loopSeconds }: ReviewsRowProps) {
   // Repeat the reviews until one set is wide enough to fill the screen (at least 6 cards),
   // then put that set twice in a row so the row can loop without a gap.
   const oneSet: PublicReview[] = []
@@ -31,7 +32,7 @@ export function ReviewsRow({ reviews, moveRight, loopSeconds }: ReviewsRowProps)
       >
         {rowReviews.map((review, index) => (
           <li key={`${review.id}-${index}`} className="mr-6 w-[320px] shrink-0 sm:w-[400px]">
-            <ReviewCard review={review} />
+            <ReviewCard review={review} platform={platform} />
           </li>
         ))}
       </ul>

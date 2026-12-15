@@ -1,15 +1,25 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { addCityRoute, deleteCityRoute, editCityRoute, getCityRoutes } from '../api/cityRoutesApi'
-import type { NewCityRoute } from '../types/cityRoute'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  addCityRoute,
+  deleteCityRoute,
+  editCityRoute,
+  getCityRoutesPage,
+  reorderCityRoutes,
+} from '../api/cityRoutesApi'
+import type { CityRoutesPage, NewCityRoute } from '../types/cityRoute'
 
 // The name React Query uses to store the routes in its cache
-export const PORT_ROUTES_QUERY_KEY = ['city-routes']
+export const CITY_ROUTES_QUERY_KEY = ['city-routes']
 
-// Loads the routes. Gives back the list plus loading / error info.
-export function useCityRoutes() {
+// How many routes each page of a city shows
+export const ROUTES_PER_PAGE = 5
+
+// Loads one page of a city's routes. While the next page loads, the old page stays on screen.
+export function useCityRoutesPage(cityId: string, page: number) {
   return useQuery({
-    queryKey: PORT_ROUTES_QUERY_KEY,
-    queryFn: getCityRoutes,
+    queryKey: [...CITY_ROUTES_QUERY_KEY, cityId, page],
+    queryFn: () => getCityRoutesPage(cityId, page, ROUTES_PER_PAGE),
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -19,7 +29,7 @@ export function useAddCityRoute() {
 
   return useMutation({
     mutationFn: addCityRoute,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: PORT_ROUTES_QUERY_KEY }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CITY_ROUTES_QUERY_KEY }),
   })
 }
 
@@ -29,7 +39,7 @@ export function useEditCityRoute() {
 
   return useMutation({
     mutationFn: ({ routeId, route }: { routeId: string; route: NewCityRoute }) => editCityRoute(routeId, route),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: PORT_ROUTES_QUERY_KEY }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CITY_ROUTES_QUERY_KEY }),
   })
 }
 
@@ -39,6 +49,33 @@ export function useDeleteCityRoute() {
 
   return useMutation({
     mutationFn: deleteCityRoute,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: PORT_ROUTES_QUERY_KEY }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CITY_ROUTES_QUERY_KEY }),
+  })
+}
+
+// Saves a new order for the routes on one page of a city.
+// The page on screen is changed straight away, so the row doesn't jump back while the server saves.
+export function useReorderCityRoutes() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ cityId, routeIds }: { cityId: string; routeIds: string[]; page: number }) =>
+      reorderCityRoutes(cityId, routeIds),
+    onMutate: ({ cityId, routeIds, page }) => {
+      const queryKey = [...CITY_ROUTES_QUERY_KEY, cityId, page]
+      const oldPage = queryClient.getQueryData<CityRoutesPage>(queryKey)
+      if (!oldPage) return
+
+      const newItems = []
+      for (const routeId of routeIds) {
+        const route = oldPage.items.find((item) => item.id === routeId)
+        if (route) {
+          newItems.push(route)
+        }
+      }
+      queryClient.setQueryData(queryKey, { ...oldPage, items: newItems })
+    },
+    // Success or failure, reload from the server so the screen shows what is really saved
+    onSettled: () => queryClient.invalidateQueries({ queryKey: CITY_ROUTES_QUERY_KEY }),
   })
 }

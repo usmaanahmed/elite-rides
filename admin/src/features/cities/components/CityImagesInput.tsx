@@ -1,6 +1,7 @@
 import { ImagePlus, X } from 'lucide-react'
 import type { ChangeEvent } from 'react'
 import { useImagePreview } from '../../../shared/hooks/useImagePreview'
+import { compressImages } from '../../../shared/utils/compressImage'
 import { formatFileSize } from '../../../shared/utils/formatFileSize'
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_SIZE_MB, MAX_IMAGES } from '../schemas/cityFormSchema'
 import type { CityImage } from '../types/city'
@@ -77,11 +78,14 @@ export function CityImagesInput({
   const totalImages = existingImages.length + newImages.length
   const canAddMore = totalImages < MAX_IMAGES
 
-  function handleFilesPicked(event: ChangeEvent<HTMLInputElement>) {
+  // Picked photos are made smaller first, so the upload when saving is fast
+  async function handleFilesPicked(event: ChangeEvent<HTMLInputElement>) {
     const pickedFiles = Array.from(event.target.files ?? [])
-    onNewImagesChange([...newImages, ...pickedFiles])
     // Clear the input so picking the same file again still fires a change
     event.target.value = ''
+
+    const smallerFiles = await compressImages(pickedFiles)
+    onNewImagesChange([...newImages, ...smallerFiles])
   }
 
   function removeExistingImage(fileName: string) {

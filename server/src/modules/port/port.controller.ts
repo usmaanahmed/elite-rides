@@ -1,6 +1,6 @@
 // Port ke requests lo, service se kaam karwao, response bhejo
 import { Request, Response } from "express";
-import { createPort, deletePort, getAllPorts, updatePort } from "./port.service.js";
+import { createPort, deletePort, getAllPorts, reorderPorts, updatePort } from "./port.service.js";
 
 // Multer ki save ki hui files ke sirf naam nikalta hai
 function getUploadedFileNames(req: Request): string[] {
@@ -17,6 +17,12 @@ function getUploadedFileNames(req: Request): string[] {
 export async function getPorts(req: Request, res: Response) {
   const ports = await getAllPorts();
   res.json(ports);
+}
+
+// PUT /api/ports/reorder (drag karke nayi tarteeb)
+export async function changePortOrder(req: Request, res: Response) {
+  await reorderPorts(req.body.portIds);
+  res.json({ message: "Port order saved" });
 }
 
 // POST /api/ports (form data + images)

@@ -46,3 +46,13 @@ export async function deleteCity(cityId: string): Promise<void> {
   const response = await apiFetch(`/cities/${cityId}`, { method: 'DELETE' })
   await readJsonResponse(response)
 }
+
+// Saves the new order of the cities (the first id is shown first on the website)
+export async function reorderCities(cityIds: string[]): Promise<void> {
+  const response = await apiFetch('/cities/reorder', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ cityIds: cityIds }),
+  })
+  await readJsonResponse(response)
+}

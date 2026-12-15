@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { addPort, deletePort, editPort, getPorts } from '../api/portsApi'
-import type { NewPort } from '../types/port'
+import { addPort, deletePort, editPort, getPorts, reorderPorts } from '../api/portsApi'
+import type { Port, NewPort } from '../types/port'
 
 // The name React Query uses to store the ports in its cache
 export const PORTS_QUERY_KEY = ['ports']
@@ -40,5 +40,29 @@ export function useDeletePort() {
   return useMutation({
     mutationFn: deletePort,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: PORTS_QUERY_KEY }),
+  })
+}
+
+// Saves the order after the admin drags a row. The table shows the new order straight away,
+// and if saving fails the real order is loaded again from the server.
+export function useReorderPorts() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: reorderPorts,
+    onMutate: (portIds: string[]) => {
+      const oldPorts = queryClient.getQueryData<Port[]>(PORTS_QUERY_KEY)
+      if (!oldPorts) return
+
+      const newPorts: Port[] = []
+      for (const portId of portIds) {
+        const port = oldPorts.find((item) => item.id === portId)
+        if (port) {
+          newPorts.push(port)
+        }
+      }
+      queryClient.setQueryData(PORTS_QUERY_KEY, newPorts)
+    },
+    onError: () => queryClient.invalidateQueries({ queryKey: PORTS_QUERY_KEY }),
   })
 }
