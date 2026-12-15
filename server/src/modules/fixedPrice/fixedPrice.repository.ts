@@ -40,7 +40,7 @@ export function bulkInsertFixedPrices(rows: { pickupPostcode: string; dropCode: 
 }
 
 export function updateFixedPriceById(id: string, data: { pickupPostcode: string; dropCode: string; vehicleId: string; fare: number }) {
-  return FixedPrice.findByIdAndUpdate(id, data, { new: true }).lean();
+  return FixedPrice.findByIdAndUpdate(id, data, { returnDocument: "after" }).lean();
 }
 
 export function deleteFixedPriceById(id: string) {

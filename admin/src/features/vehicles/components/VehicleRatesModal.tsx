@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, Trash2 } from 'lucide-react'
 import { useEffect } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
+import type { FieldErrors } from 'react-hook-form'
 import { Alert } from '../../../shared/components/feedback/Alert'
 import { Button } from '../../../shared/components/buttons/Button'
 import { FormField } from '../../../shared/components/forms/FormField'
@@ -138,6 +139,22 @@ export function VehicleRatesModal({ isOpen, onClose, vehicle, onRatesSaved }: Ve
     }
   }
 
+  // Called when the form has errors. Shows a message, because some errors can belong to fields that are not visible
+  function showInvalidFormMessage(formErrors: FieldErrors<VehicleRatesFormValues>) {
+    console.error('Rates form is invalid:', formErrors)
+    let message = 'Please fix the highlighted fields and try again.'
+    if (formErrors.mileageBands && rateType === 'slab') {
+      message = 'The saved mileage bands have an error, so rates cannot be saved.'
+    }
+    if (formErrors.slabBands && rateType === 'mileage') {
+      message = 'The saved slab bands have an error, so rates cannot be saved.'
+    }
+    if (formErrors.rateType || formErrors.bandsRequired) {
+      message = 'The form did not load correctly. Close the modal and open it again.'
+    }
+    setError('root', { message })
+  }
+
   if (!vehicle) return null
 
   const mileageBandsError = errors.mileageBands?.root?.message ?? (typeof errors.mileageBands?.message === 'string' ? errors.mileageBands.message : undefined)
@@ -161,7 +178,7 @@ export function VehicleRatesModal({ isOpen, onClose, vehicle, onRatesSaved }: Ve
       }
       closeOnBackdropClick={!isDirty}
     >
-      <form id={FORM_ID} onSubmit={handleSubmit(saveRates)} noValidate className="space-y-8">
+      <form id={FORM_ID} onSubmit={handleSubmit(saveRates, showInvalidFormMessage)} noValidate className="space-y-8">
         {errors.root?.message && <Alert variant="error" title={errors.root.message} />}
 
         {!bandsRequired && (

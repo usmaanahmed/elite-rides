@@ -39,7 +39,7 @@ export function VehicleCard({ vehicle, fleetCapacity, onEdit, onEditRates, onDel
       <div className="relative">
         <VehiclePhoto name={vehicle.name} imageUrl={vehicle.imageUrl} className="aspect-video border-b border-line" />
         <span className="absolute left-3 top-3 rounded-lg bg-surface/85 px-2 py-1 text-[11px] font-semibold tabular-nums text-muted ring-1 ring-line backdrop-blur-sm">
-          TBMS {vehicle.tbmsId}
+          ELR {vehicle.tbmsId}
         </span>
       </div>
 

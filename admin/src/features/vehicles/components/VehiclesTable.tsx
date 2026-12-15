@@ -80,7 +80,7 @@ export function VehiclesTable({ vehicles, onEdit, onEditRates, onDelete }: Vehic
       columns={columns}
       getRowKey={(row) => row.id}
       initialSort={{ columnKey: 'srNo', direction: 'asc' }}
-      searchPlaceholder="Search by name or TBMS ID…"
+      searchPlaceholder="Search by name or ELR ID…"
     />
   )
 }
@@ -106,7 +106,7 @@ function VehicleNameCell({ vehicle }: VehicleNameCellProps) {
       )}
       <div className="min-w-0">
         <p className="whitespace-nowrap font-semibold text-ink">{vehicle.name}</p>
-        <p className="mt-0.5 text-xs tabular-nums text-muted">TBMS {vehicle.tbmsId}</p>
+        <p className="mt-0.5 text-xs tabular-nums text-muted">ELR {vehicle.tbmsId}</p>
       </div>
     </div>
   )
