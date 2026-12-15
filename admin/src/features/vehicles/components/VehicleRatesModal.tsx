@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, Trash2 } from 'lucide-react'
-import { useEffect } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
 import type { FieldErrors } from 'react-hook-form'
 import { Alert } from '../../../shared/components/feedback/Alert'
@@ -57,6 +56,8 @@ function toFormValues(vehicle: Vehicle, rateType: RateType, bandsRequired: boole
   }
 }
 
+// Works out the settings, then shows the form. The form is created fresh (key) every time
+// a vehicle is opened or the settings change, so it always starts from that vehicle's saved rates.
 export function VehicleRatesModal({ isOpen, onClose, vehicle, onRatesSaved }: VehicleRatesModalProps) {
   // Settings decide which band type is used and whether each vehicle has its own rates
   const settingsQuery = useSettings()
@@ -66,6 +67,32 @@ export function VehicleRatesModal({ isOpen, onClose, vehicle, onRatesSaved }: Ve
   }
   const bandsRequired = settingsQuery.data?.pricing.setPrice !== 'single_price'
 
+  if (!vehicle) return null
+
+  return (
+    <VehicleRatesForm
+      key={vehicle.id + rateType + String(bandsRequired)}
+      isOpen={isOpen}
+      onClose={onClose}
+      vehicle={vehicle}
+      rateType={rateType}
+      bandsRequired={bandsRequired}
+      onRatesSaved={onRatesSaved}
+    />
+  )
+}
+
+type VehicleRatesFormProps = {
+  isOpen: boolean
+  onClose: () => void
+  vehicle: Vehicle
+  rateType: RateType
+  bandsRequired: boolean
+  onRatesSaved: (vehicle: Vehicle) => void
+}
+
+// The modal with the rates form for one vehicle
+function VehicleRatesForm({ isOpen, onClose, vehicle, rateType, bandsRequired, onRatesSaved }: VehicleRatesFormProps) {
   const {
     register,
     handleSubmit,
@@ -76,18 +103,13 @@ export function VehicleRatesModal({ isOpen, onClose, vehicle, onRatesSaved }: Ve
     formState: { errors, isSubmitting, isDirty },
   } = useForm<VehicleRatesFormValues>({
     resolver: zodResolver(vehicleRatesFormSchema),
-    defaultValues: vehicle ? toFormValues(vehicle, rateType, bandsRequired) : undefined,
+    defaultValues: toFormValues(vehicle, rateType, bandsRequired),
     mode: 'onTouched',
   })
 
   const updateRatesMutation = useUpdateVehicleRates()
   const mileageBandsArray = useFieldArray({ control, name: 'mileageBands' })
   const slabBandsArray = useFieldArray({ control, name: 'slabBands' })
-
-  // Load the vehicle's current rates into the form whenever a different vehicle is opened (or the settings change)
-  useEffect(() => {
-    if (vehicle) reset(toFormValues(vehicle, rateType, bandsRequired))
-  }, [vehicle, rateType, bandsRequired, reset])
 
   function handleClose() {
     if (isSubmitting) return
@@ -108,8 +130,6 @@ export function VehicleRatesModal({ isOpen, onClose, vehicle, onRatesSaved }: Ve
   }
 
   async function saveRates(values: VehicleRatesFormValues) {
-    if (!vehicle) return
-
     const rates: VehicleRates = {
       rateType: rateType,
       fixedPrice: Number(values.fixedPrice),
@@ -154,8 +174,6 @@ export function VehicleRatesModal({ isOpen, onClose, vehicle, onRatesSaved }: Ve
     }
     setError('root', { message })
   }
-
-  if (!vehicle) return null
 
   const mileageBandsError = errors.mileageBands?.root?.message ?? (typeof errors.mileageBands?.message === 'string' ? errors.mileageBands.message : undefined)
   const slabBandsError = errors.slabBands?.root?.message ?? (typeof errors.slabBands?.message === 'string' ? errors.slabBands.message : undefined)
