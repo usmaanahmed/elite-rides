@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { Alert } from '../../../shared/components/feedback/Alert'
 import { FormField } from '../../../shared/components/forms/FormField'
@@ -31,7 +30,22 @@ function toFormValues(fixedPrice: FixedPrice): EditFixedPriceFormValues {
   }
 }
 
+// Shows the form for one row. The form is created fresh (key) each time a row is opened,
+// so it always starts from that row's saved values.
 export function EditFixedPriceModal({ isOpen, onClose, fixedPrice, onSaved }: EditFixedPriceModalProps) {
+  if (!fixedPrice) return null
+
+  return <EditFixedPriceForm key={fixedPrice.id} isOpen={isOpen} onClose={onClose} fixedPrice={fixedPrice} onSaved={onSaved} />
+}
+
+type EditFixedPriceFormProps = {
+  isOpen: boolean
+  onClose: () => void
+  fixedPrice: FixedPrice
+  onSaved: (fixedPrice: FixedPrice) => void
+}
+
+function EditFixedPriceForm({ isOpen, onClose, fixedPrice, onSaved }: EditFixedPriceFormProps) {
   const vehiclesQuery = useVehicles()
   const vehicleOptions = (vehiclesQuery.data ?? []).map((vehicle) => ({ value: vehicle.id, label: vehicle.name }))
 
@@ -43,16 +57,11 @@ export function EditFixedPriceModal({ isOpen, onClose, fixedPrice, onSaved }: Ed
     formState: { errors, isSubmitting, isDirty },
   } = useForm<EditFixedPriceFormValues>({
     resolver: zodResolver(editFixedPriceFormSchema),
-    defaultValues: fixedPrice ? toFormValues(fixedPrice) : undefined,
+    defaultValues: toFormValues(fixedPrice),
     mode: 'onTouched',
   })
 
   const editFixedPriceMutation = useEditFixedPrice()
-
-  // Load the row's current values into the form whenever a different row is opened
-  useEffect(() => {
-    if (fixedPrice) reset(toFormValues(fixedPrice))
-  }, [fixedPrice, reset])
 
   function handleClose() {
     if (isSubmitting) return
@@ -60,8 +69,6 @@ export function EditFixedPriceModal({ isOpen, onClose, fixedPrice, onSaved }: Ed
   }
 
   async function saveFixedPrice(values: EditFixedPriceFormValues) {
-    if (!fixedPrice) return
-
     const update: FixedPriceUpdate = {
       pickupPostcode: values.pickupPostcode,
       dropCode: values.dropCode,
@@ -81,8 +88,6 @@ export function EditFixedPriceModal({ isOpen, onClose, fixedPrice, onSaved }: Ed
       setError('root', { message })
     }
   }
-
-  if (!fixedPrice) return null
 
   return (
     <Modal
