@@ -16,14 +16,15 @@ export function FixedPriceVehicleCard({ vehicle, onSelect }: FixedPriceVehicleCa
   return (
     <article className="group grid gap-5 rounded-3xl bg-white/3 p-4 ring-1 ring-white/10 transition duration-300 hover:bg-white/5 hover:ring-white/20 sm:grid-cols-[200px_minmax(0,1fr)_auto] sm:items-center sm:gap-6 sm:p-5">
       {/* Vehicle photo on a soft lit panel */}
-      <div className="relative grid h-36 place-items-center overflow-hidden rounded-2xl bg-linear-to-b from-white/8 to-white/2 p-3 sm:h-32">
+      {/* Phones: the panel grows with the photo so nothing is cut. Wide screens: fixed height panel. */}
+      <div className="relative flex items-center justify-center overflow-hidden rounded-2xl bg-linear-to-b from-white/8 to-white/2 p-4 sm:h-32 sm:p-3">
         <div aria-hidden="true" className="absolute inset-x-6 bottom-3 h-6 rounded-full bg-black/50 blur-xl" />
         {vehicle.imageUrl ? (
           <img
             src={getFileUrl(vehicle.imageUrl)}
             alt={vehicle.vehicleName}
             loading="lazy"
-            className="relative h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            className="relative h-auto max-h-44 w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04] sm:h-full sm:max-h-full"
           />
         ) : (
           <CarFront aria-hidden="true" className="relative size-12 text-white/25" strokeWidth={1.25} />
