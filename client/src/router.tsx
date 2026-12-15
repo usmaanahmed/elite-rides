@@ -1,64 +1,170 @@
 import { createBrowserRouter } from 'react-router'
-import { AirportDetailsPage } from './features/airports/pages/AirportDetailsPage'
-import { AirportRouteDetailsPage } from './features/airports/pages/AirportRouteDetailsPage'
-import { AirportRoutesPage } from './features/airports/pages/AirportRoutesPage'
-import { BlogDetailsPage } from './features/blogs/pages/BlogDetailsPage'
-import { BlogsPage } from './features/blogs/pages/BlogsPage'
-import { BookingConfirmationPage } from './features/booking/pages/BookingConfirmationPage'
-import { BookingDetailsPage } from './features/booking/pages/BookingDetailsPage'
-import { ChooseVehiclePage } from './features/booking/pages/ChooseVehiclePage'
-import { CitiesPage } from './features/cities/pages/CitiesPage'
-import { CityRouteDetailsPage } from './features/cities/pages/CityRouteDetailsPage'
-import { DriveWithUsPage } from './features/drivers/pages/DriveWithUsPage'
-import { EventDetailsPage } from './features/events/pages/EventDetailsPage'
-import { FaqsPage } from './features/faqs/pages/FaqsPage'
-import { FixedPriceBookingPage } from './features/fixedPrice/pages/FixedPriceBookingPage'
 import { HomePage } from './features/home/pages/HomePage'
-import { PortDetailsPage } from './features/ports/pages/PortDetailsPage'
-import { PortRouteDetailsPage } from './features/ports/pages/PortRouteDetailsPage'
-import { PortRoutesPage } from './features/ports/pages/PortRoutesPage'
-import { StationDetailsPage } from './features/stations/pages/StationDetailsPage'
-import { StationRouteDetailsPage } from './features/stations/pages/StationRouteDetailsPage'
-import { StationRoutesPage } from './features/stations/pages/StationRoutesPage'
-import { SupplierRegistrationPage } from './features/suppliers/pages/SupplierRegistrationPage'
-import { TermsPage } from './features/terms/pages/TermsPage'
-import { PrivacyPolicyPage } from './features/privacyPolicy/pages/PrivacyPolicyPage'
-import { TourBookingPage } from './features/tours/pages/TourBookingPage'
-import { TourDetailsPage } from './features/tours/pages/TourDetailsPage'
-import { SitemapPage } from './features/sitemap/pages/SitemapPage'
 import { RootLayout } from './shared/components/layout/RootLayout'
 import { ROUTES } from './shared/constants/routes'
+
+// Every page except the home page is loaded only when the visitor opens it (smaller first download).
+// Each load function below imports one page file.
+async function loadAirportDetailsPage() {
+  const module = await import('./features/airports/pages/AirportDetailsPage')
+  return { Component: module.AirportDetailsPage }
+}
+
+async function loadAirportRouteDetailsPage() {
+  const module = await import('./features/airports/pages/AirportRouteDetailsPage')
+  return { Component: module.AirportRouteDetailsPage }
+}
+
+async function loadAirportRoutesPage() {
+  const module = await import('./features/airports/pages/AirportRoutesPage')
+  return { Component: module.AirportRoutesPage }
+}
+
+async function loadBlogDetailsPage() {
+  const module = await import('./features/blogs/pages/BlogDetailsPage')
+  return { Component: module.BlogDetailsPage }
+}
+
+async function loadBlogsPage() {
+  const module = await import('./features/blogs/pages/BlogsPage')
+  return { Component: module.BlogsPage }
+}
+
+async function loadBookingConfirmationPage() {
+  const module = await import('./features/booking/pages/BookingConfirmationPage')
+  return { Component: module.BookingConfirmationPage }
+}
+
+async function loadBookingDetailsPage() {
+  const module = await import('./features/booking/pages/BookingDetailsPage')
+  return { Component: module.BookingDetailsPage }
+}
+
+async function loadChooseVehiclePage() {
+  const module = await import('./features/booking/pages/ChooseVehiclePage')
+  return { Component: module.ChooseVehiclePage }
+}
+
+async function loadCitiesPage() {
+  const module = await import('./features/cities/pages/CitiesPage')
+  return { Component: module.CitiesPage }
+}
+
+async function loadCityRouteDetailsPage() {
+  const module = await import('./features/cities/pages/CityRouteDetailsPage')
+  return { Component: module.CityRouteDetailsPage }
+}
+
+async function loadDriveWithUsPage() {
+  const module = await import('./features/drivers/pages/DriveWithUsPage')
+  return { Component: module.DriveWithUsPage }
+}
+
+async function loadEventDetailsPage() {
+  const module = await import('./features/events/pages/EventDetailsPage')
+  return { Component: module.EventDetailsPage }
+}
+
+async function loadFaqsPage() {
+  const module = await import('./features/faqs/pages/FaqsPage')
+  return { Component: module.FaqsPage }
+}
+
+async function loadFixedPriceBookingPage() {
+  const module = await import('./features/fixedPrice/pages/FixedPriceBookingPage')
+  return { Component: module.FixedPriceBookingPage }
+}
+
+async function loadPortDetailsPage() {
+  const module = await import('./features/ports/pages/PortDetailsPage')
+  return { Component: module.PortDetailsPage }
+}
+
+async function loadPortRouteDetailsPage() {
+  const module = await import('./features/ports/pages/PortRouteDetailsPage')
+  return { Component: module.PortRouteDetailsPage }
+}
+
+async function loadPortRoutesPage() {
+  const module = await import('./features/ports/pages/PortRoutesPage')
+  return { Component: module.PortRoutesPage }
+}
+
+async function loadStationDetailsPage() {
+  const module = await import('./features/stations/pages/StationDetailsPage')
+  return { Component: module.StationDetailsPage }
+}
+
+async function loadStationRouteDetailsPage() {
+  const module = await import('./features/stations/pages/StationRouteDetailsPage')
+  return { Component: module.StationRouteDetailsPage }
+}
+
+async function loadStationRoutesPage() {
+  const module = await import('./features/stations/pages/StationRoutesPage')
+  return { Component: module.StationRoutesPage }
+}
+
+async function loadSupplierRegistrationPage() {
+  const module = await import('./features/suppliers/pages/SupplierRegistrationPage')
+  return { Component: module.SupplierRegistrationPage }
+}
+
+async function loadTermsPage() {
+  const module = await import('./features/terms/pages/TermsPage')
+  return { Component: module.TermsPage }
+}
+
+async function loadPrivacyPolicyPage() {
+  const module = await import('./features/privacyPolicy/pages/PrivacyPolicyPage')
+  return { Component: module.PrivacyPolicyPage }
+}
+
+async function loadTourBookingPage() {
+  const module = await import('./features/tours/pages/TourBookingPage')
+  return { Component: module.TourBookingPage }
+}
+
+async function loadTourDetailsPage() {
+  const module = await import('./features/tours/pages/TourDetailsPage')
+  return { Component: module.TourDetailsPage }
+}
+
+async function loadSitemapPage() {
+  const module = await import('./features/sitemap/pages/SitemapPage')
+  return { Component: module.SitemapPage }
+}
 
 // Every page of the website. Unknown URLs show the home page.
 // RootLayout wraps every page and scrolls to the top on each page change.
 const pages = [
   { path: ROUTES.home, element: <HomePage /> },
-  { path: ROUTES.chooseVehicle, element: <ChooseVehiclePage /> },
-  { path: ROUTES.bookingDetails, element: <BookingDetailsPage /> },
-  { path: ROUTES.bookingConfirmation, element: <BookingConfirmationPage /> },
-  { path: ROUTES.cities, element: <CitiesPage /> },
-  { path: ROUTES.cityRouteDetails, element: <CityRouteDetailsPage /> },
-  { path: ROUTES.airportDetails, element: <AirportDetailsPage /> },
-  { path: ROUTES.airportRoutes, element: <AirportRoutesPage /> },
-  { path: ROUTES.airportRouteDetails, element: <AirportRouteDetailsPage /> },
-  { path: ROUTES.stationDetails, element: <StationDetailsPage /> },
-  { path: ROUTES.stationRoutes, element: <StationRoutesPage /> },
-  { path: ROUTES.stationRouteDetails, element: <StationRouteDetailsPage /> },
-  { path: ROUTES.portDetails, element: <PortDetailsPage /> },
-  { path: ROUTES.portRoutes, element: <PortRoutesPage /> },
-  { path: ROUTES.portRouteDetails, element: <PortRouteDetailsPage /> },
-  { path: ROUTES.tourDetails, element: <TourDetailsPage /> },
-  { path: ROUTES.eventDetails, element: <EventDetailsPage /> },
-  { path: ROUTES.blogs, element: <BlogsPage /> },
-  { path: ROUTES.blogDetails, element: <BlogDetailsPage /> },
-  { path: ROUTES.driveWithUs, element: <DriveWithUsPage /> },
-  { path: ROUTES.registerSupplier, element: <SupplierRegistrationPage /> },
-  { path: ROUTES.faqs, element: <FaqsPage /> },
-  { path: ROUTES.termsAndConditions, element: <TermsPage /> },
-  { path: ROUTES.privacyPolicy, element: <PrivacyPolicyPage /> },
-  { path: ROUTES.sitemap, element: <SitemapPage /> },
-  { path: ROUTES.tourBooking, element: <TourBookingPage /> },
-  { path: ROUTES.fixedPriceBooking, element: <FixedPriceBookingPage /> },
+  { path: ROUTES.chooseVehicle, lazy: loadChooseVehiclePage },
+  { path: ROUTES.bookingDetails, lazy: loadBookingDetailsPage },
+  { path: ROUTES.bookingConfirmation, lazy: loadBookingConfirmationPage },
+  { path: ROUTES.cities, lazy: loadCitiesPage },
+  { path: ROUTES.cityRouteDetails, lazy: loadCityRouteDetailsPage },
+  { path: ROUTES.airportDetails, lazy: loadAirportDetailsPage },
+  { path: ROUTES.airportRoutes, lazy: loadAirportRoutesPage },
+  { path: ROUTES.airportRouteDetails, lazy: loadAirportRouteDetailsPage },
+  { path: ROUTES.stationDetails, lazy: loadStationDetailsPage },
+  { path: ROUTES.stationRoutes, lazy: loadStationRoutesPage },
+  { path: ROUTES.stationRouteDetails, lazy: loadStationRouteDetailsPage },
+  { path: ROUTES.portDetails, lazy: loadPortDetailsPage },
+  { path: ROUTES.portRoutes, lazy: loadPortRoutesPage },
+  { path: ROUTES.portRouteDetails, lazy: loadPortRouteDetailsPage },
+  { path: ROUTES.tourDetails, lazy: loadTourDetailsPage },
+  { path: ROUTES.eventDetails, lazy: loadEventDetailsPage },
+  { path: ROUTES.blogs, lazy: loadBlogsPage },
+  { path: ROUTES.blogDetails, lazy: loadBlogDetailsPage },
+  { path: ROUTES.driveWithUs, lazy: loadDriveWithUsPage },
+  { path: ROUTES.registerSupplier, lazy: loadSupplierRegistrationPage },
+  { path: ROUTES.faqs, lazy: loadFaqsPage },
+  { path: ROUTES.termsAndConditions, lazy: loadTermsPage },
+  { path: ROUTES.privacyPolicy, lazy: loadPrivacyPolicyPage },
+  { path: ROUTES.sitemap, lazy: loadSitemapPage },
+  { path: ROUTES.tourBooking, lazy: loadTourBookingPage },
+  { path: ROUTES.fixedPriceBooking, lazy: loadFixedPriceBookingPage },
   { path: '*', element: <HomePage /> },
 ]
 

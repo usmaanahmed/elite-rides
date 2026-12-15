@@ -17,7 +17,18 @@
     <link
       href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Instrument+Serif:ital@0;1&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Instrument+Serif:ital@0;1&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <!-- Hero images start downloading right away (the tree only on laptops and up) -->
+    <link rel="preload" as="image" href="/london.jpg" fetchpriority="high" />
+    <link rel="preload" as="image" href="/tree.png" media="(min-width: 1024px)" fetchpriority="high" />
     <title>Elite Rides | Premium Elite Service in London</title>
   </head>
   <body>

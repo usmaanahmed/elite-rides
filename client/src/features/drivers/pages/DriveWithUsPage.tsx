@@ -29,7 +29,7 @@ export function DriveWithUsPage() {
       {/* Background: the London photo fills the page (car and Big Ben stay at the bottom-left),
           with dark fades on top so the heading, steps and form stay easy to read */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0 bg-[url('/drive-with-us.png')] bg-cover bg-[left_bottom] bg-no-repeat lg:bg-[25%_bottom]" />
+        <div className="absolute inset-0 bg-[url('/drive-with-us.jpg')] bg-cover bg-[left_bottom] bg-no-repeat lg:bg-[25%_bottom]" />
         {/* Dark at the top (for the header and heading) and darker on the right (behind the form) */}
         <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(10,11,14,0.92)_0%,rgba(10,11,14,0.55)_35%,rgba(10,11,14,0.35)_70%,rgba(10,11,14,0.85)_100%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(10,11,14,0.25)_0%,rgba(10,11,14,0.6)_45%,rgba(10,11,14,0.9)_100%)]" />

@@ -56,7 +56,8 @@ app.get("/", (req, res) => {
 });
 
 // Upload ki hui images (car photos) browser me dikhane ke liye
-app.use("/uploads", express.static(env.uploadsFolder));
+// File names have a unique timestamp, so browsers can safely keep them for 30 days
+app.use("/uploads", express.static(env.uploadsFolder, { maxAge: "30d", immutable: true }));
 
 // Module routes
 app.use("/api/health", healthRoutes);

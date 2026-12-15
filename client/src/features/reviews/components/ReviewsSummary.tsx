@@ -34,7 +34,7 @@ export function ReviewsSummary({ platform, averageRating, totalReviews, reviewUr
           href={reviewUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-bright"
+          className="rounded-full bg-accent-ink px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-bright"
         >
           Review us on {platformName}
         </a>

@@ -43,6 +43,9 @@ function FestiveHeadline() {
         {/* Santa hat image sitting on the "C". Sizes are in `em`, so the hat grows and shrinks with the text. */}
         <img
           src="/Santa-hat.png"
+          width={300}
+          height={274}
+          loading="lazy"
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute left-[-0.58em] top-[-0.32em] w-[1.4em]"

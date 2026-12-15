@@ -10,7 +10,7 @@ export function FooterBottomBar() {
 
   return (
     <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-      <p className="text-sm text-white/45">
+      <p className="text-sm text-white/60">
         © {currentYear} {COMPANY.legalName}. All rights reserved.
       </p>
 
@@ -19,7 +19,7 @@ export function FooterBottomBar() {
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {FOOTER_LEGAL_LINKS.map((link) => (
               <li key={link.href}>
-                <MenuLink href={link.href} className="text-sm text-white/45 transition-colors hover:text-white">
+                <MenuLink href={link.href} className="text-sm text-white/60 transition-colors hover:text-white">
                   {link.label}
                 </MenuLink>
               </li>

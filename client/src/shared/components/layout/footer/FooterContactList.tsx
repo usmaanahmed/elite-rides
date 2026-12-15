@@ -32,7 +32,7 @@ function FooterContactItem({ icon, label, value, href }: FooterContactItemProps)
         <Icon aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
       </span>
       <span className="min-w-0">
-        <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">{label}</span>
+        <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-white/60">{label}</span>
         <span className="mt-1 block text-[15px] font-medium text-white/85 transition-colors group-hover:text-white">
           {value}
         </span>

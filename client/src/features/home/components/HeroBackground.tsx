@@ -7,7 +7,7 @@ export function HeroBackground() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       {/* London night photo covering the whole hero */}
-      <img src="/london.png" alt="" className="absolute inset-0 size-full object-cover object-center" />
+      <img src="/london.jpg" alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover object-center" />
 
       {/* Dark layer only on the left side, behind the text. It fades out by 70% of the width,
           so the right side of the photo (Big Ben, the car) stays clear. */}
@@ -28,6 +28,7 @@ export function HeroBackground() {
           It is only half a tree, so it sits flush with the left edge and the bottom of the hero. */}
       <img
         src="/tree.png"
+        fetchPriority="high"
         alt=""
         className="absolute bottom-0 left-0 hidden h-[88%] w-auto max-w-none lg:block"
       />
