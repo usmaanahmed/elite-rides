@@ -1,10 +1,12 @@
 import { SquarePen, Trash2 } from 'lucide-react'
 import { IconButton } from '../../../shared/components/buttons/IconButton'
-import { DataTable, type DataTableColumn } from '../../../shared/components/tables/DataTable'
+import { DataTable, type DataTableColumn, type DataTableServerPaging } from '../../../shared/components/tables/DataTable'
 import type { FixedPrice } from '../types/fixedPrice'
 
 type FixedPricesTableProps = {
+  // The rows of the current page only
   fixedPrices: FixedPrice[]
+  serverPaging: DataTableServerPaging
   onEdit: (fixedPrice: FixedPrice) => void
   onDelete: (fixedPrice: FixedPrice) => void
 }
@@ -14,8 +16,9 @@ function formatFare(fare: number): string {
   return '£' + fare.toFixed(2)
 }
 
-// All fixed-price rows as a searchable, sortable table. One row = one vehicle's fare on one route.
-export function FixedPricesTable({ fixedPrices, onEdit, onDelete }: FixedPricesTableProps) {
+// One page of fixed prices as a table. Paging and searching are done by the server.
+// One row = one vehicle's fare on one route.
+export function FixedPricesTable({ fixedPrices, serverPaging, onEdit, onDelete }: FixedPricesTableProps) {
   const columns: DataTableColumn<FixedPrice>[] = [
     {
       key: 'pickupPostcode',
@@ -58,7 +61,7 @@ export function FixedPricesTable({ fixedPrices, onEdit, onDelete }: FixedPricesT
       rows={fixedPrices}
       columns={columns}
       getRowKey={(row) => row.id}
-      initialSort={{ columnKey: 'pickupPostcode', direction: 'asc' }}
+      serverPaging={serverPaging}
       searchPlaceholder="Search by postcode, drop code or vehicle…"
     />
   )

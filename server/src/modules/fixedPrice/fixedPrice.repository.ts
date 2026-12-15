@@ -1,8 +1,19 @@
 // Fixed price ke database queries (sirf queries, koi business logic nahi)
 import { FixedPrice } from "./fixedPrice.model.js";
+import { FixedPriceFilter } from "./fixedPrice.types.js";
 
 export function findAllFixedPrices() {
   return FixedPrice.find().sort({ pickupPostcode: 1, dropCode: 1 }).lean();
+}
+
+// Table ka ek page: sirf itni rows jitni screen par dikhani hain (poori list nahi)
+export function findFixedPricesPage(filter: FixedPriceFilter, skip: number, limit: number) {
+  return FixedPrice.find(filter).sort({ pickupPostcode: 1, dropCode: 1, _id: 1 }).skip(skip).limit(limit).lean();
+}
+
+// Filter se match karne wali kul rows (pagination ke "of N entries" ke liye)
+export function countFixedPrices(filter: FixedPriceFilter) {
+  return FixedPrice.countDocuments(filter);
 }
 
 export function findFixedPriceById(id: string) {

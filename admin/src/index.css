@@ -18,6 +18,8 @@
   --accent: #fc6203;
   /* Darker brand shade for small text, so it stays readable on light backgrounds */
   --accent-ink: #c24a00;
+  /* Darker orange for buttons with white text (the bright brand orange is too light for white text) */
+  --accent-strong: #c24a00;
   --accent-soft: #fff1e6;
   /* Status colours — form errors and success messages */
   --danger: #dc2626;
@@ -45,6 +47,7 @@
   --nav-active: #1c1f26;
   --accent: #fc6203;
   --accent-ink: #ff8a3d;
+  --accent-strong: #c24a00;
   --accent-soft: rgba(252, 98, 3, 0.14);
   --danger: #f87171;
   --danger-soft: rgba(248, 113, 113, 0.12);
@@ -70,6 +73,7 @@
   --color-nav-active: var(--nav-active);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-accent-strong: var(--accent-strong);
   --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);

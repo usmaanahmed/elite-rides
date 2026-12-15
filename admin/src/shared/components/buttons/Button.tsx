@@ -19,7 +19,7 @@ type ButtonProps = {
 }
 
 const variantClasses = {
-  primary: 'bg-accent text-white shadow-[0_6px_16px_-6px_rgba(252,98,3,0.6)] hover:brightness-95',
+  primary: 'bg-accent-strong text-white shadow-[0_6px_16px_-6px_rgba(252,98,3,0.6)] hover:brightness-95',
   secondary: 'border border-line bg-surface text-ink shadow-sm hover:bg-nav-hover',
   ghost: 'text-muted hover:bg-nav-hover hover:text-ink',
 }

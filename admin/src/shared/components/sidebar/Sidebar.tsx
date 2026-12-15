@@ -36,7 +36,7 @@ export function Sidebar({ sections, footerItems, isCollapsed, onToggleCollapse }
         {sections.map((section) => (
           <div key={section.title} className="mt-5 first:mt-2">
             <p
-              className={`mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted/70 ${isCollapsed ? 'hidden' : ''}`}
+              className={`mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted ${isCollapsed ? 'hidden' : ''}`}
             >
               {section.title}
             </p>

@@ -93,7 +93,7 @@ export function WelcomeBanner({ upcoming, className = '' }: WelcomeBannerProps) 
         <div className="flex shrink-0 flex-wrap gap-2.5">
           <Link
             to={ROUTES.newBooking}
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-white shadow-[0_8px_20px_-8px_rgba(252,98,3,0.8)] transition-all hover:brightness-110 active:scale-[0.98]"
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-accent-strong px-4 text-sm font-semibold text-white shadow-[0_8px_20px_-8px_rgba(252,98,3,0.8)] transition-all hover:brightness-110 active:scale-[0.98]"
           >
             <Plus className="size-4" strokeWidth={2.25} />
             New booking

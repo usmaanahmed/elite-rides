@@ -4,6 +4,7 @@ import { validate } from "../../middlewares/validate.js";
 import {
   addFixedPrices,
   editFixedPrice,
+  exportFixedPrices,
   getFixedPrices,
   importFixedPricesHandler,
   removeAllFixedPrices,
@@ -14,6 +15,7 @@ import { createFixedPriceSchema, fixedPriceSchema, importFixedPricesSchema } fro
 const router = Router();
 
 router.get("/", getFixedPrices);
+router.get("/export", exportFixedPrices);
 router.post("/", validate(createFixedPriceSchema), addFixedPrices);
 
 // Note: "/import" aur "/all" "/:id" se pehle hone chahiye

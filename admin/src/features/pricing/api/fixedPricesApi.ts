@@ -1,10 +1,17 @@
 import { apiFetch } from '../../../shared/api/apiFetch'
 import { readJsonResponse } from '../../../shared/api/readJsonResponse'
-import type { FixedPrice, FixedPriceUpdate, ImportResult, NewFixedPrice } from '../types/fixedPrice'
+import type { FixedPrice, FixedPricePage, FixedPriceUpdate, ImportResult, NewFixedPrice } from '../types/fixedPrice'
 
-// Loads all saved fixed-price rows
-export async function getFixedPrices(): Promise<FixedPrice[]> {
-  const response = await apiFetch('/fixed-prices')
+// Loads one page of fixed-price rows (the list is far too big to load all at once)
+export async function getFixedPrices(page: number, pageSize: number, search: string): Promise<FixedPricePage> {
+  const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize), search: search })
+  const response = await apiFetch('/fixed-prices?' + params.toString())
+  return (await readJsonResponse(response)) as FixedPricePage
+}
+
+// Loads every fixed-price row. Only used by "Export CSV".
+export async function getAllFixedPricesForExport(): Promise<FixedPrice[]> {
+  const response = await apiFetch('/fixed-prices/export')
   return (await readJsonResponse(response)) as FixedPrice[]
 }
 

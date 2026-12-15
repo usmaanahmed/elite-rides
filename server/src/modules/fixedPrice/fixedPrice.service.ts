@@ -4,6 +4,7 @@ import { AppError } from "../../utils/AppError.js";
 import { getAllVehicles } from "../vehicle/vehicle.service.js";
 import {
   bulkInsertFixedPrices,
+  countFixedPrices,
   createManyFixedPrices,
   deleteAllFixedPrices as deleteAllFixedPricesFromDb,
   deleteFixedPriceById,
@@ -12,11 +13,14 @@ import {
   findFixedPriceById,
   findFixedPriceByRoute,
   findFixedPricesByVehicle,
+  findFixedPricesPage,
   updateFixedPriceById,
 } from "./fixedPrice.repository.js";
 import {
   CreateFixedPriceInput,
+  FixedPriceFilter,
   FixedPriceInput,
+  FixedPricePageResponse,
   FixedPriceRecord,
   FixedPriceResponse,
   ImportResult,
@@ -112,6 +116,59 @@ function toFixedPriceResponse(record: FixedPriceRecord, vehicleName: string): Fi
   };
 }
 
+const DEFAULT_PAGE_SIZE = 10;
+const MAX_PAGE_SIZE = 100;
+
+// Search text me jo special regex characters hon unhe normal text bana deta hai
+function escapeRegex(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Search text se database filter banata hai. Khaali search = koi filter nahi (sab rows)
+function buildSearchFilter(search: string, vehicles: { id: string; name: string }[]): FixedPriceFilter {
+  const text = search.trim();
+  if (text === "") return {};
+
+  const matchingVehicleIds: string[] = [];
+  for (const vehicle of vehicles) {
+    if (vehicle.name.toLowerCase().includes(text.toLowerCase())) {
+      matchingVehicleIds.push(vehicle.id);
+    }
+  }
+
+  const postcodeText = escapeRegex(normalizePickupPostcode(text));
+  const dropCodeText = escapeRegex(normalizeDropCode(text));
+
+  return {
+    $or: [
+      { pickupPostcode: { $regex: postcodeText, $options: "i" } },
+      { dropCode: { $regex: dropCodeText } },
+      { vehicleId: { $in: matchingVehicleIds } },
+    ],
+  };
+}
+
+// Table ka ek page (search ke saath). Poori list nahi bhejte kyunki rows bohot zyada hain
+export async function getFixedPricesPage(pageInput: number, pageSizeInput: number, search: string): Promise<FixedPricePageResponse> {
+  let page = Math.floor(pageInput);
+  if (!(page >= 1)) page = 1;
+
+  let pageSize = Math.floor(pageSizeInput);
+  if (!(pageSize >= 1)) pageSize = DEFAULT_PAGE_SIZE;
+  if (pageSize > MAX_PAGE_SIZE) pageSize = MAX_PAGE_SIZE;
+
+  const vehicles = await getAllVehicles();
+  const nameById = new Map(vehicles.map((vehicle) => [vehicle.id, vehicle.name]));
+  const filter = buildSearchFilter(search, vehicles);
+
+  const records = await findFixedPricesPage(filter, (page - 1) * pageSize, pageSize);
+  const totalCount = await countFixedPrices(filter);
+
+  const items = records.map((record) => toFixedPriceResponse(record, nameById.get(record.vehicleId) ?? "Unknown vehicle"));
+  return { items: items, totalCount: totalCount, page: page, pageSize: pageSize };
+}
+
+// Saari rows (sirf CSV export ke liye)
 export async function getAllFixedPrices(): Promise<FixedPriceResponse[]> {
   const records = await findAllFixedPrices();
   const { nameById } = await getVehicleLookups();

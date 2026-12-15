@@ -44,7 +44,7 @@ export function BookingStatusTabs({ counts, activeStatus, onChange }: BookingSta
         let countClasses = 'bg-surface-muted text-muted ring-1 ring-inset ring-line'
         if (isActive) {
           buttonClasses = 'bg-accent-soft text-accent-ink ring-1 ring-inset ring-accent/25'
-          countClasses = 'bg-accent text-white'
+          countClasses = 'bg-accent-strong text-white'
         }
 
         return (

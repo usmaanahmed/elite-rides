@@ -51,6 +51,15 @@ export type FixedPrice = {
   fare: number
 }
 
+// One page of fixed prices, as sent by the server
+export type FixedPricePage = {
+  items: FixedPrice[]
+  // How many rows match the search, across all pages
+  totalCount: number
+  page: number
+  pageSize: number
+}
+
 // One row of a CSV import that could not be saved
 export type ImportRowError = {
   row: number

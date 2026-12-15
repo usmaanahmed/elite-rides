@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   addFixedPrices,
   deleteAllFixedPrices,
@@ -7,97 +7,59 @@ import {
   getFixedPrices,
   importFixedPrices,
 } from '../api/fixedPricesApi'
-import type { FixedPrice, FixedPriceUpdate } from '../types/fixedPrice'
+import type { FixedPriceUpdate } from '../types/fixedPrice'
 
-// The name React Query uses to store the fixed prices list in its cache
+// The name React Query uses to store fixed prices in its cache.
+// Every page / search is stored under this name plus its own page, size and search text.
 export const FIXED_PRICES_QUERY_KEY = ['fixed-prices']
 
-// Loads the fixed prices. Gives back the list plus loading / error info.
-export function useFixedPrices() {
+// Loads one page of fixed prices. Gives back the page plus loading / error info.
+export function useFixedPrices(page: number, pageSize: number, search: string) {
   return useQuery({
-    queryKey: FIXED_PRICES_QUERY_KEY,
-    queryFn: getFixedPrices,
+    queryKey: [...FIXED_PRICES_QUERY_KEY, page, pageSize, search],
+    queryFn: () => getFixedPrices(page, pageSize, search),
+    // Keep showing the old page while the next one loads, so the table doesn't flash
+    placeholderData: keepPreviousData,
   })
 }
 
-// The list is very large, so after a save we change only the affected rows in the cache
-// instead of downloading the whole list again (that made saving very slow).
+// After any change we reload the page being viewed (only one small page, so this is fast)
+function useReloadFixedPrices() {
+  const queryClient = useQueryClient()
+  return () => queryClient.invalidateQueries({ queryKey: FIXED_PRICES_QUERY_KEY })
+}
 
-// Saves a new route's prices, then adds the new rows to the cached list
+// Saves a new route's prices, then reloads the list
 export function useAddFixedPrices() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: addFixedPrices,
-    onSuccess: (createdRows: FixedPrice[]) => {
-      const oldList = queryClient.getQueryData<FixedPrice[]>(FIXED_PRICES_QUERY_KEY)
-      if (!oldList) return
-      queryClient.setQueryData(FIXED_PRICES_QUERY_KEY, [...oldList, ...createdRows])
-    },
-  })
+  const reloadFixedPrices = useReloadFixedPrices()
+  return useMutation({ mutationFn: addFixedPrices, onSuccess: reloadFixedPrices })
 }
 
-// Saves changes to a row, then replaces only that row in the cached list
+// Saves changes to a row, then reloads the list
 export function useEditFixedPrice() {
-  const queryClient = useQueryClient()
+  const reloadFixedPrices = useReloadFixedPrices()
 
   return useMutation({
     mutationFn: ({ fixedPriceId, update }: { fixedPriceId: string; update: FixedPriceUpdate }) =>
       editFixedPrice(fixedPriceId, update),
-    onSuccess: (savedRow: FixedPrice) => {
-      const oldList = queryClient.getQueryData<FixedPrice[]>(FIXED_PRICES_QUERY_KEY)
-      if (!oldList) return
-
-      const newList: FixedPrice[] = []
-      for (const row of oldList) {
-        if (row.id === savedRow.id) {
-          newList.push(savedRow)
-        } else {
-          newList.push(row)
-        }
-      }
-      queryClient.setQueryData(FIXED_PRICES_QUERY_KEY, newList)
-    },
+    onSuccess: reloadFixedPrices,
   })
 }
 
-// Deletes a row, then removes only that row from the cached list
+// Deletes a row, then reloads the list
 export function useDeleteFixedPrice() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: deleteFixedPrice,
-    onSuccess: (_result, deletedId: string) => {
-      const oldList = queryClient.getQueryData<FixedPrice[]>(FIXED_PRICES_QUERY_KEY)
-      if (!oldList) return
-
-      const newList: FixedPrice[] = []
-      for (const row of oldList) {
-        if (row.id !== deletedId) {
-          newList.push(row)
-        }
-      }
-      queryClient.setQueryData(FIXED_PRICES_QUERY_KEY, newList)
-    },
-  })
+  const reloadFixedPrices = useReloadFixedPrices()
+  return useMutation({ mutationFn: deleteFixedPrice, onSuccess: reloadFixedPrices })
 }
 
 // Deletes every row, then reloads the (now empty) list
 export function useDeleteAllFixedPrices() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: deleteAllFixedPrices,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: FIXED_PRICES_QUERY_KEY }),
-  })
+  const reloadFixedPrices = useReloadFixedPrices()
+  return useMutation({ mutationFn: deleteAllFixedPrices, onSuccess: reloadFixedPrices })
 }
 
 // Imports a batch of rows, then reloads the list so the new ones show up
 export function useImportFixedPrices() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: importFixedPrices,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: FIXED_PRICES_QUERY_KEY }),
-  })
+  const reloadFixedPrices = useReloadFixedPrices()
+  return useMutation({ mutationFn: importFixedPrices, onSuccess: reloadFixedPrices })
 }

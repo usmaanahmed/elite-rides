@@ -6,6 +6,7 @@ import { Alert } from '../../../shared/components/feedback/Alert'
 import { ConfirmDeleteModal } from '../../../shared/components/modals/ConfirmDeleteModal'
 import { ImportResultModal } from '../../../shared/components/modals/ImportResultModal'
 import { PageHeader } from '../../../shared/components/PageHeader'
+import { getAllFixedPricesForExport } from '../api/fixedPricesApi'
 import { downloadCsv } from '../../../shared/utils/downloadCsv'
 import { parseCsvFile } from '../../../shared/utils/parseCsvFile'
 import { useVehicles } from '../../vehicles/hooks/useVehicles'
@@ -19,7 +20,11 @@ import type { FixedPrice, ImportResult } from '../types/fixedPrice'
 const CSV_HEADER = ['pickup', 'drop_code', 'fare', 'vehicle']
 
 export function FixedPricePage() {
-  const fixedPricesQuery = useFixedPrices()
+  // Which page of the table is open, how many rows it shows, and what is typed in the search box
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
+  const [searchText, setSearchText] = useState('')
+  const fixedPricesQuery = useFixedPrices(page, pageSize, searchText)
   const deleteMutation = useDeleteFixedPrice()
   const deleteAllMutation = useDeleteAllFixedPrices()
   const importMutation = useImportFixedPrices()
@@ -38,6 +43,7 @@ export function FixedPricePage() {
   const [importResult, setImportResult] = useState<ImportResult | null>(null)
   // Set when the file itself couldn't be read/imported, e.g. a bad file or a network error
   const [importError, setImportError] = useState<string | null>(null)
+  const [isExporting, setIsExporting] = useState(false)
   // The hidden file input the "Import CSV" button opens
   const importFileInputRef = useRef<HTMLInputElement>(null)
 
@@ -76,6 +82,11 @@ export function FixedPricePage() {
 
     try {
       await deleteMutation.mutateAsync(fixedPriceToDelete.id)
+      // If that was the only row on this page, the page no longer exists: go back one page
+      const rowsOnThisPage = fixedPricesQuery.data?.items.length ?? 0
+      if (rowsOnThisPage === 1 && page > 1) {
+        setPage(page - 1)
+      }
       setSuccessMessage(`Fixed price deleted: ${fixedPriceToDelete.pickupPostcode} → ${fixedPriceToDelete.dropCode}`)
       setFixedPriceToDelete(null)
     } catch {
@@ -103,17 +114,35 @@ export function FixedPricePage() {
     }
   }
 
-  // Downloads all fixed-price rows as a CSV file
-  function exportCsv() {
-    if (!fixedPricesQuery.data) return
+  function handlePageSizeChange(newPageSize: number) {
+    setPageSize(newPageSize)
+    setPage(1)
+  }
 
-    const rows = fixedPricesQuery.data.map((fixedPrice) => [
-      fixedPrice.pickupPostcode,
-      fixedPrice.dropCode,
-      fixedPrice.fare,
-      fixedPrice.vehicleName,
-    ])
-    downloadCsv('fixed-prices.csv', CSV_HEADER, rows)
+  function handleSearchChange(newSearchText: string) {
+    // Only go back to page 1 when the search really changed
+    if (newSearchText === searchText) return
+    setSearchText(newSearchText)
+    setPage(1)
+  }
+
+  // Downloads all fixed-price rows as a CSV file (loads the full list only now, when asked)
+  async function exportCsv() {
+    setIsExporting(true)
+    try {
+      const allFixedPrices = await getAllFixedPricesForExport()
+      const rows = allFixedPrices.map((fixedPrice) => [
+        fixedPrice.pickupPostcode,
+        fixedPrice.dropCode,
+        fixedPrice.fare,
+        fixedPrice.vehicleName,
+      ])
+      downloadCsv('fixed-prices.csv', CSV_HEADER, rows)
+    } catch (error) {
+      setImportError(error instanceof Error ? error.message : 'The prices could not be exported. Please try again.')
+    } finally {
+      setIsExporting(false)
+    }
   }
 
   // Downloads a CSV template with the same columns the import reads:
@@ -159,7 +188,8 @@ export function FixedPricePage() {
     }
   }
 
-  const hasFixedPrices = fixedPricesQuery.isSuccess && fixedPricesQuery.data.length > 0
+  // True when there are saved prices at all (not just a search with no results)
+  const hasFixedPrices = fixedPricesQuery.isSuccess && (fixedPricesQuery.data.totalCount > 0 || searchText !== '')
 
   // Works out what the main part of the page should show
   function renderFixedPrices() {
@@ -178,7 +208,7 @@ export function FixedPricePage() {
       )
     }
 
-    if (fixedPricesQuery.data.length === 0) {
+    if (fixedPricesQuery.data.totalCount === 0 && searchText === '') {
       return (
         <EmptyStateCard
           icon={Banknote}
@@ -196,7 +226,19 @@ export function FixedPricePage() {
 
     return (
       <div className="mt-8">
-        <FixedPricesTable fixedPrices={fixedPricesQuery.data} onEdit={openEditModal} onDelete={openDeleteDialog} />
+        <FixedPricesTable
+          fixedPrices={fixedPricesQuery.data.items}
+          serverPaging={{
+            page: page,
+            pageSize: pageSize,
+            totalCount: fixedPricesQuery.data.totalCount,
+            onPageChange: setPage,
+            onPageSizeChange: handlePageSizeChange,
+            onSearchChange: handleSearchChange,
+          }}
+          onEdit={openEditModal}
+          onDelete={openDeleteDialog}
+        />
       </div>
     )
   }
@@ -221,7 +263,7 @@ export function FixedPricePage() {
             <Button variant="secondary" icon={Upload} onClick={openImportFilePicker} isLoading={importMutation.isPending}>
               Import CSV
             </Button>
-            <Button variant="secondary" icon={Download} onClick={exportCsv} disabled={!hasFixedPrices}>
+            <Button variant="secondary" icon={Download} onClick={exportCsv} disabled={!hasFixedPrices} isLoading={isExporting}>
               Export CSV
             </Button>
             {hasFixedPrices && (

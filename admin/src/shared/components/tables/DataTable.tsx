@@ -14,7 +14,7 @@ import {
   type RowData,
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { SearchInput } from '../inputs/SearchInput'
 
 export type DataTableColumn<Row extends RowData> = {
@@ -34,6 +34,20 @@ type SortState = {
   direction: 'asc' | 'desc'
 }
 
+// Use this when the server sends only one page of rows at a time (for very large lists).
+// The table then shows the rows it is given as they are, and asks the page to load other pages / searches.
+// Sorting is switched off in this mode (the server decides the order).
+export type DataTableServerPaging = {
+  page: number
+  pageSize: number
+  // How many rows match the current search, across all pages
+  totalCount: number
+  onPageChange: (page: number) => void
+  onPageSizeChange: (pageSize: number) => void
+  // Called a moment after the user stops typing in the search box
+  onSearchChange: (searchText: string) => void
+}
+
 type DataTableProps<Row extends RowData> = {
   rows: Row[]
   columns: DataTableColumn<Row>[]
@@ -48,6 +62,8 @@ type DataTableProps<Row extends RowData> = {
   // selectedKeys holds the getRowKey value of every ticked row.
   selectedKeys?: string[]
   onSelectionChange?: (keys: string[]) => void
+  // Optional: pass this to let the server do the paging and searching
+  serverPaging?: DataTableServerPaging
 }
 
 // The TanStack Table features this table uses: searching, sorting and pagination
@@ -112,7 +128,8 @@ function createTableColumn<Row extends RowData>(column: DataTableColumn<Row>): C
 }
 
 // A table with a "Show N entries" picker, a search box, sortable columns and pagination.
-// Everything happens in the browser, so it suits lists of up to a few thousand rows.
+// By default everything happens in the browser, so it suits lists of up to a few thousand rows.
+// For bigger lists, pass `serverPaging` and let the server send one page at a time.
 // Built with TanStack Table.
 export function DataTable<Row extends RowData>({
   rows,
@@ -124,8 +141,18 @@ export function DataTable<Row extends RowData>({
   className = '',
   selectedKeys = [],
   onSelectionChange,
+  serverPaging,
 }: DataTableProps<Row>) {
   const [search, setSearch] = useState('')
+  const isServerPaged = serverPaging !== undefined
+
+  // In server mode, wait until the user stops typing, then tell the page what to search for
+  const onServerSearchChange = serverPaging?.onSearchChange
+  useEffect(() => {
+    if (!onServerSearchChange) return
+    const timer = setTimeout(() => onServerSearchChange(search.trim()), 400)
+    return () => clearTimeout(timer)
+  }, [search, onServerSearchChange])
 
   const table = useTable({
     features: tableFeatureList,
@@ -133,6 +160,9 @@ export function DataTable<Row extends RowData>({
     data: rows,
     getRowId: getRowKey,
     globalFilterFn: 'includesString',
+    enableSorting: !isServerPaged,
+    manualPagination: isServerPaged,
+    manualFiltering: isServerPaged,
     enableSortingRemoval: false,
     enableMultiSort: false,
     initialState: {
@@ -141,25 +171,46 @@ export function DataTable<Row extends RowData>({
     },
   })
 
-  const pageSize = table.state.pagination.pageSize
-  const currentPage = table.state.pagination.pageIndex + 1
-  const totalPages = Math.max(1, table.getPageCount())
-
-  // The rows left after searching and sorting (all pages), and the rows on this page
-  const matchingRowCount = table.getPrePaginatedRowModel().rows.length
   const pageRows = table.getRowModel().rows
+
+  // Page numbers and counts come from the server in server mode, otherwise from the table
+  let pageSize = table.state.pagination.pageSize
+  let currentPage = table.state.pagination.pageIndex + 1
+  let matchingRowCount = table.getPrePaginatedRowModel().rows.length
+  if (serverPaging) {
+    pageSize = serverPaging.pageSize
+    currentPage = serverPaging.page
+    matchingRowCount = serverPaging.totalCount
+  }
+  const totalPages = Math.max(1, Math.ceil(matchingRowCount / pageSize))
   const firstIndex = (currentPage - 1) * pageSize
   const searchText = search.trim()
 
+  // Opens a page (1 = first page)
+  function goToPage(pageNumber: number) {
+    if (serverPaging) {
+      serverPaging.onPageChange(pageNumber)
+    } else {
+      table.setPageIndex(pageNumber - 1)
+    }
+  }
+
   function handleSearchChange(value: string) {
     setSearch(value)
-    table.setGlobalFilter(value.trim())
-    table.setPageIndex(0)
+    // In server mode the effect above sends the search to the page after a short pause
+    if (!serverPaging) {
+      table.setGlobalFilter(value.trim())
+      table.setPageIndex(0)
+    }
   }
 
   function handlePageSizeChange(value: string) {
-    table.setPageSize(Number(value))
-    table.setPageIndex(0)
+    if (serverPaging) {
+      serverPaging.onPageSizeChange(Number(value))
+    } else {
+      table.setPageSize(Number(value))
+      table.setPageIndex(0)
+    }
   }
 
   // ----- Row selection (only used when onSelectionChange is given) -----
@@ -319,7 +370,7 @@ export function DataTable<Row extends RowData>({
             {pageRows.length === 0 && (
               <tr>
                 <td colSpan={hasSelection ? columns.length + 1 : columns.length} className="px-5 py-12 text-center text-muted">
-                  {rows.length === 0 ? 'No data available' : 'No matching records found'}
+                  {rows.length === 0 && !searchText ? 'No data available' : 'No matching records found'}
                 </td>
               </tr>
             )}
@@ -332,14 +383,14 @@ export function DataTable<Row extends RowData>({
           Showing <span className="font-medium text-ink">{matchingRowCount === 0 ? 0 : firstIndex + 1}</span> to{' '}
           <span className="font-medium text-ink">{firstIndex + pageRows.length}</span> of{' '}
           <span className="font-medium text-ink">{matchingRowCount}</span> entries
-          {searchText && ` (filtered from ${rows.length} total)`}
+          {searchText && !isServerPaged && ` (filtered from ${rows.length} total)`}
         </p>
 
         <nav aria-label="Pagination" className="flex items-center gap-1">
           <PageArrowButton
             icon={ChevronLeft}
             label="Previous page"
-            onClick={() => table.setPageIndex(currentPage - 2)}
+            onClick={() => goToPage(currentPage - 1)}
             disabled={currentPage === 1}
           />
           {getPageNumbers(currentPage, totalPages).map((pageNumber, index) =>
@@ -351,10 +402,10 @@ export function DataTable<Row extends RowData>({
               <button
                 key={pageNumber}
                 type="button"
-                onClick={() => table.setPageIndex(pageNumber - 1)}
+                onClick={() => goToPage(pageNumber)}
                 aria-current={pageNumber === currentPage ? 'page' : undefined}
                 className={`grid size-9 place-items-center rounded-lg text-sm font-medium tabular-nums transition-colors ${
-                  pageNumber === currentPage ? 'bg-accent text-white' : 'text-muted hover:bg-nav-hover hover:text-ink'
+                  pageNumber === currentPage ? 'bg-accent-strong text-white' : 'text-muted hover:bg-nav-hover hover:text-ink'
                 }`}
               >
                 {pageNumber}
@@ -364,7 +415,7 @@ export function DataTable<Row extends RowData>({
           <PageArrowButton
             icon={ChevronRight}
             label="Next page"
-            onClick={() => table.setPageIndex(currentPage)}
+            onClick={() => goToPage(currentPage + 1)}
             disabled={currentPage === totalPages}
           />
         </nav>

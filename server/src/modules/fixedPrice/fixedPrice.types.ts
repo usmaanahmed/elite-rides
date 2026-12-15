@@ -51,3 +51,16 @@ export interface ImportResult {
   addedCount: number;
   errors: ImportRowError[];
 }
+
+// Ek page ki fixed prices, search ke baad kul kitni rows hain, us ke saath
+export interface FixedPricePageResponse {
+  items: FixedPriceResponse[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+}
+
+// Database search filter (postcode / drop code / vehicle me se kisi ek se match)
+export interface FixedPriceFilter {
+  $or?: Record<string, unknown>[];
+}
