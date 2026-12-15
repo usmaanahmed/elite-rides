@@ -88,7 +88,7 @@ export function FixedPriceToursSection() {
     <ToursFrame
       id="fixed-price-tours"
       eyebrow="Fixed price tours"
-      heading="One price. Any vehicle."
+      heading="One price. Any tour."
     >
       <ToursCarousel tours={fixedPriceTours} trackId="fixed-price-tours-track" label="Our fixed price tours" />
     </ToursFrame>
