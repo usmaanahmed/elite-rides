@@ -92,14 +92,9 @@ function checkPickupIsInFuture(pickupDate: string, pickupTime: string) {
   }
 }
 
-// Admin ne "Show card payment" on kiya ho AUR Stripe keys .env me hon, tab hi card payment
-function isCardPaymentOn(settings: SettingsResponse): boolean {
-  return settings.pricing.showCard && isCardPaymentReady();
-}
-
 // true ho to customer abhi card se pay kar sakta hai (e.g. Stripe page band kar diya tha, ya quote approve ho gaya)
 function canPayByCard(booking: BookingResponse, settings: SettingsResponse): boolean {
-  if (!isCardPaymentOn(settings)) {
+  if (!isCardPaymentReady()) {
     return false;
   }
   if (booking.paymentMethod !== "pay_card" || booking.balanceDue <= 0) {
@@ -164,7 +159,7 @@ export async function getPublicSettings(): Promise<PublicSettingsResponse> {
     hourlyRateStatus: settings.general.hourlyRateStatus,
     guestLogin: settings.general.guestLogin,
     isQuotation: settings.general.isQuotation,
-    cardPaymentAvailable: isCardPaymentOn(settings),
+    cardPaymentAvailable: isCardPaymentReady(),
     extraPrices: {
       babySeatPrice: settings.extras.babySeatPrice,
       boosterSeatPrice: settings.extras.boosterSeatPrice,
@@ -605,9 +600,9 @@ export async function getPublicQuote(input: QuoteInput): Promise<QuoteResponse> 
   return createQuote(input);
 }
 
-// Customer ki chuni hui payment admin ne on ki honi chahiye
-function checkPaymentMethodIsOn(paymentMethod: string, settings: SettingsResponse) {
-  if (paymentMethod === "pay_card" && !isCardPaymentOn(settings)) {
+// Card payment tabhi chalti hai jab Stripe keys .env me hon
+function checkPaymentMethodIsOn(paymentMethod: string) {
+  if (paymentMethod === "pay_card" && !isCardPaymentReady()) {
     throw new AppError("Online payment is not available right now. Please call us to book.", 400);
   }
 }
@@ -635,7 +630,7 @@ export async function createPublicBooking(input: CreateBookingInput): Promise<Cr
   if (!settings.general.guestLogin) {
     throw new AppError("Please log in to make a booking", 403);
   }
-  checkPaymentMethodIsOn(input.paymentMethod, settings);
+  checkPaymentMethodIsOn(input.paymentMethod);
   checkPickupIsInFuture(input.quote.pickupDate, input.quote.pickupTime);
 
   // Bags gaari me aane chahiye (passengers ki check quote khud karta hai)
@@ -666,7 +661,7 @@ export async function createPublicTourBooking(input: CreateTourBookingInput): Pr
   if (!settings.general.guestLogin) {
     throw new AppError("Please log in to make a booking", 403);
   }
-  checkPaymentMethodIsOn(input.paymentMethod, settings);
+  checkPaymentMethodIsOn(input.paymentMethod);
   checkPickupIsInFuture(input.tourDate, input.pickupTime);
 
   const booking = await createTourBooking({
@@ -689,7 +684,7 @@ export async function createPublicFixedPriceBooking(input: CreateFixedPriceBooki
   if (!settings.general.guestLogin) {
     throw new AppError("Please log in to make a booking", 403);
   }
-  checkPaymentMethodIsOn(input.paymentMethod, settings);
+  checkPaymentMethodIsOn(input.paymentMethod);
   checkPickupIsInFuture(input.date, input.pickupTime);
 
   const booking = await createFixedPriceBooking({

@@ -44,8 +44,6 @@ const pricingSchema = z
     mileageBySlabs: z.boolean(),
     roundOff: z.boolean(),
     setPrice: z.enum(["per_vehicle", "single_price"]),
-    showCard: z.boolean(),
-    showCash: z.boolean(),
     singleRates: singleRatesSchema,
   })
   .refine(

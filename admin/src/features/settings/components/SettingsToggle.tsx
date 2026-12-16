@@ -6,7 +6,6 @@ import type { SettingsFormValues } from '../types/settings'
 type ToggleName =
   | 'pricing.mileageBySlabs'
   | 'pricing.roundOff'
-  | 'pricing.showCard'
   | 'general.guestLogin'
   | 'general.hourlyRateStatus'
   | 'general.isQuotation'

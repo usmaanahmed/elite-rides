@@ -17,14 +17,9 @@ export function PricingSettingsSection() {
   const setPrice = useWatch({ control, name: 'pricing.setPrice' })
 
   return (
-    <SettingsSection title="Pricing config" description="How fares are calculated and whether customers can pay by card.">
+    <SettingsSection title="Pricing config" description="How fares are calculated.">
       <SettingsToggle name="pricing.mileageBySlabs" label="Mileage by slabs" description="Use slab prices instead of per-mile bands." />
       <SettingsToggle name="pricing.roundOff" label="Round off" description="Round the final fare to the nearest whole pound." />
-      <SettingsToggle
-        name="pricing.showCard"
-        label="Show card payment"
-        description="Online card payment through Stripe is the only way to pay. Turn off to stop online bookings (needs the Stripe keys in the server .env)."
-      />
 
       <FormField label="Set price" htmlFor="setPrice">
         <SelectInput id="setPrice" options={setPriceOptions} {...register('pricing.setPrice')} />
