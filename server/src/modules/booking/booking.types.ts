@@ -3,7 +3,7 @@ import { Types } from "mongoose";
 import { QuoteExtras, QuoteInput, QuoteLine, TripType } from "../quote/quote.types.js";
 
 export type BookingStatus = "quote_requested" | "pending" | "confirmed" | "completed" | "cancelled";
-// pay_card = card se online, pay_cash = gaari me (pay in car)
+// pay_card = card se online (Stripe). pay_cash sirf purani bookings me hai, nai booking me nahi banti
 export type PaymentMethod = "pay_card" | "pay_cash";
 export type PaymentStatus = "pending" | "partially_paid" | "paid";
 

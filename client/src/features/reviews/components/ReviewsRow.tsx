@@ -1,3 +1,5 @@
+import { useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import type { PublicReview, ReviewPlatform } from '../types/review'
 import { ReviewCard } from './ReviewCard'
 
@@ -10,7 +12,9 @@ type ReviewsRowProps = {
   loopSeconds: number
 }
 
-// One row of the reviews slider. The row pauses when the mouse is over it.
+// One row of the reviews slider.
+// The row pauses when the mouse is over it, or when a finger is held on it (long press) on mobile.
+// On mobile the row also moves slower.
 export function ReviewsRow({ reviews, platform, moveRight, loopSeconds }: ReviewsRowProps) {
   // Repeat the reviews until one set is wide enough to fill the screen (at least 6 cards),
   // then put that set twice in a row so the row can loop without a gap.
@@ -24,11 +28,39 @@ export function ReviewsRow({ reviews, platform, moveRight, loopSeconds }: Review
 
   const direction = moveRight ? 'reverse' : 'normal'
 
+  // Long press (touch) pause
+  const [isPaused, setIsPaused] = useState(false)
+  const pressTimer = useRef<number | undefined>(undefined)
+
+  // Start a timer when a finger touches the row. If it stays down for 350ms, pause the row.
+  function handleTouchStart() {
+    window.clearTimeout(pressTimer.current)
+    pressTimer.current = window.setTimeout(() => setIsPaused(true), 350)
+  }
+
+  // Finger lifted: cancel the timer and play again
+  function handleTouchEnd() {
+    window.clearTimeout(pressTimer.current)
+    setIsPaused(false)
+  }
+
+  const listStyle = {
+    '--loop-seconds': `${loopSeconds}s`,
+    animationDirection: direction,
+    animationPlayState: isPaused ? 'paused' : undefined,
+  } as CSSProperties
+
   return (
-    <div className="group overflow-hidden py-3 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+    <div
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
+      onContextMenu={(event) => event.preventDefault()}
+      className="group select-none overflow-hidden py-3 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
+    >
       <ul
-        className="flex w-max animate-marquee items-stretch group-hover:[animation-play-state:paused]"
-        style={{ animationDuration: `${loopSeconds}s`, animationDirection: direction }}
+        className="flex w-max animate-marquee items-stretch [animation-duration:calc(var(--loop-seconds)*1.8)] group-hover:[animation-play-state:paused] sm:[animation-duration:var(--loop-seconds)]"
+        style={listStyle}
       >
         {rowReviews.map((review, index) => (
           <li key={`${review.id}-${index}`} className="mr-6 w-[320px] shrink-0 sm:w-[400px]">

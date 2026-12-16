@@ -27,7 +27,6 @@ type BookingCustomerModalProps = {
 const FORM_ID = 'booking-customer-form'
 
 const PAYMENT_OPTIONS: SelectOption[] = [
-  { value: 'pay_cash', label: PAYMENT_METHOD_LABELS.pay_cash },
   { value: 'pay_card', label: PAYMENT_METHOD_LABELS.pay_card },
 ]
 
@@ -38,7 +37,7 @@ const emptyFormValues: BookingCustomerFormValues = {
   luggage: '0',
   flightNo: '',
   arrivalFrom: '',
-  paymentMethod: 'pay_cash',
+  paymentMethod: 'pay_card',
   notes: '',
 }
 

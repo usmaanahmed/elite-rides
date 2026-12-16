@@ -19,12 +19,13 @@ export function TourVehicleOption({ vehicle, field }: TourVehicleOptionProps) {
       <input type="radio" value={vehicle.vehicleId} className="sr-only" {...field} />
 
       {/* Vehicle photo on a soft grey panel */}
-      <span className="grid h-28 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-surface-muted to-[#eceef2] p-3 transition-colors group-has-checked:from-accent-soft group-has-checked:to-accent-soft sm:h-24 sm:w-40">
+      {/* Fixed height + overflow-hidden so a big photo can never spill over the name below it */}
+      <span className="flex h-36 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-linear-to-br from-surface-muted to-[#eceef2] p-3 transition-colors group-has-checked:from-accent-soft group-has-checked:to-accent-soft sm:h-24 sm:w-40">
         {vehicle.imageUrl ? (
           <img
             src={getFileUrl(vehicle.imageUrl)}
             alt=""
-            className="h-full w-full object-contain drop-shadow-[0_10px_14px_rgba(13,16,23,0.18)]"
+            className="max-h-full max-w-full object-contain drop-shadow-[0_10px_14px_rgba(13,16,23,0.18)]"
           />
         ) : (
           <CarFront className="size-10 text-muted/60" strokeWidth={1.25} />

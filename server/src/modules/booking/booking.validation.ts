@@ -15,7 +15,7 @@ export const createBookingSchema = z.object({
   luggage: z.coerce.number().int().min(0).max(99).default(0),
   flightNo: z.string().trim().max(30).default(""),
   arrivalFrom: z.string().trim().max(100).default(""),
-  paymentMethod: z.enum(["pay_card", "pay_cash"]),
+  paymentMethod: z.literal("pay_card"),
   notes: z.string().trim().max(1000).default(""),
 });
 
@@ -34,7 +34,7 @@ export const createTourBookingSchema = z.object({
     phone: z.string().trim().min(6, "Enter a valid phone number").max(30),
     customerId: z.string().trim().default(""),
   }),
-  paymentMethod: z.enum(["pay_card", "pay_cash"]),
+  paymentMethod: z.literal("pay_card"),
   notes: z.string().trim().max(1000).default(""),
 });
 
@@ -55,7 +55,7 @@ export const createFixedPriceBookingSchema = z.object({
     phone: z.string().trim().min(6, "Enter a valid phone number").max(30),
     customerId: z.string().trim().default(""),
   }),
-  paymentMethod: z.enum(["pay_card", "pay_cash"]),
+  paymentMethod: z.literal("pay_card"),
   notes: z.string().trim().max(1000).default(""),
 });
 

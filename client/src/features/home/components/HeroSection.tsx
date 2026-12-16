@@ -28,7 +28,7 @@ export function HeroSection() {
             <DiscountTag />
           </div>
           {/* Phones only: a small tag sitting on the top right corner of the booking card */}
-          <div className="pointer-events-none absolute bottom-[calc(100%-1rem)] right-0 z-10 rotate-6 sm:hidden">
+          <div className="pointer-events-none absolute bottom-[calc(100%-2.5rem)] -right-1 z-10 rotate-6 sm:hidden">
             <DiscountTag />
           </div>
           <BookingWidget />

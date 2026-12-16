@@ -8,7 +8,7 @@ export const bookingCustomerFormSchema = z.object({
   luggage: z.string().trim().regex(/^\d+$/, 'Use a whole number'),
   flightNo: z.string().trim(),
   arrivalFrom: z.string().trim(),
-  paymentMethod: z.enum(['pay_card', 'pay_cash']),
+  paymentMethod: z.literal('pay_card'),
   notes: z.string().trim().max(1000, 'Notes must be 1000 characters or fewer'),
 })
 

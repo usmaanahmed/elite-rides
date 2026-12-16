@@ -22,7 +22,7 @@ export const fixedPriceBookingSchema = z
     passengers: z.string(),
     luggage: z.string(),
     notes: z.string().trim().max(1000, 'Notes must be 1000 characters or fewer'),
-    paymentMethod: z.enum(['pay_card', 'pay_cash'], 'Choose how you want to pay'),
+    paymentMethod: z.literal('pay_card', 'Choose how you want to pay'),
   })
   // The trip can't be on a date that has already gone
   .refine((values) => !isDateBeforeToday(values.date), {

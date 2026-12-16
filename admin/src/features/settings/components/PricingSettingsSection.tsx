@@ -23,9 +23,8 @@ export function PricingSettingsSection() {
       <SettingsToggle
         name="pricing.showCard"
         label="Show card payment"
-        description="Let customers pay online by card (needs the Stripe keys in the server .env)."
+        description="Online card payment through Stripe is the only way to pay. Turn off to stop online bookings (needs the Stripe keys in the server .env)."
       />
-      <SettingsToggle name="pricing.showCash" label="Show pay in car" description="Let customers book now and pay the driver." />
 
       <FormField label="Set price" htmlFor="setPrice">
         <SelectInput id="setPrice" options={setPriceOptions} {...register('pricing.setPrice')} />

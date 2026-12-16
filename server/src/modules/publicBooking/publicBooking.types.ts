@@ -14,8 +14,6 @@ export interface PublicSettingsResponse {
   isQuotation: boolean;
   // Admin ne "Show card payment" on kiya ho aur Stripe keys lagi hon to card se pay ho sakta hai
   cardPaymentAvailable: boolean;
-  // Admin ne "Pay in car" on kiya ho to driver ko payment ho sakti hai
-  cashPaymentAvailable: boolean;
   extraPrices: {
     babySeatPrice: number;
     boosterSeatPrice: number;

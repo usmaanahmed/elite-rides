@@ -61,7 +61,7 @@ export function TourBookingPage() {
   })
   const paymentMethod = useWatch({ control, name: 'paymentMethod' })
 
-  // Once the settings arrive, pre-select the first payment method that is switched on (card first)
+  // Once the settings arrive, pre-select card (the only way to pay)
   const settingsData = settingsQuery.data
   useEffect(() => {
     if (!settingsData || getValues('paymentMethod')) {
@@ -69,8 +69,6 @@ export function TourBookingPage() {
     }
     if (settingsData.cardPaymentAvailable) {
       setValue('paymentMethod', 'pay_card')
-    } else if (settingsData.cashPaymentAvailable) {
-      setValue('paymentMethod', 'pay_cash')
     }
   }, [settingsData, getValues, setValue])
 
@@ -110,7 +108,7 @@ export function TourBookingPage() {
   let blockingMessage = ''
   if (settings && !settings.guestLogin) {
     blockingMessage = 'Online booking needs a customer account, which is coming soon. Please call us to book.'
-  } else if (settings && !settings.cardPaymentAvailable && !settings.cashPaymentAvailable) {
+  } else if (settings && !settings.cardPaymentAvailable) {
     blockingMessage = 'Online booking is not available right now. Please call us to book.'
   }
 
@@ -256,7 +254,6 @@ export function TourBookingPage() {
               <PaymentMethodField
                 field={register('paymentMethod')}
                 showCard={settings.cardPaymentAvailable}
-                showCash={settings.cashPaymentAvailable}
                 error={errors.paymentMethod?.message}
               />
               {settings.isQuotation && (

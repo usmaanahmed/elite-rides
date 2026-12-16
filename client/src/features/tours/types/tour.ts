@@ -70,7 +70,7 @@ export type TourBookingDraft = {
   pickupTime: string
 }
 
-export type TourPaymentMethod = 'pay_card' | 'pay_cash'
+export type TourPaymentMethod = 'pay_card'
 
 // What is sent to POST /api/public/tour-bookings. The server works out the price itself.
 export type NewTourBookingRequest = {

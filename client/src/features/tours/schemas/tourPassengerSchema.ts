@@ -15,7 +15,7 @@ export const tourPassengerSchema = z.object({
   passengers: z.string(),
   luggage: z.string(),
   notes: z.string().trim().max(1000, 'Notes must be 1000 characters or fewer'),
-  paymentMethod: z.enum(['pay_card', 'pay_cash'], 'Choose how you want to pay'),
+  paymentMethod: z.literal('pay_card', 'Choose how you want to pay'),
 })
 
 export type TourPassengerValues = z.infer<typeof tourPassengerSchema>

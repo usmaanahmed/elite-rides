@@ -44,7 +44,7 @@ export type FixedPriceDraft = {
   vehicleOptions?: FixedPriceVehicle[]
 }
 
-export type FixedPricePaymentMethod = 'pay_card' | 'pay_cash'
+export type FixedPricePaymentMethod = 'pay_card'
 
 // What is sent to POST /api/public/fixed-price-bookings. The server works out the price itself.
 export type NewFixedPriceBookingRequest = {

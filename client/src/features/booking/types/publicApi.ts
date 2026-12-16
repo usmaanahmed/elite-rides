@@ -13,8 +13,6 @@ export type PublicSettings = {
   isQuotation: boolean
   // true = "Pay by card" (Stripe) can be offered
   cardPaymentAvailable: boolean
-  // true = "Pay in car" (pay the driver) can be offered
-  cashPaymentAvailable: boolean
   extraPrices: {
     babySeatPrice: number
     boosterSeatPrice: number

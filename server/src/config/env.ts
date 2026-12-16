@@ -29,8 +29,6 @@ export const env = {
   // Stripe keys. Khaali hon to card payment band rehti hai (server phir bhi chalta hai)
   stripeSecretKey: process.env.STRIPE_SECRET_KEY || "",
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || "",
-  // Stripe ko currency ka code chahiye (e.g. "gbp"), symbol "£" nahi
-  stripeCurrency: process.env.STRIPE_CURRENCY || "gbp",
   // Email (SMTP) settings. smtpHost khaali ho to emails nahi jaati (server phir bhi chalta hai)
   smtpHost: process.env.SMTP_HOST || "",
   smtpPort: Number(process.env.SMTP_PORT) || 587,

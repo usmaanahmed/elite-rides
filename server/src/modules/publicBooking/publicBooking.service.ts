@@ -165,7 +165,6 @@ export async function getPublicSettings(): Promise<PublicSettingsResponse> {
     guestLogin: settings.general.guestLogin,
     isQuotation: settings.general.isQuotation,
     cardPaymentAvailable: isCardPaymentOn(settings),
-    cashPaymentAvailable: settings.pricing.showCash,
     extraPrices: {
       babySeatPrice: settings.extras.babySeatPrice,
       boosterSeatPrice: settings.extras.boosterSeatPrice,
@@ -609,10 +608,7 @@ export async function getPublicQuote(input: QuoteInput): Promise<QuoteResponse> 
 // Customer ki chuni hui payment admin ne on ki honi chahiye
 function checkPaymentMethodIsOn(paymentMethod: string, settings: SettingsResponse) {
   if (paymentMethod === "pay_card" && !isCardPaymentOn(settings)) {
-    throw new AppError("Card payment is not available right now. Please choose another way to pay.", 400);
-  }
-  if (paymentMethod === "pay_cash" && !settings.pricing.showCash) {
-    throw new AppError("Pay in car is not available right now. Please choose another way to pay.", 400);
+    throw new AppError("Online payment is not available right now. Please call us to book.", 400);
   }
 }
 

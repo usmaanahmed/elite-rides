@@ -68,7 +68,10 @@ export function ReviewsSection({ platform }: ReviewsSectionProps) {
       {/* Two sliders: the top row moves right to left, the bottom row left to right. Both pause on hover. */}
       <div className="mt-14 flex flex-col gap-3">
         <ReviewsRow reviews={reviewsWithText} platform={platform} moveRight={false} loopSeconds={110} />
-        <ReviewsRow reviews={reversedReviews} platform={platform} moveRight={true} loopSeconds={130} />
+        {/* The second row is hidden on mobile, so mobile shows a single row */}
+        <div className="hidden sm:block">
+          <ReviewsRow reviews={reversedReviews} platform={platform} moveRight={true} loopSeconds={130} />
+        </div>
       </div>
     </section>
   )

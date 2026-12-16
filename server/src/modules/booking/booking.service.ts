@@ -141,9 +141,8 @@ const MINIMUM_HOURS_FOR_CONFIRMED_BOOKING = 3;
 
 // Booking ka shuru ka status. Quotation ban jati hai (admin approve karega) agar:
 // "Is Quotation" setting on ho, ya pickup abhi se 3 ghante se kam door ho.
-// Warna: gaari me payment = foran confirmed, card = payment aane tak pending
+// Warna: pending, Stripe se payment aane par confirmed ho jati hai
 async function getStartingStatus(
-  paymentMethod: PaymentMethod,
   pickupDate: string,
   pickupTime: string
 ): Promise<BookingStatus> {
@@ -153,9 +152,6 @@ async function getStartingStatus(
   }
   if (!isPickupFarEnough(pickupDate, pickupTime, MINIMUM_HOURS_FOR_CONFIRMED_BOOKING)) {
     return "quote_requested";
-  }
-  if (paymentMethod === "pay_cash") {
-    return "confirmed";
   }
   return "pending";
 }
@@ -212,7 +208,7 @@ export async function createTourBooking(input: CreateTourBookingInput): Promise<
 
   const newBooking: NewBookingData = {
     bookingNumber: await createNextBookingNumber(),
-    status: await getStartingStatus(input.paymentMethod, input.tourDate, input.pickupTime),
+    status: await getStartingStatus(input.tourDate, input.pickupTime),
     customer: input.customer,
     tripType: "tour",
     tourId: tour.id,
@@ -335,7 +331,7 @@ export async function createFixedPriceBooking(input: CreateFixedPriceBookingInpu
 
   const newBooking: NewBookingData = {
     bookingNumber: await createNextBookingNumber(),
-    status: await getStartingStatus(input.paymentMethod, input.date, input.pickupTime),
+    status: await getStartingStatus(input.date, input.pickupTime),
     customer: input.customer,
     tripType: "one_way",
     tourId: "",
@@ -392,7 +388,7 @@ export async function createBooking(input: CreateBookingInput): Promise<BookingR
 
   const newBooking: NewBookingData = {
     bookingNumber: await createNextBookingNumber(),
-    status: await getStartingStatus(input.paymentMethod, input.quote.pickupDate, input.quote.pickupTime),
+    status: await getStartingStatus(input.quote.pickupDate, input.quote.pickupTime),
     customer: input.customer,
     tripType: input.quote.tripType,
     tourId: "",
