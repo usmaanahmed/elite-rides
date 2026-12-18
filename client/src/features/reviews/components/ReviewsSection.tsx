@@ -16,7 +16,13 @@ export function ReviewsSection({ platform }: ReviewsSectionProps) {
   const platformInfo = getReviewPlatformInfo(platform)
   const reviewsQuery = usePublicReviews(platform)
 
-  if (reviewsQuery.isPending || reviewsQuery.isError) {
+  // While loading, keep an empty block of similar height, so the page below does not jump
+  // when the reviews appear (this jump made iPhone Safari scroll to the wrong place).
+  if (reviewsQuery.isPending) {
+    return <section id={platformInfo.sectionId} aria-busy="true" className="min-h-[640px] border-t border-white/10" />
+  }
+
+  if (reviewsQuery.isError) {
     return null
   }
 
@@ -41,7 +47,7 @@ export function ReviewsSection({ platform }: ReviewsSectionProps) {
       className="relative isolate overflow-hidden border-t border-white/10 py-24 sm:py-28 lg:py-32"
     >
       {/* Soft orange glow behind the section */}
-      <div className="pointer-events-none absolute left-1/2 top-1/3 -z-10 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-accent/10 blur-[120px]" />
+      <div className="pointer-events-none absolute left-1/2 top-1/3 -z-10 hidden h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-accent/10 blur-[120px] sm:block" />
 
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center text-center">

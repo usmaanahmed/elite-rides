@@ -56,10 +56,10 @@ export function ReviewsRow({ reviews, platform, moveRight, loopSeconds }: Review
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleTouchEnd}
       onContextMenu={(event) => event.preventDefault()}
-      className="group select-none overflow-hidden py-3 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
+      className="group touch-pan-y select-none overflow-hidden py-3 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
     >
       <ul
-        className="flex w-max animate-marquee items-stretch [animation-duration:calc(var(--loop-seconds)*1.8)] group-hover:[animation-play-state:paused] sm:[animation-duration:var(--loop-seconds)]"
+        className="flex w-max animate-marquee will-change-transform items-stretch [animation-duration:calc(var(--loop-seconds)*1.8)] group-hover:[animation-play-state:paused] sm:[animation-duration:var(--loop-seconds)]"
         style={listStyle}
       >
         {rowReviews.map((review, index) => (

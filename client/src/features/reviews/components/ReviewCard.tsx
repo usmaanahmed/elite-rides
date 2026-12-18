@@ -14,9 +14,9 @@ export function ReviewCard({ review, platform }: ReviewCardProps) {
   const firstLetter = review.fullName.charAt(0).toUpperCase()
 
   return (
-    <article className="group/card relative flex h-full flex-col overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-8 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.8)] backdrop-blur-sm transition-all duration-500 hover:-translate-y-1.5 hover:border-accent/60 hover:shadow-[0_30px_70px_-20px_rgba(249,115,22,0.35)]">
-      {/* Soft glow in the top corner that grows when the mouse is over the card */}
-      <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-accent/10 blur-3xl transition-opacity duration-500 group-hover/card:bg-accent/25" />
+    <article className="group/card relative flex h-full flex-col overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-8 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.8)] transition-all sm:backdrop-blur-sm duration-500 hover:-translate-y-1.5 hover:border-accent/60 hover:shadow-[0_30px_70px_-20px_rgba(249,115,22,0.35)]">
+      {/* Soft glow in the top corner that grows when the mouse is over the card (hidden on phones: big blurs use a lot of iPhone memory) */}
+      <div className="pointer-events-none absolute -right-16 -top-16 hidden h-48 w-48 sm:block rounded-full bg-accent/10 blur-3xl transition-opacity duration-500 group-hover/card:bg-accent/25" />
 
       {/* Big decorative quote mark */}
       <span
@@ -39,6 +39,7 @@ export function ReviewCard({ review, platform }: ReviewCardProps) {
             src={review.profileImage}
             alt=""
             loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="h-12 w-12 rounded-full object-cover ring-2 ring-accent/40"
           />
