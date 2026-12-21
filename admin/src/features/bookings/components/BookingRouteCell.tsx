@@ -35,7 +35,7 @@ export function BookingRouteCell({ booking }: BookingRouteCellProps) {
   const endText = getEndText(booking)
 
   return (
-    <div className="w-64">
+    <div className="w-60 text-[13px]">
       <div className="flex items-center gap-2.5">
         <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-emerald-500" />
         <span className="truncate text-ink" title={booking.pickup}>
@@ -45,7 +45,7 @@ export function BookingRouteCell({ booking }: BookingRouteCellProps) {
       </div>
 
       {/* The dashed line sits under the middle of the dots */}
-      <div className="ml-[3px] flex h-3 items-center border-l border-dashed border-muted/40 pl-3.5">
+      <div className="ml-[3px] flex h-2.5 items-center border-l border-dashed border-muted/40 pl-3.5">
         {booking.via.length > 0 && (
           <span className="text-[10px] font-medium leading-none text-muted">{getViaText(booking.via.length)}</span>
         )}

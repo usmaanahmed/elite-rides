@@ -14,6 +14,16 @@ export type PublicReview = {
   reviewDate: string
 }
 
+// The reviews of one platform, ready to show in the "Reviews" section
+export type PlatformReviews = {
+  platform: ReviewPlatform
+  data: PublicReviewsData
+  // Only the reviews that have some text
+  reviews: PublicReview[]
+  // How many seconds one full loop takes in the desktop column (bigger = slower)
+  loopSeconds: number
+}
+
 // All the reviews data of one platform profile (Google, Tripadvisor or Trustpilot)
 export type PublicReviewsData = {
   reviews: PublicReview[]

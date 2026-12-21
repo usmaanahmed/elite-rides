@@ -57,6 +57,18 @@
   --animate-menu-in: menu-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-menu-progress: menu-progress 4.5s linear both;
   --animate-marquee: marquee 40s linear infinite;
+  --animate-marquee-up: marquee-up 40s linear infinite;
+
+  /* Reviews columns: move from bottom to top. The list holds the same reviews twice,
+     so moving by half of its height (-50%) loops with no visible jump. */
+  @keyframes marquee-up {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-50%);
+    }
+  }
 
   /* Partner logos slider: moves right to left. The row holds the same logos twice,
      so moving by half of its width (-50%) loops with no visible jump. */

@@ -44,9 +44,7 @@ export function HomePage() {
         <FixedPriceToursSection />
         <EventsSection />
         <BlogsSection />
-        <ReviewsSection platform="google" />
-        <ReviewsSection platform="tripadvisor" />
-        <ReviewsSection platform="trustpilot" />
+        <ReviewsSection />
         <FaqSection />
         <PartnersSection />
         <PaymentsSection />

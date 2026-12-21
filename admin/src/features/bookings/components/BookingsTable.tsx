@@ -4,10 +4,9 @@ import { PAYMENT_STATUS_COLOURS } from '../constants/bookingColours'
 import { BOOKING_STATUS_LABELS, PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } from '../constants/paymentMethods'
 import { TRIP_TYPE_LABELS } from '../constants/tripTypes'
 import type { Booking } from '../types/booking'
-import { formatFare, formatLongDate, getPickupDayLabel } from '../utils/formatBookingValues'
+import { formatCreatedAt, formatFare, formatLongDate, getPickupDayLabel } from '../utils/formatBookingValues'
 import { BookingRouteCell } from './BookingRouteCell'
 import { BookingStatusBadge } from './BookingStatusBadge'
-import { PassengerAvatar } from './PassengerAvatar'
 
 type BookingsTableProps = {
   bookings: Booking[]
@@ -25,16 +24,13 @@ type BookingCellProps = {
 // Initials, name and phone number of the passenger
 function PassengerCell({ booking }: BookingCellProps) {
   return (
-    <div className="flex w-48 items-center gap-3">
-      <PassengerAvatar name={booking.customer.name} />
-      <div className="min-w-0">
-        <p className="truncate font-medium text-ink" title={booking.customer.name}>
-          {booking.customer.name}
-        </p>
-        <p className="truncate text-xs tabular-nums text-muted" title={booking.customer.email}>
-          {booking.customer.phone}
-        </p>
-      </div>
+    <div className="w-44 min-w-0">
+      <p className="truncate font-medium text-ink" title={booking.customer.name}>
+        {booking.customer.name}
+      </p>
+      <p className="truncate text-xs tabular-nums text-muted" title={booking.customer.email}>
+        {booking.customer.phone}
+      </p>
     </div>
   )
 }
@@ -54,6 +50,23 @@ function PickupCell({ booking }: BookingCellProps) {
             {dayLabel}
           </span>
         )}
+      </p>
+    </div>
+  )
+}
+
+// Date and time the booking was received (created), e.g. "05 Mar 2026" and "14:32"
+function ReceivedAtCell({ booking }: BookingCellProps) {
+  const receivedText = formatCreatedAt(booking.createdAt)
+  // formatCreatedAt gives "05 Mar 2026, 14:32" so split it into date and time
+  const [dateText, timeText] = receivedText.split(', ')
+
+  return (
+    <div className="whitespace-nowrap">
+      <p className="font-medium tabular-nums text-ink">{dateText}</p>
+      <p className="mt-0.5 flex items-center gap-1.5 text-xs tabular-nums text-muted">
+        <Clock3 className="size-3" strokeWidth={2} />
+        {timeText}
       </p>
     </div>
   )
@@ -123,6 +136,13 @@ export function BookingsTable({ bookings, onView, selectedIds, onSelectionChange
       render: (row) => <PickupCell booking={row} />,
     },
     {
+      key: 'receivedAt',
+      header: 'Received at',
+      // ISO text sorts in time order
+      getValue: (row) => row.createdAt,
+      render: (row) => <ReceivedAtCell booking={row} />,
+    },
+    {
       key: 'route',
       header: 'Route',
       getValue: (row) => `${row.pickup} ${row.dropoff}`,
@@ -155,7 +175,7 @@ export function BookingsTable({ bookings, onView, selectedIds, onSelectionChange
           type="button"
           onClick={() => onView(row)}
           aria-label={`View booking ${row.bookingNumber}`}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-ink shadow-sm transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent-ink"
+          className="inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-xs font-semibold text-ink shadow-sm transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent-ink"
         >
           <Eye className="size-3.5" strokeWidth={2} />
           View
@@ -172,6 +192,7 @@ export function BookingsTable({ bookings, onView, selectedIds, onSelectionChange
       getRowKey={(row) => row.id}
       initialSort={{ columnKey: 'pickupAt', direction: 'desc' }}
       searchPlaceholder="Search name, phone, booking no…"
+      compact
       selectedKeys={selectedIds}
       onSelectionChange={onSelectionChange}
       className={className}

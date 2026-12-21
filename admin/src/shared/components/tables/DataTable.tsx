@@ -64,6 +64,8 @@ type DataTableProps<Row extends RowData> = {
   onSelectionChange?: (keys: string[]) => void
   // Optional: pass this to let the server do the paging and searching
   serverPaging?: DataTableServerPaging
+  // Optional: tighter rows and headers, for tables with a lot of columns
+  compact?: boolean
 }
 
 // The TanStack Table features this table uses: searching, sorting and pagination
@@ -142,7 +144,18 @@ export function DataTable<Row extends RowData>({
   selectedKeys = [],
   onSelectionChange,
   serverPaging,
+  compact = false,
 }: DataTableProps<Row>) {
+  // Spacing used by the header cells, body cells and checkboxes
+  let headerSpacing = 'px-4 py-3'
+  let cellSpacing = 'px-4 py-3'
+  let checkboxSpacing = 'py-3 pl-5 pr-0'
+  if (compact) {
+    headerSpacing = 'px-3 py-2'
+    cellSpacing = 'px-3 py-2'
+    checkboxSpacing = 'py-2 pl-4 pr-0'
+  }
+
   const [search, setSearch] = useState('')
   const isServerPaged = serverPaging !== undefined
 
@@ -287,7 +300,7 @@ export function DataTable<Row extends RowData>({
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
                 {hasSelection && (
-                  <th scope="col" className="w-10 py-3 pl-5 pr-0">
+                  <th scope="col" className={`w-10 ${checkboxSpacing}`}>
                     <input
                       type="checkbox"
                       aria-label="Select all rows"
@@ -317,7 +330,7 @@ export function DataTable<Row extends RowData>({
                       key={header.id}
                       scope="col"
                       aria-sort={ariaSort}
-                      className={`whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted first:pl-5 last:pr-5 ${getColumnClassName(header.column.id)}`}
+                      className={`whitespace-nowrap ${headerSpacing} text-xs font-semibold uppercase tracking-wide text-muted first:pl-5 last:pr-5 ${getColumnClassName(header.column.id)}`}
                     >
                       {header.column.getCanSort() ? (
                         <button
@@ -347,7 +360,7 @@ export function DataTable<Row extends RowData>({
                 className={`transition-colors hover:bg-surface-muted ${selectedKeys.includes(row.id) ? 'bg-accent/5' : ''}`}
               >
                 {hasSelection && (
-                  <td className="w-10 py-3 pl-5 pr-0 align-middle">
+                  <td className={`w-10 ${checkboxSpacing} align-middle`}>
                     <input
                       type="checkbox"
                       aria-label="Select row"
@@ -360,7 +373,7 @@ export function DataTable<Row extends RowData>({
                 {row.getAllCells().map((cell) => (
                   <td
                     key={cell.id}
-                    className={`px-4 py-3 align-middle text-ink first:pl-5 last:pr-5 ${getColumnClassName(cell.column.id)}`}
+                    className={`${cellSpacing} align-middle text-ink first:pl-5 last:pr-5 ${getColumnClassName(cell.column.id)}`}
                   >
                     <table.FlexRender cell={cell} />
                   </td>
