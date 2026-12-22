@@ -13,6 +13,7 @@ import {
   Handshake,
   Gauge,
   House,
+  KeyRound,
   LifeBuoy,
   List,
   Map,
@@ -21,6 +22,7 @@ import {
   MapPinOff,
   MapPinPlus,
   Moon,
+  Network,
   Newspaper,
   PartyPopper,
   Plane,
@@ -31,6 +33,7 @@ import {
   Ticket,
   TrafficCone,
   TrainFront,
+  Users,
 } from 'lucide-react'
 import type { MobileTab, NavItem, NavSection, QuickAction } from '../types/navigation'
 import { ROUTES } from './routes'
@@ -95,6 +98,14 @@ export const mainNavigation: NavSection[] = [
       { path: ROUTES.privacyPolicy, label: 'Privacy Policy', icon: ShieldCheck },
     ],
   },
+  {
+    title: 'Team',
+    items: [
+      { path: ROUTES.employees, label: 'Employees', icon: Users },
+      { path: ROUTES.roles, label: 'Roles & Permissions', icon: KeyRound },
+      { path: ROUTES.departments, label: 'Departments', icon: Network },
+    ],
+  },
 ]
 
 export const footerNavigation: NavItem[] = [
@@ -139,6 +150,9 @@ export const quickActions: QuickAction[] = [
   { path: ROUTES.faqs, label: 'FAQ', hint: 'Content', icon: CircleHelp },
   { path: ROUTES.termsAndConditions, label: 'Terms & Conditions', hint: 'Content', icon: FileText },
   { path: ROUTES.privacyPolicy, label: 'Privacy Policy', hint: 'Content', icon: ShieldCheck },
+  { path: ROUTES.employees, label: 'Employee', hint: 'Team', icon: Users },
+  { path: ROUTES.roles, label: 'Role', hint: 'Team', icon: KeyRound },
+  { path: ROUTES.departments, label: 'Department', hint: 'Team', icon: Network },
 ]
 
 // Looks up the label of the page at a URL, e.g. '/bookings' -> 'Bookings'

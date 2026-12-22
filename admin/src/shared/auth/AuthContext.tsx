@@ -10,6 +10,8 @@ type AuthContextValue = {
   isLoading: boolean
   login: (input: LoginInput) => Promise<void>
   logout: () => void
+  // True when the logged in person may do this, e.g. hasPermission('drivers', 'delete')
+  hasPermission: (moduleKey: string, action: string) => boolean
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -50,7 +52,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAdmin(null)
   }
 
-  return <AuthContext.Provider value={{ admin, isLoading, login, logout }}>{children}</AuthContext.Provider>
+  // The super admin can do everything. An employee can only do what their role allows.
+  function hasPermission(moduleKey: string, action: string): boolean {
+    if (!admin) return false
+    if (admin.isSuperAdmin) return true
+    return admin.permissions.includes(`${moduleKey}.${action}`)
+  }
+
+  return <AuthContext.Provider value={{ admin, isLoading, login, logout, hasPermission }}>{children}</AuthContext.Provider>
 }
 
 export function useAuth(): AuthContextValue {

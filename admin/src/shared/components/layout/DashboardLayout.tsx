@@ -8,8 +8,11 @@ import {
   mobileTabs,
   quickActions,
 } from '../../constants/navigation'
+import { getPermissionModuleForPath } from '../../constants/routePermissions'
 import { ROUTES } from '../../constants/routes'
 import { useTheme } from '../../hooks/useTheme'
+import { NoAccessPage } from '../../pages/NoAccessPage'
+import { filterItems, filterQuickActions, filterSections } from '../../utils/filterNavigationByPermission'
 import { BottomNavBar } from '../mobile/BottomNavBar'
 import { MobileMenuSheet } from '../mobile/MobileMenuSheet'
 import { MobileTopbar } from '../mobile/MobileTopbar'
@@ -20,11 +23,8 @@ import { Topbar } from '../topbar/Topbar'
 // Which mobile bottom sheet is open, if any (only one can be open at a time)
 type OpenSheet = 'none' | 'create' | 'menu'
 
-// No admin roles yet (see Phase 14), so everyone logged in shows the same role label
-const USER_ROLE = 'Administrator'
-
 export function DashboardLayout() {
-  const { admin, logout } = useAuth()
+  const { admin, logout, hasPermission } = useAuth()
   const navigate = useNavigate()
   const { theme, toggleTheme } = useTheme()
   const location = useLocation()
@@ -32,6 +32,16 @@ export function DashboardLayout() {
   const [openSheet, setOpenSheet] = useState<OpenSheet>('none')
 
   const userName = admin?.name || 'Admin'
+  const userRole = admin?.roleName || 'Administrator'
+
+  // Show only the pages and shortcuts this person's role allows
+  const allowedSections = filterSections(mainNavigation, hasPermission)
+  const allowedFooterItems = filterItems(footerNavigation, hasPermission)
+  const allowedQuickActions = filterQuickActions(quickActions, hasPermission)
+
+  // Opening a page by typing its address must be blocked too, not just hidden from the menu
+  const pageModuleKey = getPermissionModuleForPath(location.pathname)
+  const canOpenCurrentPage = pageModuleKey === null || hasPermission(pageModuleKey, 'view')
 
   // Build the breadcrumbs from the current URL, e.g. '/rides' -> Elite Rides > Rides
   const pageLabel = getNavItemLabel(location.pathname) || 'Page not found'
@@ -63,8 +73,8 @@ export function DashboardLayout() {
     <div className="min-h-dvh bg-canvas">
       {/* Desktop (lg and up): sidebar + topbar */}
       <Sidebar
-        sections={mainNavigation}
-        footerItems={footerNavigation}
+        sections={allowedSections}
+        footerItems={allowedFooterItems}
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
       />
@@ -76,7 +86,7 @@ export function DashboardLayout() {
           onThemeToggle={toggleTheme}
           hasUnreadNotifications
           userName={userName}
-          userRole={USER_ROLE}
+          userRole={userRole}
           onSignOut={handleSignOut}
         />
 
@@ -93,7 +103,7 @@ export function DashboardLayout() {
           {/* <Outlet /> renders the page that matches the current URL (see src/router.tsx).
               The `key` remounts the wrapper on every page change so the fade-in animation replays. */}
           <div key={location.pathname} className="motion-safe:animate-page-in">
-            <Outlet />
+            {canOpenCurrentPage ? <Outlet /> : <NoAccessPage />}
           </div>
         </main>
       </div>
@@ -107,17 +117,17 @@ export function DashboardLayout() {
         isMenuOpen={openSheet === 'menu'}
       />
 
-      <QuickCreateSheet isOpen={openSheet === 'create'} onClose={closeSheet} actions={quickActions} />
+      <QuickCreateSheet isOpen={openSheet === 'create'} onClose={closeSheet} actions={allowedQuickActions} />
 
       <MobileMenuSheet
         isOpen={openSheet === 'menu'}
         onClose={closeSheet}
-        sections={mainNavigation}
-        footerItems={footerNavigation}
+        sections={allowedSections}
+        footerItems={allowedFooterItems}
         theme={theme}
         onThemeToggle={toggleTheme}
         userName={userName}
-        userRole={USER_ROLE}
+        userRole={userRole}
         onSignOut={handleSignOut}
       />
 

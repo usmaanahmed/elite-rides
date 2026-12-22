@@ -74,6 +74,10 @@ fs.mkdirSync(eventImagesFolder, { recursive: true });
 export const partnerLogosFolder = path.join(env.uploadsFolder, "partners");
 fs.mkdirSync(partnerLogosFolder, { recursive: true });
 
+// Employee ki image is folder me jaegi: uploads/employees
+export const employeeImagesFolder = path.join(env.uploadsFolder, "employees");
+fs.mkdirSync(employeeImagesFolder, { recursive: true });
+
 // Tour images is folder me jaengi: uploads/tours
 export const tourImagesFolder = path.join(env.uploadsFolder, "tours");
 fs.mkdirSync(tourImagesFolder, { recursive: true });
@@ -171,6 +175,13 @@ export const uploadEventImages = multer({
 // Partner ki sirf ek logo
 export const uploadPartnerLogo = multer({
   storage: createStorage(partnerLogosFolder),
+  fileFilter: checkImageType,
+  limits: { fileSize: MAX_IMAGE_SIZE_MB * 1024 * 1024, files: 1 },
+});
+
+// Employee ki sirf ek image (optional)
+export const uploadEmployeeImage = multer({
+  storage: createStorage(employeeImagesFolder),
   fileFilter: checkImageType,
   limits: { fileSize: MAX_IMAGE_SIZE_MB * 1024 * 1024, files: 1 },
 });
