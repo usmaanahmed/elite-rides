@@ -20,7 +20,7 @@ export function HeroSection() {
       <div className="mx-auto grid w-full max-w-[1440px] flex-1 items-center max-sm:content-start gap-12 px-4 pb-4 pt-0 sm:gap-12 sm:px-6 sm:pb-16 sm:pt-8 lg:grid-cols-[1fr_420px] lg:gap-14 lg:px-8 lg:pb-20 lg:pt-10 xl:grid-cols-[1fr_460px] xl:gap-24 short:pb-6 short:pt-2">
         <HeroContent />
 
-        {/* Right column: booking card, with the festive discount tag floating to its left.
+        {/* Right column: booking card, with the New Year discount badge floating to its left.
             The tag is `absolute`, so it takes no space: the card stays where it was and the hero does not grow.
             It only shows on wide screens (xl), where there is empty space between the text and the card. */}
         <div className="relative">

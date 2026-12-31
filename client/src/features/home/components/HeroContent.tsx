@@ -4,7 +4,7 @@
 import { FestiveOffer } from './FestiveOffer'
 
 // Left side of the hero.
-// TEMPORARILY: the normal hero text is commented out and the Christmas & New Year offer is shown instead.
+// TEMPORARILY: the normal hero text is commented out and the New Year offer is shown instead.
 // To bring the normal text back, uncomment the block below and remove the <FestiveOffer /> return.
 export function HeroContent() {
   // return (

@@ -1,7 +1,8 @@
+import { Fireworks } from './Fireworks'
 import { HeroRouteLine } from './HeroRouteLine'
 
 // Decorative layers behind the hero content (purely visual, hidden from screen readers):
-// London night photo with a dark layer on top, warm orange glow, cool city-light glow, faint map grid, the journey line, the Christmas tree,
+// London night photo with a dark layer on top, warm orange glow, cool city-light glow, faint map grid, the journey line, New Year fireworks,
 // and a fade at the bottom.
 export function HeroBackground() {
   return (
@@ -24,14 +25,7 @@ export function HeroBackground() {
 
       <HeroRouteLine />
 
-      {/* Christmas tree on the left edge (laptops and up only, there is no room for it on phones).
-          It is only half a tree, so it sits flush with the left edge and the bottom of the hero. */}
-      <img
-        src="/tree.png"
-        fetchPriority="high"
-        alt=""
-        className="absolute bottom-0 left-0 hidden h-[88%] w-auto max-w-none lg:block"
-      />
+      <Fireworks />
 
       {/* Darkens the bottom edge so the hero blends into the next section */}
       <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-night to-transparent" />

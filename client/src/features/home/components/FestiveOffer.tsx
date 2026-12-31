@@ -1,20 +1,19 @@
 import { ArrowRight } from 'lucide-react'
 import { FESTIVE_FEATURES } from '../constants/heroContent'
 
-// Gold gradient text, used on "New Year"
+// Gold gradient text, used on "Happy" and "2027"
 const GOLD_TEXT = 'bg-linear-to-b from-[#fff1b8] via-[#f5c04a] to-[#c8901c] bg-clip-text text-transparent'
 
-// Christmas & New Year offer banner, shown on the left side of the hero.
-// Top to bottom: "Christmas & New Year Special Offer" headline, short line,
+// New Year offer banner, shown on the left side of the hero.
+// Top to bottom: "Happy New Year 2027" headline, short line,
 // four services with gold dividers, and the "Book Now & Save 10%" button.
 export function FestiveOffer() {
   return (
-    // Left padding on laptops keeps the text clear of the Christmas tree in the hero background
-    <div className="max-w-2xl text-left lg:max-w-3xl lg:pl-24 xl:max-w-4xl xl:pl-40">
+    <div className="max-w-2xl text-left">
       <FestiveHeadline />
 
-      <p className="mt-6 hidden text-lg font-semibold leading-snug text-white sm:block sm:text-2xl motion-safe:animate-rise-in motion-safe:[animation-delay:240ms] short:mt-3">
-        Travel in Comfort and Style this Festive Season
+      <p className="mt-6 hidden font-display text-2xl italic leading-snug text-white sm:block sm:text-3xl motion-safe:animate-rise-in motion-safe:[animation-delay:240ms] short:mt-3">
+        Travel in Comfort and Style
         <br />
         with <span className="text-accent">Elite London Rides</span>.
       </p>
@@ -35,30 +34,19 @@ export function FestiveOffer() {
 }
 
 // Centered on phones, left aligned from `sm` and up.
-// Big headline: white "Christmas &", gold "New Year", and handwritten "Special Offer" with a gold swoosh under it
+// Big headline: handwritten gold "Happy", white "New Year", and gold "2027" with a gold line on its right
 function FestiveHeadline() {
   return (
     <h1 className="mt-8 text-center font-festive leading-none motion-safe:animate-rise-in motion-safe:[animation-delay:80ms] max-sm:mt-10 sm:mt-10 sm:text-left short:mt-8">
-      <span className="relative mx-auto block w-fit text-5xl font-extrabold text-white sm:mx-0 drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)] sm:text-7xl very-short:text-6xl">
-        {/* Santa hat image sitting on the "C". Sizes are in `em`, so the hat grows and shrinks with the text. */}
-        <img
-          src="/Santa-hat.png"
-          width={300}
-          height={274}
-          loading="lazy"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute left-[-0.58em] top-[-0.32em] w-[1.4em]"
-        />
-        Christmas &amp;
+      <span className={`block font-script text-6xl font-normal sm:text-8xl very-short:text-7xl ${GOLD_TEXT}`}>
+        Happy
       </span>
-      <span className={`block text-6xl font-extrabold sm:text-8xl very-short:text-7xl ${GOLD_TEXT}`}>
+      <span className="block text-5xl font-extrabold uppercase text-white drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)] sm:text-7xl very-short:text-6xl">
         New Year
       </span>
-      <span className="relative mx-auto mt-1 block w-fit font-script text-5xl font-normal text-white sm:mx-0 sm:text-7xl very-short:text-6xl">
-        Special Offer
-        {/* Gold swoosh under "Special Offer" */}
-        <span className="mt-1 block h-1 w-2/3 rounded-full bg-linear-to-r from-[#f5c04a] to-transparent" />
+      <span className="flex items-center justify-center gap-4 sm:justify-start">
+        <span className={`text-6xl font-extrabold sm:text-8xl very-short:text-7xl ${GOLD_TEXT}`}>2027</span>
+        <span className="h-1 w-16 rounded-full bg-linear-to-r from-[#f5c04a] to-transparent sm:w-32" />
       </span>
     </h1>
   )
